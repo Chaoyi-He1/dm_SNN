@@ -13,7 +13,8 @@ qat    从训练好的 C 检查点出发,挂上假量化(LSQ)微调固定步数(
          int4.pt      打包的 4 bit 整数码 + 每张量一个缩放系数 + 阈值的 (尾数, 指数)
          result.json  args 沿用 init 的结构键(stage、residual、merge、levels、尺寸),另加 quant 一节
        --float-control:同样的起点、步数、学习率、批次顺序,但不量化;用来扣掉"多训练了这些步"本身的涨跌。
-check  只用 int4.pt 重建模型,重新评估,与 result.json 的最终数字对照;并核对码的范围与个数。
+check  只用 int4.pt 重建模型,重新评估,必须与 result.json 的最终准确率逐 token 数相同;核对码的范围与个数;
+       另测把平局约定翻转(膜电位恰好等于阈值时不发放)后的准确率、输出头并列最大的比例,以及起点与 4 bit 模型的每 token 脉冲数。
 """
 import argparse
 import json
@@ -31,7 +32,11 @@ sys.path.insert(0, str(STEP2))
 from experiments.beam_eval import load_model                                  # noqa: E402
 from experiments.convert_lab import _save, get_device, load_env, train         # noqa: E402
 from toy_demo import weight_quant as wq                                        # noqa: E402
+from toy_demo.data import split_inputs_targets                                # noqa: E402
+from toy_demo.model import SpikingLM                                           # noqa: E402
+from toy_demo.ternary_residual import spike_counts as residual_spike_counts    # noqa: E402
 from toy_demo.train import evaluate, teacher_forced_metrics                    # noqa: E402
+from multilevel import spike_counts as multilevel_spike_counts                 # noqa: E402  (beam_eval 已把 experiments/ 放进 sys.path)
 
 STRUCT_KEYS = ("stage", "residual", "merge", "levels", "level_points", "fq", "d", "dk", "dv", "d_ff", "heads", "a0")
 
@@ -120,11 +125,13 @@ def cmd_qat(args):
                 stop=False, hist_path=hist)
     if quant:
         fake = res["final"]
-        packed = wq.export_codes(wq.bake(m))
+        codes = wq.bake(m)
         res["final"] = evaluate(m, sl, demo, cfg, tokens)               # 以取下假量化之后的模型为准
         extra["final_fake_quant_acc"] = fake["token_acc"]
-        extra["storage_bits"] = wq.storage_bits(packed)
-        torch.save(packed, out_dir / "int4.pt")
+        if args.qmax <= wq.QMAX_INT4:                                   # 差分对 16 级的码要 5 bit,不打包,只存 model.pt
+            packed = wq.export_codes(codes)
+            extra["storage_bits"] = wq.storage_bits(packed)
+            torch.save(packed, out_dir / "int4.pt")
     res["seconds"] = round(time.time() - t0, 1)
     _save(out_dir, m, res, args, extra)
     print(f"[qat:{args.name}] final acc {res['final']['token_acc']:.4f} demo {res['final']['n_exact']}/{res['final']['n_demo']} "
@@ -132,6 +139,28 @@ def cmd_qat(args):
 
 
 # ----------------------------------------------------------------------------- check
+
+@torch.no_grad()
+def head_ties(m, tokens, chunk=256):
+    """最大 logit 有并列的位置占比,以及并列全部算对 / 全部算错时的准确率(电路里并列由噪声决定)。"""
+    n = tied = best = worst = 0
+    for i in range(0, tokens.shape[0], chunk):
+        inputs, targets, mask = split_inputs_targets(tokens[i:i + chunk].to(m.device))
+        logits = m(inputs)[mask]
+        top = logits == logits.max(-1, keepdim=True).values
+        hit = top.gather(1, targets[mask].unsqueeze(1)).squeeze(1)
+        multi = top.sum(-1) > 1
+        n += len(hit); tied += multi.sum().item(); best += hit.sum().item(); worst += (hit & ~multi).sum().item()
+    return dict(tied=tied / n, acc_best=best / n, acc_worst=worst / n)
+
+
+def spikes_per_token(m, tokens, dev, n=256):
+    """每 token 脉冲总数,口径与此前的结果表相同(前 256 句)。"""
+    fn = multilevel_spike_counts if isinstance(m, SpikingLM) else residual_spike_counts
+    r = fn(m, tokens[:n], dev)
+    return r["total_spikes_per_token"] if "total_spikes_per_token" in r else round(
+        sum(v["spikes_per_token"] * v["neurons"] for v in r["points"].values()), 1)
+
 
 def cmd_check(args):
     """只读 int4.pt 的 4 bit 码重建模型(其余参数填 NaN,漏掉任何一个都会暴露),重新评估。"""
@@ -155,13 +184,20 @@ def cmd_check(args):
             if "packed" in c:
                 x = wq.unpack4(c["packed"], c["shape"], c["signed"])
                 rng[n] = [int(x.min()), int(x.max()), int(x.unique().numel())]
-        same = abs(ev["token_acc"] - res["final"]["token_acc"]) < 1e-4 and ev["n_exact"] == res["final"]["n_exact"]
+        same = ev["token_acc"] == res["final"]["token_acc"] and ev["n_exact"] == res["final"]["n_exact"]
         ok &= same
+        ties = head_ties(m, tokens)
+        spikes = dict(int4=spikes_per_token(m, tokens, dev),
+                      start=spikes_per_token(load_model(res["args"]["init"], sl, dev)[0], tokens, dev))
+        wq.load_codes(m, packed, tie=-wq.TIE_EPS)
+        flipped = teacher_forced_metrics(m, tokens)["token_acc"]
         _write_json(run / "check.json", dict(token_acc=ev["token_acc"], ppl=ev["ppl"], n_exact=ev["n_exact"],
                                              result_token_acc=res["final"]["token_acc"], same=same, code_range=rng,
+                                             tie_flipped_acc=flipped, head_ties=ties, spikes=spikes,
                                              storage_bits=wq.storage_bits(packed)))
         print(f"{run.name}: int4.pt 重建 {ev['token_acc']:.5f} {ev['n_exact']}/5,result.json {res['final']['token_acc']:.5f} "
-              f"{'一致' if same else '不一致'}", flush=True)
+              f"{'一致' if same else '不一致'};平局翻转 {flipped:.5f},头并列 {ties['tied']:.4f},"
+              f"脉冲 {spikes['start']} -> {spikes['int4']}", flush=True)
     if not ok:
         raise SystemExit(1)
 

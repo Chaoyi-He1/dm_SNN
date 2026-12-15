@@ -12,12 +12,16 @@
   神经元阈值            每层一个标量。进 LIF 的电流是 s·(整数),所以只有 θ/s 起作用;θ/s(sn_pre 前面没有权重矩阵,用 θ 本身)
                         写成 m·2^e,m ∈ {8, ..., 15}(4 bit 尾数)。
 
-s 不增加电路:线性层后面接 LIF 的,s 并进该层阈值;输出头取 argmax,s 不影响结果(只相当于 softmax 温度);
-门(sigmoid 之前)的 s 是模拟增益,每块两个。常数(leak 0.9、1/sqrt(dk)、alpha 的上下限)不是参数,不量化;
+s 大多不增加电路:线性层后面接 LIF 的,s 并进该层阈值;输出头贪心解码取 argmax,与 s 无关(束搜索和困惑度要用它,
+是 ADC 之后的一个数字常数)。要单独实现的是门(sigmoid 之前)的模拟增益,权重与偏置各一个,每块四个;
+残差流是实值的模型还多一个嵌入表的电荷比例。常数(leak 0.9、1/sqrt(dk)、alpha 的上下限)不是参数,不量化;
 状态 S 与膜电位是模拟量,也不量化。
 
+放到 16 级差分 crossbar 上时满量程要取 15·s(码 n 就编程成第 |n| 级):crossbar.quantize_weights 传 w_max = 15·s。
+它和 circuit.CrossbarModel 的默认满量程是 max|W|,会把 int4 再量化一遍,权重就变了。
+
 平局:权重是整数码时电流落在 s/T 的整数倍上,阈值 m·2^e·s 也在这些格点上,膜电位会恰好等于阈值,是否发放不能交给浮点舍入决定。
-所以 (1) s 只留 8 bit 尾数,n·s·c 的乘加在 float32 里是精确的;(2) 阈值统一乘 (1 - 1e-5),即约定"相等就发放"(TIE_EPS)。
+所以 (1) s 只留 8 bit 尾数,n·s·c 的乘加在 float32 里是精确的(泄漏、状态 S、sigmoid 仍有舍入,换精度或设备会差几个到几十个 token);(2) 阈值统一乘 (1 - 1e-5),即约定"相等就发放"(TIE_EPS)。
 输出头同理:并列最大的 logit 是精确相等的,argmax 取下标最小的。电路里平局由噪声决定,影响多大用 tie 参数翻转约定来测。
 
 训练用的假量化是 LSQ(可学步长):前向 s·round(clamp(w/s, -qmax, qmax)),反向 round 直通、clamp 外权重梯度为 0;
@@ -87,6 +91,12 @@ def mantissa_round(x, bits=THR_MANT_BITS):
     return m * 2.0 ** e, m.to(torch.int64), e.to(torch.int64)
 
 
+def log_threshold(m, e, unit, tie=TIE_EPS):
+    """θ = m·2^e·unit → log_thr(float32)。训练、取下、重建都走这一个函数,保证逐位相同。"""
+    as_f = lambda x: torch.as_tensor(x, dtype=torch.float32)
+    return (as_f(m) * 2.0 ** as_f(e) * as_f(unit)).log() - tie
+
+
 # ----------------------------------------------------------------------------- parametrize 用的模块
 
 class WeightFakeQuant(nn.Module):
@@ -119,13 +129,16 @@ class ThresholdFakeQuant(nn.Module):
         self._wq = (weight_quant,)                          # 放进元组,不注册成子模块(步长归权重管)
         self.bits, self.tie = bits, tie
 
-    def unit(self):
-        return self._wq[0].step.detach() if self._wq[0] is not None else 1.0
+    @torch.no_grad()
+    def quantise(self, log_thr):
+        """-> (m, e, unit):θ = m·2^e·unit。"""
+        unit = self._wq[0].step.detach() if self._wq[0] is not None else torch.ones_like(log_thr)
+        _, m, e = mantissa_round(log_thr.exp() / unit, self.bits)
+        return m, e, unit
 
     def forward(self, log_thr):
         with torch.no_grad():
-            u = self.unit()
-            q = (mantissa_round(log_thr.exp() / u, self.bits)[0] * u).log() - self.tie
+            q = log_threshold(*self.quantise(log_thr), self.tie)
         return q + (log_thr - log_thr.detach())
 
 
@@ -216,7 +229,7 @@ def snap_embedding(model):
 @torch.no_grad()
 def bake(model):
     """取下假量化,把量化后的值写进普通的 weight / bias / log_thr。之后 state_dict 的键与原模型相同,
-    beam_eval、energy_estimate、电路模型都能照常装载。返回整数码 dict(见 export_codes 的说明)。"""
+    beam_eval、energy_estimate 能照常装载(行为级电路只支持实值残差模型,且见文件开头关于满量程的说明)。返回整数码 dict(见 export_codes 的说明)。"""
     codes = {}
     for name, mod, attr in weight_tensors(model):
         if parametrize.is_parametrized(mod, attr):
@@ -225,10 +238,8 @@ def bake(model):
             codes[name] = dict(codes=codes_of(w, wq.step, wq.qmax).cpu(), scale=wq.step.item(), qmax=wq.qmax)
     for name, holder, lin in threshold_tensors(model):
         if parametrize.is_parametrized(holder, "log_thr"):
-            tq = holder.parametrizations.log_thr[0]
-            u = float(tq.unit())
-            _, m, e = mantissa_round(holder.parametrizations.log_thr.original.exp() / u, tq.bits)
-            codes[f"{name}.thr"] = dict(mantissa=int(m), exponent=int(e), unit=u)
+            m, e, unit = holder.parametrizations.log_thr[0].quantise(holder.parametrizations.log_thr.original)
+            codes[f"{name}.thr"] = dict(mantissa=int(m), exponent=int(e), unit=float(unit))
     for mod in list(model.modules()):
         if parametrize.is_parametrized(mod):
             for attr in list(mod.parametrizations):
@@ -301,8 +312,10 @@ def load_codes(model, packed, tie=TIE_EPS):
             p.copy_(n * c["scale"])
         done.add(name)
     for name, holder, _ in threshold_tensors(model):
-        c = packed[f"{name}.thr"]
-        holder.log_thr.fill_(math.log(c["mantissa"] * 2.0 ** c["exponent"] * c["unit"]) - tie)
+        c = packed.get(f"{name}.thr")
+        if c is None:                                       # 阈值没量化的消融:交给最后的检查报错
+            continue
+        holder.log_thr.copy_(log_threshold(c["mantissa"], c["exponent"], c["unit"], tie))
         done.add(next(n for n, p in model.named_parameters() if p is holder.log_thr))
     missing = [n for n, p in model.named_parameters() if p.requires_grad and n not in done]
     if missing:
