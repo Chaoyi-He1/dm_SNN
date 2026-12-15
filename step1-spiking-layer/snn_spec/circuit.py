@@ -242,6 +242,31 @@ PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
                "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0)}
 
 
+def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None):
+    """一对差分器件编程成码 n 之后实际的码(以一级 ΔG 为单位,浮点)。参数含义见 CrossbarModel 的"按器件建模"。
+    电路评估(CrossbarModel)与带误差的微调(toy_demo.weight_quant)共用这一个函数。"""
+    g_off = n_full * G_OFF_RATIO
+    g_on = n_full + g_off
+
+    def cell(level):
+        g = level + g_off
+        e = torch.randn(g.shape, generator=gen, device=g.device) * sigma
+        if prog == "rel":
+            g = g * (1.0 + e)
+        elif prog == "abs":
+            g = g + n_full * e
+        else:
+            coeff, g_ref = PROG_CURVES[prog]
+            x = (g / g_on).clamp(max=1.0)
+            g = g + e * g_on * sum(c * x ** i for i, c in enumerate(coeff)) / g_ref
+        g = g.clamp(min=0.0)
+        if stuck:
+            u = torch.rand(g.shape, generator=gen, device=g.device)
+            g = torch.where(u < stuck / 2, torch.full_like(g, g_on), torch.where(u < stuck, torch.full_like(g, g_off), g))
+        return g
+    return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
+
+
 class CrossbarModel:
     """1T1R 差分 crossbar 承载一个权重矩阵 W: [out, in]。输入为脉冲(单位幅度),输出为 bitline 电流 x @ W_eff^T。
 
@@ -262,7 +287,7 @@ class CrossbarModel:
             if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
             if sigma_g or stuck:
-                W = self._program(W / step, float(n_full), float(sigma_g), prog, float(stuck)) * step
+                W = program_pair(W / step, float(n_full), float(sigma_g), prog, float(stuck), self.gen) * step
             self.W_eff, self.read_noise = W, float(read_noise)
             return
         if n_levels:
@@ -271,28 +296,6 @@ class CrossbarModel:
         if sigma_g:
             W = W * (1.0 + sigma_g * torch.randn(W.shape, generator=self.gen, device=W.device))
         self.W_eff, self.read_noise = W, float(read_noise)
-
-    def _program(self, n, n_full, sigma, prog, stuck=0.0):
-        g_off = n_full * G_OFF_RATIO
-        g_on = n_full + g_off
-
-        def cell(level):
-            g = level + g_off
-            e = torch.randn(g.shape, generator=self.gen, device=g.device) * sigma
-            if prog == "rel":
-                g = g * (1.0 + e)
-            elif prog == "abs":
-                g = g + n_full * e
-            else:
-                coeff, g_ref = PROG_CURVES[prog]
-                x = (g / g_on).clamp(max=1.0)
-                g = g + e * g_on * sum(c * x ** i for i, c in enumerate(coeff)) / g_ref
-            g = g.clamp(min=0.0)
-            if stuck:
-                u = torch.rand(g.shape, generator=self.gen, device=g.device)
-                g = torch.where(u < stuck / 2, torch.full_like(g, g_on), torch.where(u < stuck, torch.full_like(g, g_off), g))
-            return g
-        return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
 
     def noisy(self, y):
         if self.read_noise:

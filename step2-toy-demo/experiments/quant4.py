@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 import torch
+from dataclasses import asdict
 
 STEP2 = Path(__file__).resolve().parents[1]
 os.chdir(STEP2)
@@ -32,6 +33,7 @@ sys.path.insert(0, str(STEP2))
 
 from experiments.beam_eval import load_model                                  # noqa: E402
 from experiments.convert_lab import _save, get_device, load_env, train         # noqa: E402
+from snn_spec.circuit import PROG_CURVES                                      # noqa: E402
 from toy_demo import weight_quant as wq                                        # noqa: E402
 from toy_demo.data import split_inputs_targets                                # noqa: E402
 from toy_demo.model import SpikingLM                                           # noqa: E402
@@ -118,9 +120,12 @@ def cmd_qat(args):
     t0 = time.time()
     start = evaluate(m, sl, demo, cfg, tokens)
     quant = None if args.float_control else dict(qmax=args.qmax, init=args.step_init, thresholds=not args.float_thresholds)
-    extra = dict(start=start, quant=quant)
+    noise = wq.TrainNoise(prog=args.noise, sigma=args.noise_sigma) if args.noise else None
+    if noise and not quant:
+        raise ValueError("--noise 只用于量化微调")
+    extra = dict(start=start, quant=quant, noise=None if noise is None else asdict(noise))
     if quant:
-        wq.attach(m, **quant)
+        wq.attach(m, noise=noise, **quant)
         extra["ptq"] = evaluate(m, sl, demo, cfg, tokens)
         print(f"[qat:{args.name}] float {start['token_acc']:.4f} -> 直接量化 {extra['ptq']['token_acc']:.4f}", flush=True)
     out_dir = Path(args.out) / args.name
@@ -227,6 +232,8 @@ def main(argv=None):
     pq.add_argument("--qmax", type=int, default=wq.QMAX_INT4)
     pq.add_argument("--step-init", default="mse", choices=sorted(wq.STEP_INIT))
     pq.add_argument("--float-thresholds", action="store_true", help="阈值不量化(消融)")
+    pq.add_argument("--noise", default=None, choices=["abs", "rel", *PROG_CURVES], help="微调时注入器件误差:编程误差的形式")
+    pq.add_argument("--noise-sigma", type=float, default=0.02, help="编程误差大小:abs 是电导窗的比例,文献曲线是倍数")
     pq.add_argument("--float-control", action="store_true", help="同样的微调但不量化(对照)")
     pq.set_defaults(fn=cmd_qat)
     pc = sub.add_parser("check")

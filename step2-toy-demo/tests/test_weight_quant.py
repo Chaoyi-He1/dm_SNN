@@ -193,3 +193,55 @@ def test_training_updates_latents_steps_and_stays_quantised(cfg, sl, kind):
     assert any("log_s" in n for n in moved) and any(n.endswith("head.parametrizations.weight.original") for n in moved)
     assert "emb.weight" in moved or "emb.parametrizations.weight.original" in moved
     assert m.head.weight.unique().numel() <= 15
+
+
+# ----------------------------------------------------------------------------- 带误差的微调
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_training_noise_only_acts_in_training_mode_and_is_never_baked(cfg, sl, kind):
+    tok = all_sequences(sl)[:6, :-1]
+    plain, noisy = wq.attach(_model(kind, cfg, sl)), wq.attach(_model(kind, cfg, sl), noise=wq.TrainNoise(sigma=0.05))
+    plain.eval(), noisy.eval()
+    assert torch.equal(plain(tok), noisy(tok))                               # 评估时不注入
+    noisy.train()
+    a, b = noisy(tok), noisy(tok)
+    assert not torch.equal(a, b) and not torch.equal(a, plain(tok))          # 每次前向换一块芯片
+    codes = wq.bake(noisy)                                                   # 在训练模式下取下,也不能把噪声写进权重
+    ref = wq.bake(plain)
+    assert all(torch.equal(codes[k]["codes"], ref[k]["codes"]) for k in codes if "codes" in codes[k])
+    noisy.train()
+    assert torch.equal(noisy(tok), plain(tok)) and torch.equal(noisy(tok), noisy(tok))
+
+
+def test_training_noise_matches_the_circuit_model(cfg, sl):
+    """注入的编程误差与电路评估同分布,一次前向内固定;梯度直通到潜变量。"""
+    m = wq.attach(_model("binres", cfg, sl), noise=wq.TrainNoise(sigma=0.02, read=0.0)).train()
+    q = m.head.parametrizations.weight[0]
+    with wq.parametrize.cached():
+        assert m.head.weight is m.head.weight
+    s = q.step.detach()
+    draws = torch.stack([m.head.weight.detach() / s for _ in range(400)])
+    n = torch.round(draws.mean(0))
+    from snn_spec.circuit import CrossbarModel
+    ref = torch.stack([CrossbarModel(n * s, sigma_g=0.02, seed=i, step=s, n_full=7, prog="abs").W_eff / s for i in range(400)])
+    assert (draws - n).std().item() == pytest.approx((ref - n).std().item(), rel=0.03)
+    m.head.weight.sum().backward()
+    g = m.head.parametrizations.weight.original.grad
+    assert set(g.unique().tolist()) <= {0.0, 1.0} and g.sum() > 0
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_training_with_noise_learns(cfg, sl, kind):
+    torch.manual_seed(0)
+    m = wq.attach(_model(kind, cfg, sl), noise=wq.TrainNoise()).train()
+    before = {n: p.detach().clone() for n, p in m.named_parameters()}
+    opt = torch.optim.Adam([p for p in m.parameters() if p.requires_grad], lr=1e-2)
+    inputs, targets, mask = split_inputs_targets(all_sequences(sl)[:16])
+    losses = []
+    for _ in range(25):
+        loss = F.cross_entropy(m(inputs)[mask], targets[mask])
+        opt.zero_grad(); loss.backward(); opt.step()
+        losses.append(loss.item())
+    assert sum(losses[-5:]) < sum(losses[:5]) and all(math.isfinite(x) for x in losses)
+    moved = [n for n, p in m.named_parameters() if not torch.equal(p, before[n])]
+    assert any(n.startswith("emb") for n in moved)

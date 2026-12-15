@@ -16,6 +16,7 @@ from snn_spec.binary_residual import BinaryQuantizer
 from snn_spec.circuit import BehavioralBlock, ComparatorModel, CrossbarModel, IdealLIFModel, MismatchLIFModel
 
 from .model import greedy_generate
+from .weight_quant import count_levels
 
 LOW_LEVELS = 15            # low 映射:码 n 编程成 16 级器件的第 |n| 级
 SYNAPSES = ("Wq", "Wk", "Wv", "Wo", "W1", "W3", "W2")
@@ -154,9 +155,7 @@ class Int4CircuitLM:
         if self.q_emb is None:
             return e                                            # 累加器初值
         z = e - self.errors.offset * self.T                     # 失调按满幅阈值 θ(= T 个计数)的比例
-        j = torch.arange(1, self.T + 1, device=e.device, dtype=e.dtype) - 0.5
-        count = lambda u: (u.unsqueeze(-1) >= j).to(u.dtype).mean(-1)
-        return count(z) if isinstance(self.q_emb, BinaryQuantizer) else count(z) - count(-z)
+        return count_levels(z, self.T) if isinstance(self.q_emb, BinaryQuantizer) else count_levels(z, self.T) - count_levels(-z, self.T)
 
     def _adc(self, y):
         if self.errors.adc_bits is None:

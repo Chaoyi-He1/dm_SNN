@@ -93,6 +93,8 @@ def main(argv=None):
     ap.add_argument("--mode", default="configs", choices=["configs", "only", "without", "knobs"])
     ap.add_argument("--base", default="N1_low", choices=list(CONFIGS), help="only / without 以哪个配置的值为准")
     ap.add_argument("--chips", type=int, default=5)
+    ap.add_argument("--chip-seed", type=int, default=100, help="第一块芯片的种子;100 起用于报告,200 起只用于选超参")
+    ap.add_argument("--only-configs", default=None, help="configs 模式只跑这些配置,逗号分隔")
     ap.add_argument("--clip", action="store_true", help="浮点模型先裁剪权重的量程再编程(对照)")
     ap.add_argument("--out", default="results/circuit4")
     args = ap.parse_args(argv)
@@ -125,8 +127,10 @@ def main(argv=None):
     for name, e in jobs(args.mode, args.base).items():
         if name == "ideal" or (packed is None and name not in ("N0", "N1_full")):
             continue
+        if args.mode == "configs" and args.only_configs and name not in args.only_configs.split(","):
+            continue
         t0 = time.time()
-        chips = [go(e, 100 + s) for s in range(args.chips)]
+        chips = [go(e, args.chip_seed + s) for s in range(args.chips)]
         res["rows"][name] = dict(errors=asdict(e), chips=chips, summary=summarise(chips, ideal), seconds=round(time.time() - t0, 1))
         s = res["rows"][name]["summary"]
         print(f"{run.name} {name}: acc {ideal['token_acc']:.4f} -> {s['acc_mean']:.4f} (min {s['acc_min']:.4f}, 掉 {s['acc_drop_pt']:.2f}) "

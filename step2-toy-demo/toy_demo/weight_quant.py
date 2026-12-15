@@ -36,7 +36,10 @@ import torch
 import torch.nn as nn
 from torch.nn.utils import parametrize
 
+from dataclasses import dataclass
+
 from snn_spec.binary_residual import BinaryQuantizer
+from snn_spec.circuit import program_pair
 
 QMAX_INT4 = 7              # 对称 int4
 QMAX_PAIR16 = 15           # 差分对、每个器件 16 级(experiments/spice/crossbar.py 的 LEVELS = 16)
@@ -102,11 +105,24 @@ def log_threshold(m, e, unit, tie=TIE_EPS):
 
 # ----------------------------------------------------------------------------- parametrize 用的模块
 
+@dataclass(frozen=True)
+class TrainNoise:
+    """微调时注入的器件误差(设计 docs/superpowers/specs/2026-12-15-noise-aware-4bit-design.md)。只在 model.training 时生效。
+    prog、sigma:编程误差,见 snn_spec.circuit.program_pair("abs" 时 sigma 是电导窗的比例,文献曲线时是倍数);
+    read:读噪声(乘在线性层输出上);offset:比较器失调占满幅阈值的比例。"""
+    prog: str = "abs"
+    sigma: float = 0.02
+    read: float = 0.01
+    offset: float = 0.02
+
+
 class WeightFakeQuant(nn.Module):
-    """挂在 weight / bias 上:输入是浮点潜变量,输出 n·s。"""
+    """挂在 weight / bias 上:输入是浮点潜变量,输出 n·s。noise 不为 None 且在训练模式时输出 (n + δ)·s,
+    δ 是编程误差(每次前向抽一次,整个 batch、所有 token 共用);对潜变量直通,对 s 的梯度包含 δ。"""
 
     def __init__(self, w, qmax=QMAX_INT4, init="mse"):
         super().__init__()
+        self.noise = None
         self.qmax = int(qmax)
         self.log_s = nn.Parameter(torch.tensor(math.log(STEP_INIT[init](w.detach(), self.qmax)),
                                                dtype=w.dtype, device=w.device))
@@ -121,7 +137,14 @@ class WeightFakeQuant(nn.Module):
         return q + (s - s.detach()) * self.grad_scale
 
     def forward(self, w):
-        return fake_quant(w, self.step, self.qmax)
+        s = self.step
+        q = fake_quant(w, s, self.qmax)
+        if self.noise is None or not self.training:
+            return q
+        with torch.no_grad():
+            n = torch.round(torch.clamp(w / s, -self.qmax, self.qmax))
+            delta = program_pair(n, float(self.qmax), self.noise.sigma, self.noise.prog) - n
+        return q + delta * s
 
 
 class ThresholdFakeQuant(nn.Module):
@@ -198,7 +221,48 @@ GROUPS = ("emb", "head", "gates", "gdn", "ffn")
 
 # ----------------------------------------------------------------------------- 挂上 / 取下假量化
 
-def attach(model, qmax=QMAX_INT4, init="mse", groups=GROUPS, thresholds=True, tie=TIE_EPS):
+def count_levels(z, T):
+    """嵌入表之后的比较器组:z(以计数为单位)>= j - 1/2 的个数 / T,j = 1..T。"""
+    j = torch.arange(1, T + 1, device=z.device, dtype=z.dtype) - 0.5
+    return (z.unsqueeze(-1) >= j).to(z.dtype).mean(-1)
+
+
+def add_train_noise(model, noise):
+    """给已经 attach 的模型加上训练时的误差注入,返回钩子句柄(bake 会清掉)。"""
+    handles = []
+    for _, mod, attr in weight_tensors(model):
+        if parametrize.is_parametrized(mod, attr):
+            mod.parametrizations[attr][0].noise = noise
+
+    def read_hook(mod, args, out):
+        return out * (1.0 + noise.read * torch.randn_like(out)) if mod.training and noise.read else out
+
+    for mod in model.modules():
+        if isinstance(mod, nn.Linear):
+            handles.append(mod.register_forward_hook(read_hook))
+    q = emb_quantizer(model)
+    if q is not None:
+        def table_hook(mod, args, out):                     # out = c/T;换成带误差的表读出来的计数,梯度直通
+            if not mod.training:
+                return out
+            T = mod.levels
+            with torch.no_grad():
+                c = torch.round(out * T)
+                z = program_pair(c, float(T), noise.sigma, noise.prog)
+                z = z * (1.0 + noise.read * torch.randn_like(z)) - noise.offset * T
+                y = count_levels(z, T) if isinstance(mod, BinaryQuantizer) else count_levels(z, T) - count_levels(-z, T)
+            return y + (out - out.detach())
+        handles.append(q.register_forward_hook(table_hook))
+    else:
+        def offset_hook(mod, args):
+            return (args[0] - noise.offset * mod.thr.detach(),) if mod.training else None
+        for mod in [getattr(b, n) for b in model.blocks for n in ("q_in1", "q_in2")] + [model.q_out]:
+            handles.append(mod.register_forward_pre_hook(offset_hook))
+    model._noise_handles = handles
+    return handles
+
+
+def attach(model, qmax=QMAX_INT4, init="mse", groups=GROUPS, thresholds=True, tie=TIE_EPS, noise=None):
     """给 model 挂上假量化(就地),返回 model。之后 model.parameters() 是浮点潜变量、log_s 与 log_thr,直接可训练。
     forward 包了一层 parametrize.cached():一次前向里每个权重只量化一次(逐 token 的循环会反复读 weight)。"""
     for name, mod, attr in weight_tensors(model):
@@ -215,6 +279,8 @@ def attach(model, qmax=QMAX_INT4, init="mse", groups=GROUPS, thresholds=True, ti
             return plain_forward(model, tokens, record=record)
 
     model.forward = forward
+    if noise is not None:
+        add_train_noise(model, noise)
     return model
 
 
@@ -233,9 +299,12 @@ def snap_embedding(model):
 def bake(model):
     """取下假量化,把量化后的值写进普通的 weight / bias / log_thr。之后 state_dict 的键与原模型相同,
     beam_eval、energy_estimate 能照常装载(行为级电路只支持实值残差模型,且见文件开头关于满量程的说明)。返回整数码 dict(见 export_codes 的说明)。"""
+    for h in model.__dict__.pop("_noise_handles", []):     # 先关掉误差注入,免得噪声被写进权重
+        h.remove()
     codes = {}
     for name, mod, attr in weight_tensors(model):
         if parametrize.is_parametrized(mod, attr):
+            mod.parametrizations[attr][0].noise = None
             wq = mod.parametrizations[attr][0]
             w = mod.parametrizations[attr].original
             codes[name] = dict(codes=codes_of(w, wq.step, wq.qmax).cpu(), scale=wq.step.item(), qmax=wq.qmax)
