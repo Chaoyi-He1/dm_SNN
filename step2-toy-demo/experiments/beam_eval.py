@@ -97,6 +97,8 @@ def reindex(st, idx):
         return {k: reindex(v, idx) for k, v in st.items()}
     if isinstance(st, (list, tuple)):
         return type(st)(reindex(v, idx) for v in st)
+    if hasattr(st, "reindex"):                   # 行为级电路的 GainCellArray
+        return st.reindex(idx)
     return st
 
 

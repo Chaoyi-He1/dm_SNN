@@ -1,0 +1,165 @@
+"""4 bit 模型的行为级电路(设计 docs/superpowers/specs/2026-12-15-circuit-4bit-design.md)。
+
+与 toy_demo.circuit.CircuitLM 的差别:
+  - 权重由 int4.pt 的整数码给出,按器件建模(snn_spec.circuit.CrossbarModel 的 step 用法),不按 max|W| 再量化;
+  - 支持残差流量化的模型(二值 src、三值 satc / sat):残差流是数字计数,没有块入口和输出头的比较器,只有嵌入表之后的一组;
+  - 误差项多了:嵌入表与门的 crossbar、神经元阈值失配;两种电导映射 full / low;
+  - 每个矩阵、每个神经元组用各自的随机种子(CircuitLM 里一块的 7 个矩阵共用一个种子);
+  - 张量都在模型所在的设备上,可在 GPU 上成批跑。
+误差全为 0 时与软件模型逐预测相同。一个 (errors, seed) 就是一块芯片:编程误差与阈值失配固定,读噪声与 gain cell 噪声每次重抽。
+"""
+from dataclasses import dataclass, replace
+
+import torch
+
+from snn_spec.binary_residual import BinaryQuantizer
+from snn_spec.circuit import BehavioralBlock, ComparatorModel, CrossbarModel, IdealLIFModel, MismatchLIFModel
+
+from .model import greedy_generate
+
+LOW_LEVELS = 15            # low 映射:码 n 编程成 16 级器件的第 |n| 级
+SYNAPSES = ("Wq", "Wk", "Wv", "Wo", "W1", "W3", "W2")
+
+
+@dataclass(frozen=True)
+class Errors:
+    """误差配置。sigma_g 与 prog 见 CrossbarModel;offset 是比较器失调占阈值的比例(同一组共用、正向);
+    thr_sigma 是神经元阈值的静态失配;side = True 时嵌入表与门的 crossbar 也加误差。"""
+    sigma_g: float = 0.0
+    prog: str = "rel"
+    mapping: str = "full"
+    read_noise: float = 0.0
+    write_err: float = 0.0
+    read_err: float = 0.0
+    eps_hold: float = 1.0
+    offset: float = 0.0
+    thr_sigma: float = 0.0
+    side: bool = False
+
+
+IDEAL = Errors()
+N0 = Errors(sigma_g=0.02, prog="rel", read_noise=0.01, write_err=0.02, read_err=0.02, eps_hold=0.999, offset=0.02)
+N1 = replace(N0, prog="abs", thr_sigma=0.02, side=True)
+
+
+def low_mapping(e, ref=7):
+    """同样的外围电路绝对误差下换成低 7 级映射:信号小到 ref/15,读噪声与阈值失配相对信号放大 15/ref。
+    编程误差(prog = "abs")由 CrossbarModel 按 n_full = 15 自己放大。"""
+    k = LOW_LEVELS / ref
+    return replace(e, mapping="low", read_noise=e.read_noise * k, thr_sigma=e.thr_sigma * k)
+
+
+CONFIGS = {"ideal": IDEAL, "N0": N0, "N1_full": N1, "N1_low": low_mapping(N1)}
+
+
+def code_steps(model, packed=None):
+    """{权重名: (step, 最大码)}。packed 是 int4.pt;为 None 时(没量化的模型)电导连续可调,max|W| 编程到 G_on。"""
+    out = {}
+    for name, p in model.named_parameters():
+        if p.dim() >= 1:
+            if packed is None:
+                out[name] = (p.detach().abs().max().item() / 7, 7)
+            elif "packed" in packed[name]:
+                out[name] = (packed[name]["scale"], 7)
+    if getattr(model, "q_emb", None) is not None and packed is not None:
+        out["emb.weight"] = (1.0, model.q_emb.levels)       # 计数码本身
+    return out
+
+
+class NoisyGates:
+    """门:权重与偏置各一个 crossbar,sigmoid 与 alpha 的上下限是理想的。"""
+
+    def __init__(self, gates, weight_kw):
+        self.lo, self.hi = gates.alpha_min, gates.alpha_max
+        self.xb = {n: (CrossbarModel(lin.weight, **weight_kw(f"{n}.weight")),
+                       CrossbarModel(lin.bias[:, None], **weight_kw(f"{n}.bias"))) for n, lin in (("Wa", gates.Wa), ("Wb", gates.Wb))}
+
+    def logit(self, n, x):
+        w, b = self.xb[n]
+        return w(x) + b(x.new_ones(x.shape[0], 1))
+
+    def __call__(self, x, ext=None):
+        return self.lo + (self.hi - self.lo) * torch.sigmoid(self.logit("Wa", x)), torch.sigmoid(self.logit("Wb", x))
+
+
+class Int4CircuitLM:
+    def __init__(self, model, packed=None, errors=IDEAL, seed=0):
+        e, self.errors, self.seed = errors, errors, seed
+        self.device, self.vocab = model.device, model.vocab
+        steps = code_steps(model, packed)
+        counter = [seed * 1_000_003]
+
+        def next_seed():
+            counter[0] += 1
+            return counter[0]
+
+        def xkw(name, on=True):
+            step, top = steps[name]
+            kw = dict(seed=next_seed(), step=step, n_full=top if e.mapping == "full" else LOW_LEVELS, prog=e.prog)
+            return dict(kw, sigma_g=e.sigma_g, read_noise=e.read_noise) if on else kw
+
+        def neuron(thr, leak, ternary, levels=1):
+            if e.thr_sigma == 0:
+                return IdealLIFModel(thr, leak, ternary, levels)
+            return MismatchLIFModel(thr, leak, ternary, levels, sigma=e.thr_sigma, seed=next_seed())
+
+        self.q_emb = getattr(model, "q_emb", None)
+        with torch.no_grad():
+            self.sims = []
+            for i, blk in enumerate(model.blocks):
+                own = {n: f"blocks.{i}.{'attn' if n in ('Wq', 'Wk', 'Wv', 'Wo') else 'ffn'}.{n}.weight" for n in SYNAPSES}
+                sim = BehavioralBlock(
+                    blk, neuron_factory=neuron, crossbar_kw={n: xkw(p) for n, p in own.items()},
+                    gain_cell_kw=dict(write_err=e.write_err, read_err=e.read_err, eps_hold=e.eps_hold, seed=next_seed()),
+                    gates=NoisyGates(blk.attn.gates, lambda n, i=i: xkw(f"blocks.{i}.attn.gates.{n}")) if e.side else None)
+                if not sim.digital_residual:
+                    for c in ("cmp1", "cmp2"):
+                        old = getattr(sim, c)
+                        setattr(sim, c, ComparatorModel(old.thr, offset=e.offset * old.thr, levels=old.levels))
+                self.sims.append(sim)
+            self.head_cmp = None
+            if self.q_emb is None:
+                self.head_cmp = ComparatorModel(model.q_out.thr.item(), offset=e.offset * model.q_out.thr.item(),
+                                                levels=int(getattr(model.q_out, "levels", 1)))
+            self.head_xb = CrossbarModel(model.head.weight, **xkw("head.weight"))
+            table = model.emb.weight.detach()
+            if self.q_emb is not None:                          # 计数码 c;没量化的模型用它的 q_emb 先算出 c(无损)
+                self.T = self.q_emb.levels
+                table = torch.round(self.q_emb(table) * self.T)
+                steps["emb.weight"] = (1.0, self.T)
+            self.emb_xb = CrossbarModel(table, **xkw("emb.weight", on=e.side))
+
+    def _embed(self, tok):
+        e = self.emb_xb.noisy(self.emb_xb.W_eff[tok])
+        if self.q_emb is None:
+            return e                                            # 累加器初值
+        z = e - self.errors.offset * self.T                     # 失调按满幅阈值 θ(= T 个计数)的比例
+        j = torch.arange(1, self.T + 1, device=e.device, dtype=e.dtype) - 0.5
+        count = lambda u: (u.unsqueeze(-1) >= j).to(u.dtype).mean(-1)
+        return count(z) if isinstance(self.q_emb, BinaryQuantizer) else count(z) - count(-z)
+
+    def init_state(self, B, device=None):
+        return [sim.init_state(B, self.device) for sim in self.sims]
+
+    @torch.no_grad()
+    def step(self, tok, st, record=False):
+        h = self._embed(tok)
+        recs = []
+        for i, sim in enumerate(self.sims):
+            h, st[i], rec = sim.step(h, st[i], record=record)
+            recs.append(rec)
+        return self.head_xb(h if self.head_cmp is None else self.head_cmp(h)), st, recs
+
+    @torch.no_grad()
+    def forward(self, tokens):
+        st = self.init_state(tokens.shape[0])
+        outs = []
+        for t in range(tokens.shape[1]):
+            logits, st, _ = self.step(tokens[:, t], st)
+            outs.append(logits)
+        return torch.stack(outs, dim=1)
+
+    __call__ = forward
+
+    def generate(self, prefix, max_new):
+        return greedy_generate(self, prefix, max_new)
