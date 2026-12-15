@@ -24,7 +24,10 @@ SYNAPSES = ("Wq", "Wk", "Wv", "Wo", "W1", "W3", "W2")
 @dataclass(frozen=True)
 class Errors:
     """误差配置。sigma_g 与 prog 见 CrossbarModel;offset 是比较器失调占阈值的比例(同一组共用、正向);
-    thr_sigma 是神经元阈值的静态失配;side = True 时嵌入表与门的 crossbar 也加误差。"""
+    thr_sigma 是神经元阈值的静态失配;side = True 时嵌入表与门的 crossbar 也加误差。
+    嵌入表单独映射:总是铺满电导窗、用完整读窗,所以 mapping 不影响它,它的读噪声是 emb_read_noise(None = 同 read_noise)。
+    stuck 是坏点比例(突触、输出头,side 时含嵌入表与门);gain 是突触、门 crossbar 共同的增益(整体漂移);
+    adc_bits 是输出头 ADC 的位数(满量程取该次读出的最大绝对值,None = 理想)。"""
     sigma_g: float = 0.0
     prog: str = "rel"
     mapping: str = "full"
@@ -35,6 +38,10 @@ class Errors:
     offset: float = 0.0
     thr_sigma: float = 0.0
     side: bool = False
+    emb_read_noise: float | None = None
+    stuck: float = 0.0
+    gain: float = 1.0
+    adc_bits: int | None = None
 
 
 IDEAL = Errors()
@@ -42,14 +49,22 @@ N0 = Errors(sigma_g=0.02, prog="rel", read_noise=0.01, write_err=0.02, read_err=
 N1 = replace(N0, prog="abs", thr_sigma=0.02, side=True)
 
 
-def low_mapping(e, ref=7):
-    """同样的外围电路绝对误差下换成低 7 级映射:信号小到 ref/15,读噪声与阈值失配相对信号放大 15/ref。
-    编程误差(prog = "abs")由 CrossbarModel 按 n_full = 15 自己放大。"""
+def short_read(e, ref=7):
+    """满窗映射,但读窗缩到 ref/15:信号电荷与低 7 级映射相同,外围电路绝对误差不变,所以读噪声与阈值失配相对信号放大 15/ref;
+    编程误差和信号一起缩小,相对值不变。"""
     k = LOW_LEVELS / ref
-    return replace(e, mapping="low", read_noise=e.read_noise * k, thr_sigma=e.thr_sigma * k)
+    return replace(e, read_noise=e.read_noise * k, thr_sigma=e.thr_sigma * k, emb_read_noise=e.read_noise)
 
 
-CONFIGS = {"ideal": IDEAL, "N0": N0, "N1_full": N1, "N1_low": low_mapping(N1)}
+def low_mapping(e, ref=7):
+    """低 7 级映射:外围误差同 short_read;编程误差(prog = "abs"、文献曲线)由 CrossbarModel 按 n_full = 15 再放大 15/ref。"""
+    return replace(short_read(e, ref), mapping="low")
+
+
+CONFIGS = {"ideal": IDEAL, "N0": N0, "N1_full": N1, "N1_short": short_read(N1), "N1_low": low_mapping(N1),
+           "N1_low_rel": low_mapping(replace(N1, prog="rel")),
+           "PCM": replace(N1, prog="pcm", sigma_g=1.0), "RRAM_1s": replace(N1, prog="rram_1s", sigma_g=1.0),
+           "RRAM_1d": replace(N1, prog="rram_1d", sigma_g=1.0)}
 
 
 def code_steps(model, packed=None):
@@ -95,8 +110,10 @@ class Int4CircuitLM:
 
         def xkw(name, on=True):
             step, top = steps[name]
-            kw = dict(seed=next_seed(), step=step, n_full=top if e.mapping == "full" else LOW_LEVELS, prog=e.prog)
-            return dict(kw, sigma_g=e.sigma_g, read_noise=e.read_noise) if on else kw
+            emb = name == "emb.weight"
+            kw = dict(seed=next_seed(), step=step, n_full=top if e.mapping == "full" or emb else LOW_LEVELS, prog=e.prog)
+            noise = e.emb_read_noise if emb and e.emb_read_noise is not None else e.read_noise
+            return dict(kw, sigma_g=e.sigma_g, read_noise=noise, stuck=e.stuck) if on else kw
 
         def neuron(thr, leak, ternary, levels=1):
             if e.thr_sigma == 0:
@@ -112,6 +129,9 @@ class Int4CircuitLM:
                     blk, neuron_factory=neuron, crossbar_kw={n: xkw(p) for n, p in own.items()},
                     gain_cell_kw=dict(write_err=e.write_err, read_err=e.read_err, eps_hold=e.eps_hold, seed=next_seed()),
                     gates=NoisyGates(blk.attn.gates, lambda n, i=i: xkw(f"blocks.{i}.attn.gates.{n}")) if e.side else None)
+                if e.gain != 1.0:
+                    for xb in list(sim.xb.values()) + ([x for pair in sim.gates.xb.values() for x in pair] if e.side else []):
+                        xb.W_eff = xb.W_eff * e.gain
                 if not sim.digital_residual:
                     for c in ("cmp1", "cmp2"):
                         old = getattr(sim, c)
@@ -138,6 +158,12 @@ class Int4CircuitLM:
         count = lambda u: (u.unsqueeze(-1) >= j).to(u.dtype).mean(-1)
         return count(z) if isinstance(self.q_emb, BinaryQuantizer) else count(z) - count(-z)
 
+    def _adc(self, y):
+        if self.errors.adc_bits is None:
+            return y
+        lsb = y.abs().amax(-1, keepdim=True).clamp(min=1e-12) / (2 ** (self.errors.adc_bits - 1) - 1)
+        return torch.round(y / lsb) * lsb
+
     def init_state(self, B, device=None):
         return [sim.init_state(B, self.device) for sim in self.sims]
 
@@ -148,7 +174,7 @@ class Int4CircuitLM:
         for i, sim in enumerate(self.sims):
             h, st[i], rec = sim.step(h, st[i], record=record)
             recs.append(rec)
-        return self.head_xb(h if self.head_cmp is None else self.head_cmp(h)), st, recs
+        return self._adc(self.head_xb(h if self.head_cmp is None else self.head_cmp(h))), st, recs
 
     @torch.no_grad()
     def forward(self, tokens):

@@ -4,6 +4,7 @@
   full    G = G_off + |n|/7·(G_on - G_off):用满整个电导窗(器件只需 8 级)
   low     G = G_off + |n|/15·(G_on - G_off):放在 16 级器件的低 7 级。信号电流是 full 的 7/15,阈值(积分电容)按同样比例缩小,
           能量更低,但比较器失调、读噪声相对信号的比例是 full 的约 2.1 倍(没有仿真)
+  short   电导同 full,读窗缩到 7/15(信号电荷与 low 相同,积分器偏置也只开这么久)
 对照是微调起点的浮点模型按原来的估算方式(16 级、满量程取 max|W|,即 energy_estimate.py)算的能量,和这样映射之后的实际准确率。
 
 在 step2-toy-demo 目录执行:
@@ -59,8 +60,8 @@ def int4_energy(events, codes, cfg, vocab, mapping):
         if name != "embed" and np.abs(W).max() != 7:
             raise ValueError(f"{name}: max|n| = {np.abs(W).max()},按 max 归一的 8 级映射不再是恒等的")
     g_on, g_off = v(COL, "G_on"), v(COL, "G_off")
-    top = {"full": g_on, "low": g_off + (g_on - g_off) * 7 / 15}[mapping]
-    return em.memristor_energy(events, codes, cfg, vocab, COL, "crossbar_adc", overrides=dict(levels=8, G_on=top))
+    over = {"full": {}, "low": dict(G_on=g_off + (g_on - g_off) * 7 / 15), "short": dict(t_read=v(COL, "t_read") * 7 / 15)}[mapping]
+    return em.memristor_energy(events, codes, cfg, vocab, COL, "crossbar_adc", overrides=dict(levels=8, **over))
 
 
 def brief(e):
@@ -104,6 +105,7 @@ def main(argv=None):
                    spikes_lif=ev["spikes_lif"], head_rows=float(np.sum(ev["rows"]["head"])),
                    full=brief(int4_energy(ev, codes, cfg, sl.vocab_size, "full")),
                    low=brief(int4_energy(ev, codes, cfg, sl.vocab_size, "low")),
+                   short=brief(int4_energy(ev, codes, cfg, sl.vocab_size, "short")),
                    start_max16=dict(brief(e0), acc_of_that_mapping=max16_accuracy(start, tokens)))
         out[run.name] = row
         print(run.name, json.dumps({k: ({a: round(b, 4) for a, b in x.items()} if isinstance(x, dict) else x) for k, x in row.items()}), flush=True)

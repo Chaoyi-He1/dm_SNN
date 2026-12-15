@@ -235,6 +235,11 @@ class GainCellArray:
 # ----------------------------------------------------------------------------- crossbar、比较器、锁存
 
 G_OFF_RATIO = 1.0 / 99.0            # G_off / (G_on − G_off),G_on = 100 µS、G_off = 1 µS
+# 文献器件的编程误差标准差:多项式(自变量 g/g_max,常数项在前,单位 µS)与拟合用的 g_max。抄自 IBM AIHWKit 源码
+# inference/noise/{pcm,reram}.py(注明出处为 Nandakumar et al. ICECS 2019;Wan et al. Nature 2022),原论文没有核对。
+PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
+               "rram_1s": ((0.348, 16.030, -43.853, 45.393, -16.815), 40.0),
+               "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0)}
 
 
 class CrossbarModel:
@@ -243,18 +248,21 @@ class CrossbarModel:
     按权重建模(默认):电导量化到 n_levels 级(满量程 max|W|)、编程误差 sigma_g(相对权重)、读噪声 read_noise(相对输出)。
     按器件建模(给出 step):W = n·step,n 是码;一对器件的电导(以一级 ΔG 为单位)是 max(±n, 0) + g0,
     g0 = G_off/ΔG = n_full/99,n_full 是整个电导窗分成几级(码 7 编程到 G_on 时 n_full = 7,只用 16 级的低 7 级时 15)。
-    编程误差 prog = "rel":每个器件相对自身电导 sigma_g;"abs":每个器件相对整个电导窗 sigma_g,即 sigma_g·n_full 级。不再量化。"""
+    编程误差 prog = "rel":每个器件相对自身电导 sigma_g;"abs":每个器件相对整个电导窗 sigma_g,即 sigma_g·n_full 级;
+    PROG_CURVES 的键:标准差随电导变化的文献曲线,sigma_g 是倍数(1 = 原曲线)。误差是独立高斯,电导截到 0 以上
+    ("abs"、2% 时约 31% 的 G_off 器件被截,它们的实际标准差约为窗口的 1.5%)。
+    stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。"""
 
-    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel"):
+    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
             if n_levels or not n_full:
                 raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
-            if prog not in ("rel", "abs"):
+            if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
-            if sigma_g:
-                W = self._program(W / step, float(n_full), float(sigma_g), prog) * step
+            if sigma_g or stuck:
+                W = self._program(W / step, float(n_full), float(sigma_g), prog, float(stuck)) * step
             self.W_eff, self.read_noise = W, float(read_noise)
             return
         if n_levels:
@@ -264,11 +272,26 @@ class CrossbarModel:
             W = W * (1.0 + sigma_g * torch.randn(W.shape, generator=self.gen, device=W.device))
         self.W_eff, self.read_noise = W, float(read_noise)
 
-    def _program(self, n, n_full, sigma, prog):
+    def _program(self, n, n_full, sigma, prog, stuck=0.0):
+        g_off = n_full * G_OFF_RATIO
+        g_on = n_full + g_off
+
         def cell(level):
-            g = level + n_full * G_OFF_RATIO
+            g = level + g_off
             e = torch.randn(g.shape, generator=self.gen, device=g.device) * sigma
-            return (g * (1.0 + e) if prog == "rel" else g + n_full * e).clamp(min=0.0)
+            if prog == "rel":
+                g = g * (1.0 + e)
+            elif prog == "abs":
+                g = g + n_full * e
+            else:
+                coeff, g_ref = PROG_CURVES[prog]
+                x = (g / g_on).clamp(max=1.0)
+                g = g + e * g_on * sum(c * x ** i for i, c in enumerate(coeff)) / g_ref
+            g = g.clamp(min=0.0)
+            if stuck:
+                u = torch.rand(g.shape, generator=self.gen, device=g.device)
+                g = torch.where(u < stuck / 2, torch.full_like(g, g_on), torch.where(u < stuck, torch.full_like(g, g_off), g))
+            return g
         return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
 
     def noisy(self, y):

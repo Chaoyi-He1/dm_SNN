@@ -70,6 +70,33 @@ def test_low_mapping_scales_the_peripheral_errors():
     lo = ci.CONFIGS["N1_low"]
     assert lo.read_noise == pytest.approx(0.01 * 15 / 7) and lo.thr_sigma == pytest.approx(0.02 * 15 / 7)
     assert (lo.sigma_g, lo.offset, lo.read_err) == (ci.N1.sigma_g, ci.N1.offset, ci.N1.read_err) and lo.mapping == "low"
+    assert lo.emb_read_noise == 0.01 and ci.CONFIGS["N1_short"].mapping == "full"
+
+
+def test_embedding_table_keeps_the_full_window(cfg, sl):
+    """嵌入表单独映射:low 映射下它的编程误差不变,突触 crossbar 的误差(以码为单位)放大 15/7。"""
+    m, packed = _model("binres", cfg, sl, levels=8)
+    full, low = (ci.Int4CircuitLM(m, packed, ci.CONFIGS[c], seed=3) for c in ("N1_full", "N1_low"))
+    assert torch.equal(full.emb_xb.W_eff, low.emb_xb.W_eff) and full.emb_xb.read_noise == low.emb_xb.read_noise == 0.01
+    s = packed["head.weight"]["scale"]
+    e = [((c.head_xb.W_eff - m.head.weight) / s).std().item() for c in (full, low)]
+    assert e[1] / e[0] == pytest.approx(15 / 7, rel=0.05) and low.head_xb.read_noise == pytest.approx(0.15 / 7)
+
+
+def test_published_curves_stuck_devices_and_adc(cfg, sl):
+    n = torch.full((200000, 1), 3.5)
+    w = CrossbarModel(n, sigma_g=1.0, seed=1, step=1.0, n_full=7, prog="pcm").W_eff
+    x = (3.5 + 7 / 99) / (7 + 7 / 99)
+    sig = lambda x: (0.26348 + 1.9650 * x - 1.1731 * x * x) / 25 * (7 + 7 / 99)
+    assert w.std().item() == pytest.approx((sig(x) ** 2 + sig(0.01) ** 2) ** 0.5, rel=0.03)
+    w = CrossbarModel(n, seed=1, step=1.0, n_full=7, stuck=0.02).W_eff
+    assert (w != 3.5).float().mean().item() == pytest.approx(0.03, rel=0.1)       # G⁺ 的 2% 加 G⁻ 卡在 G_on 的 1%
+    m, packed = _model("binres", cfg, sl)
+    tok = all_sequences(sl)[:4, :-1]
+    y = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=3))(tok)
+    assert max(len(r.unique()) for r in y.flatten(0, 1)) <= 7
+    g = ci.Int4CircuitLM(m, packed, ci.Errors(gain=0.9, side=True))
+    assert torch.allclose(g.sims[0].xb["Wq"].W_eff, 0.9 * m.blocks[0].attn.Wq.weight)
 
 
 def test_mismatch_neuron():

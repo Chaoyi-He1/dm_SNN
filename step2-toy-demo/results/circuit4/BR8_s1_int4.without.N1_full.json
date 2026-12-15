@@ -23,7 +23,11 @@
     "eps_hold": 0.999,
     "offset": 0.02,
     "thr_sigma": 0.02,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -112,7 +116,11 @@
     "eps_hold": 0.999,
     "offset": 0.02,
     "thr_sigma": 0.02,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -188,7 +196,7 @@
     "recall_drop_pt": 0.23497101007018406,
     "meets": true
    },
-   "seconds": 14.5
+   "seconds": 14.1
   },
   "去掉读噪声": {
    "errors": {
@@ -201,7 +209,11 @@
     "eps_hold": 0.999,
     "offset": 0.02,
     "thr_sigma": 0.02,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -277,7 +289,7 @@
     "recall_drop_pt": 3.811412877631981,
     "meets": false
    },
-   "seconds": 13.0
+   "seconds": 11.0
   },
   "去掉状态阵列": {
    "errors": {
@@ -290,7 +302,11 @@
     "eps_hold": 1.0,
     "offset": 0.02,
     "thr_sigma": 0.02,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -366,7 +382,7 @@
     "recall_drop_pt": 3.8815990234970954,
     "meets": false
    },
-   "seconds": 14.2
+   "seconds": 12.2
   },
   "去掉比较器失调": {
    "errors": {
@@ -379,7 +395,11 @@
     "eps_hold": 0.999,
     "offset": 0.0,
     "thr_sigma": 0.02,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -455,7 +475,7 @@
     "recall_drop_pt": 2.853219407995111,
     "meets": false
    },
-   "seconds": 13.7
+   "seconds": 12.5
   },
   "去掉神经元阈值失配": {
    "errors": {
@@ -468,7 +488,11 @@
     "eps_hold": 0.999,
     "offset": 0.02,
     "thr_sigma": 0.0,
-    "side": true
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null
    },
    "chips": [
     {
@@ -544,7 +568,7 @@
     "recall_drop_pt": 3.6924015868172066,
     "meets": false
    },
-   "seconds": 11.7
+   "seconds": 11.9
   }
  }
 }

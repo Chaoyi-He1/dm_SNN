@@ -1,7 +1,7 @@
 """4 bit 模型在器件误差下的评估(设计 docs/superpowers/specs/2026-12-15-circuit-4bit-design.md,电路 toy_demo/circuit_int4.py)。
 
 在 step2-toy-demo 目录执行(任意 cwd 也可,脚本自行切换):
-    .venv/bin/python experiments/circuit_int4.py --run results/quant4/BR8_s1_int4 --mode configs --chips 5   # ideal / N0 / N1_full / N1_low
+    .venv/bin/python experiments/circuit_int4.py --run results/quant4/BR8_s1_int4 --mode configs --chips 10  # CONFIGS 里的全部配置
     .venv/bin/python experiments/circuit_int4.py --run results/quant4/BR8_s1_int4 --mode only    # 每次只开一项(N1_low 的值)
     .venv/bin/python experiments/circuit_int4.py --run results/quant4/BR8_s1_int4 --mode without # 每次只关一项(N1_low)
     .venv/bin/python experiments/circuit_int4.py --run results/quant4/BR8_s1_int4 --mode knobs   # 其余理想,单项逐级加大
@@ -31,12 +31,13 @@ from toy_demo.train import teacher_forced_metrics                             # 
 
 ACC_MARGIN_PT, RECALL_MARGIN_PT = 0.5, 2.0
 # 误差项:名字 -> 这一项涉及的字段
-PARTS = {"编程误差": ("sigma_g", "prog"), "读噪声": ("read_noise",), "状态阵列": ("write_err", "read_err", "eps_hold"),
+PARTS = {"编程误差": ("sigma_g", "prog"), "读噪声": ("read_noise", "emb_read_noise"), "状态阵列": ("write_err", "read_err", "eps_hold"),
          "比较器失调": ("offset",), "神经元阈值失配": ("thr_sigma",)}
 # 单项扫描(其余理想)。编程误差按整个电导窗的比例,两种映射各扫一遍;读噪声、阈值失配直接给相对信号的值
 KNOBS = {"sigma_g_full": [0.01, 0.02, 0.04, 0.06, 0.08, 0.12], "sigma_g_low": [0.01, 0.02, 0.03, 0.04, 0.06, 0.08],
          "read_noise": [0.01, 0.02, 0.05, 0.10, 0.20], "thr_sigma": [0.01, 0.02, 0.05, 0.10, 0.15],
-         "state": [0.01, 0.02, 0.05, 0.10, 0.20], "offset": [0.02, 0.04, 0.06, 0.08, 0.12]}
+         "state": [0.01, 0.02, 0.05, 0.10, 0.20], "offset": [0.02, 0.04, 0.06, 0.08, 0.12],
+         "stuck": [0.0002, 0.0005, 0.001, 0.002, 0.005], "gain": [0.90, 0.95, 0.98, 1.02, 1.05], "adc_bits": [8, 7, 6, 5]}
 
 
 def knob_errors(knob, v):
@@ -44,7 +45,7 @@ def knob_errors(knob, v):
         return replace(IDEAL, sigma_g=v, prog="abs", mapping=knob.rsplit("_", 1)[1], side=True)
     if knob == "state":
         return replace(IDEAL, write_err=v, read_err=v)
-    return replace(IDEAL, **{knob: v}, side=knob == "read_noise")
+    return replace(IDEAL, **{knob: v}, side=knob in ("read_noise", "stuck", "gain"))
 
 
 def only(base, part):
@@ -122,7 +123,7 @@ def main(argv=None):
     res = dict(run=str(run), kind=info["kind"], levels=info["levels"], quantised=packed is not None, base=args.base,
                software_acc=soft, ideal=ideal, rows={})
     for name, e in jobs(args.mode, args.base).items():
-        if name == "ideal" or (packed is None and e.mapping == "low"):
+        if name == "ideal" or (packed is None and name not in ("N0", "N1_full")):
             continue
         t0 = time.time()
         chips = [go(e, 100 + s) for s in range(args.chips)]
