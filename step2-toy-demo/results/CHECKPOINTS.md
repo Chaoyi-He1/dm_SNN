@@ -175,3 +175,64 @@ print(model.generate(sl.ids[0][:5], 40))
 | `improve/ternres_satc_T4_c/model.pt` | 三值残差,satc,T=4,C(leak 0.9) | token 准确率 0.830,demo 5/5 | 4.4 MiB | `b6e6c76dda3f929e` |
 
 本节 50 个文件,262.6 MiB。
+
+## 参数 4 bit 量化(2026-12-15)
+
+`quant4/README.md` 的全部检查点。`model.pt` 走 `beam_eval.load_model`(4 bit 运行里存的是量化后的值);`int4.pt` 是打包的 4 bit 整数码,用 `toy_demo.weight_quant.load_codes` 装进同结构的模型。
+
+| 文件 | 说明 | 大小 | sha256 |
+|---|---|---|---|
+| `quant4/A0_float/model.pt` | 浮点对照,起点 `ckpt/a0.pt`,token 准确率 0.8455,demo 5/5 | 4.42 MiB | `1d3078ddba51ddb3` |
+| `quant4/BR4_s0_float/model.pt` | 浮点对照,起点 `improve/binres_src_T4_c/model.pt`,token 准确率 0.8331,demo 5/5 | 4.42 MiB | `c6e275f009da006a` |
+| `quant4/BR4_s0_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T4_c/model.pt`,token 准确率 0.8247,demo 4/5 | 0.56 MiB | `97568e586f168686` |
+| `quant4/BR4_s0_int4/model.pt` | 4 bit,起点 `improve/binres_src_T4_c/model.pt`,token 准确率 0.8247,demo 4/5 | 4.42 MiB | `dc8bcc14ad60141d` |
+| `quant4/BR4_s1_float/model.pt` | 浮点对照,起点 `improve/binres_src_T4_s1_c/model.pt`,token 准确率 0.8335,demo 5/5 | 4.42 MiB | `958fbe3157dfb2cb` |
+| `quant4/BR4_s1_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T4_s1_c/model.pt`,token 准确率 0.8270,demo 4/5 | 0.56 MiB | `3cab961d12798db2` |
+| `quant4/BR4_s1_int4/model.pt` | 4 bit,起点 `improve/binres_src_T4_s1_c/model.pt`,token 准确率 0.8270,demo 4/5 | 4.42 MiB | `6b12519f2df52c02` |
+| `quant4/BR4_s2_float/model.pt` | 浮点对照,起点 `improve/binres_src_T4_s2_c/model.pt`,token 准确率 0.8332,demo 3/5 | 4.42 MiB | `0c9f7cdcf2b181dc` |
+| `quant4/BR4_s2_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T4_s2_c/model.pt`,token 准确率 0.8276,demo 3/5 | 0.56 MiB | `25b0c410c3273a1a` |
+| `quant4/BR4_s2_int4/model.pt` | 4 bit,起点 `improve/binres_src_T4_s2_c/model.pt`,token 准确率 0.8276,demo 3/5 | 4.42 MiB | `4bc9927c34a27135` |
+| `quant4/BR8_s0_float/model.pt` | 浮点对照,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8433,demo 5/5 | 4.42 MiB | `f49991a4cc90cbfb` |
+| `quant4/BR8_s0_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8425,demo 5/5 | 0.56 MiB | `0d25b3b53d3ddc52` |
+| `quant4/BR8_s0_int4/model.pt` | 4 bit,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8425,demo 5/5 | 4.42 MiB | `6542713b9129b040` |
+| `quant4/BR8_s0_pair16/model.pt` | 差分对 16 级,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8430,demo 5/5 | 4.42 MiB | `ac8fe617065426a6` |
+| `quant4/BR8_s1_float/model.pt` | 浮点对照,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8436,demo 5/5 | 4.42 MiB | `766bb899dfe367f2` |
+| `quant4/BR8_s1_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8415,demo 5/5 | 0.56 MiB | `70ebd9b14b543b2b` |
+| `quant4/BR8_s1_int4/model.pt` | 4 bit,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8415,demo 5/5 | 4.42 MiB | `a50f50838d83b094` |
+| `quant4/BR8_s2_float/model.pt` | 浮点对照,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8439,demo 5/5 | 4.42 MiB | `317d59d206cc95ac` |
+| `quant4/BR8_s2_int4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8424,demo 5/5 | 0.56 MiB | `452f391ce70d884c` |
+| `quant4/BR8_s2_int4/model.pt` | 4 bit,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8424,demo 5/5 | 4.42 MiB | `74386ff7797aeb56` |
+| `quant4/T2_s0_float/model.pt` | 浮点对照,起点 `improve/T2_c/model.pt`,token 准确率 0.8368,demo 5/5 | 4.42 MiB | `f974d301cc58953c` |
+| `quant4/T2_s0_int4/int4.pt` | 4 bit(整数码),起点 `improve/T2_c/model.pt`,token 准确率 0.8297,demo 4/5 | 0.56 MiB | `412689cea4de447e` |
+| `quant4/T2_s0_int4/model.pt` | 4 bit,起点 `improve/T2_c/model.pt`,token 准确率 0.8297,demo 4/5 | 4.42 MiB | `9b624fec6e5cf15b` |
+| `quant4/T2_s1_float/model.pt` | 浮点对照,起点 `improve/T2_c_s1/model.pt`,token 准确率 0.8371,demo 5/5 | 4.42 MiB | `1bb77a6478fd053d` |
+| `quant4/T2_s1_int4/int4.pt` | 4 bit(整数码),起点 `improve/T2_c_s1/model.pt`,token 准确率 0.8277,demo 4/5 | 0.56 MiB | `1b673e4f1f7eaf6d` |
+| `quant4/T2_s1_int4/model.pt` | 4 bit,起点 `improve/T2_c_s1/model.pt`,token 准确率 0.8277,demo 4/5 | 4.42 MiB | `b609c84041a1e503` |
+| `quant4/T2_s2_float/model.pt` | 浮点对照,起点 `improve/T2_c_s2/model.pt`,token 准确率 0.8370,demo 4/5 | 4.42 MiB | `76ca3d6112889434` |
+| `quant4/T2_s2_int4/int4.pt` | 4 bit(整数码),起点 `improve/T2_c_s2/model.pt`,token 准确率 0.8269,demo 5/5 | 0.56 MiB | `435cb8a69e712edb` |
+| `quant4/T2_s2_int4/model.pt` | 4 bit,起点 `improve/T2_c_s2/model.pt`,token 准确率 0.8269,demo 5/5 | 4.42 MiB | `b43dd3ef8fc104c5` |
+| `quant4/T4_s0_float/model.pt` | 浮点对照,起点 `improve/T4_c/model.pt`,token 准确率 0.8434,demo 5/5 | 4.42 MiB | `f25eca91ba987a46` |
+| `quant4/T4_s0_int4/int4.pt` | 4 bit(整数码),起点 `improve/T4_c/model.pt`,token 准确率 0.8402,demo 5/5 | 0.56 MiB | `22897fde7759ccad` |
+| `quant4/T4_s0_int4/model.pt` | 4 bit,起点 `improve/T4_c/model.pt`,token 准确率 0.8402,demo 5/5 | 4.42 MiB | `e3496f8ae4bc1d66` |
+| `quant4/T4_s1_float/model.pt` | 浮点对照,起点 `improve/T4_c_s1/model.pt`,token 准确率 0.8435,demo 5/5 | 4.42 MiB | `ee9d2f1c21e2c587` |
+| `quant4/T4_s1_int4/int4.pt` | 4 bit(整数码),起点 `improve/T4_c_s1/model.pt`,token 准确率 0.8413,demo 5/5 | 0.56 MiB | `4721dc5d98999f04` |
+| `quant4/T4_s1_int4/model.pt` | 4 bit,起点 `improve/T4_c_s1/model.pt`,token 准确率 0.8413,demo 5/5 | 4.42 MiB | `19d22427581ac4f8` |
+| `quant4/T4_s2_float/model.pt` | 浮点对照,起点 `improve/T4_c_s2/model.pt`,token 准确率 0.8440,demo 5/5 | 4.42 MiB | `331a5a0b2e719b8b` |
+| `quant4/T4_s2_int4/int4.pt` | 4 bit(整数码),起点 `improve/T4_c_s2/model.pt`,token 准确率 0.8407,demo 5/5 | 0.56 MiB | `98183162d733d816` |
+| `quant4/T4_s2_int4/model.pt` | 4 bit,起点 `improve/T4_c_s2/model.pt`,token 准确率 0.8407,demo 5/5 | 4.42 MiB | `7d9779b55dafa19b` |
+| `quant4/TC4_s0_float/model.pt` | 浮点对照,起点 `improve/ternres_satc_T4_c/model.pt`,token 准确率 0.8417,demo 5/5 | 4.42 MiB | `5c8a0fedcd541e7b` |
+| `quant4/TC4_s0_int4/int4.pt` | 4 bit(整数码),起点 `improve/ternres_satc_T4_c/model.pt`,token 准确率 0.8414,demo 5/5 | 0.56 MiB | `6b9a440391fed1cd` |
+| `quant4/TC4_s0_int4/model.pt` | 4 bit,起点 `improve/ternres_satc_T4_c/model.pt`,token 准确率 0.8414,demo 5/5 | 4.42 MiB | `2dcaf20beff12ce6` |
+| `quant4/pilot/float_lr1e-3/model.pt` | 浮点对照,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8432,demo 5/5 | 4.42 MiB | `e6f5db07a31aae9d` |
+| `quant4/pilot/float_lr3e-3/model.pt` | 浮点对照,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8433,demo 5/5 | 4.42 MiB | `f49991a4cc90cbfb` |
+| `quant4/pilot/float_lr3e-4/model.pt` | 浮点对照,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8430,demo 5/5 | 4.42 MiB | `71411a1b40006c55` |
+| `quant4/pilot/int4_lr1e-3/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8424,demo 5/5 | 0.56 MiB | `39689d2b36befac3` |
+| `quant4/pilot/int4_lr1e-3/model.pt` | 4 bit,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8424,demo 5/5 | 4.42 MiB | `5495778fd15d1757` |
+| `quant4/pilot/int4_lr1e-3_floatthr/int4.pt` | 4 bit,阈值不量化(整数码),起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8417,demo 5/5 | 0.56 MiB | `765b01682b1facec` |
+| `quant4/pilot/int4_lr1e-3_floatthr/model.pt` | 4 bit,阈值不量化,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8417,demo 5/5 | 4.42 MiB | `52009f3611786c63` |
+| `quant4/pilot/int4_lr3e-3/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8429,demo 5/5 | 0.56 MiB | `290184b11501fbe3` |
+| `quant4/pilot/int4_lr3e-3/model.pt` | 4 bit,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8429,demo 5/5 | 4.42 MiB | `bb3a92fd57c5e54c` |
+| `quant4/pilot/int4_lr3e-4/int4.pt` | 4 bit(整数码),起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8418,demo 5/5 | 0.56 MiB | `9eefd8f06c273fe0` |
+| `quant4/pilot/int4_lr3e-4/model.pt` | 4 bit,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8418,demo 5/5 | 4.42 MiB | `069e23b0d8687620` |
+
+本节 52 个文件,164.3 MiB。

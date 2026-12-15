@@ -1,0 +1,146 @@
+{
+ "token_acc": 0.8275537476256912,
+ "ppl": 1.9628587542478022,
+ "n_exact": 3,
+ "result_token_acc": 0.8275537476256912,
+ "same": true,
+ "code_range": {
+  "blocks.0.attn.Wq.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.Wk.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.Wv.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.Wo.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.gates.Wa.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.gates.Wa.bias": [
+   6,
+   7,
+   2
+  ],
+  "blocks.0.attn.gates.Wb.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.attn.gates.Wb.bias": [
+   -5,
+   7,
+   4
+  ],
+  "blocks.0.ffn.W1.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.ffn.W3.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.0.ffn.W2.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.Wq.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.Wk.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.Wv.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.Wo.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.gates.Wa.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.gates.Wa.bias": [
+   4,
+   7,
+   3
+  ],
+  "blocks.1.attn.gates.Wb.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.attn.gates.Wb.bias": [
+   4,
+   7,
+   4
+  ],
+  "blocks.1.ffn.W1.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.ffn.W3.weight": [
+   -7,
+   7,
+   15
+  ],
+  "blocks.1.ffn.W2.weight": [
+   -7,
+   7,
+   15
+  ],
+  "head.weight": [
+   -7,
+   7,
+   15
+  ],
+  "emb.weight": [
+   0,
+   4,
+   5
+  ]
+ },
+ "tie_flipped_acc": 0.8256206821199845,
+ "head_ties": {
+  "tied": 0.07992805634465718,
+  "acc_best": 0.8374544048679632,
+  "acc_worst": 0.8176698996486863
+ },
+ "spikes": {
+  "int4": 4396.9,
+  "start": 4461.3
+ },
+ "storage_bits": {
+  "n_weights": 1155600,
+  "weights": 4622400,
+  "scales": 768,
+  "n_thresholds": 16,
+  "thresholds": 192
+ }
+}

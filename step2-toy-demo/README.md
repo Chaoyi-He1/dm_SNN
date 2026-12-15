@@ -30,4 +30,5 @@ python3 -m venv .venv
 - **默认配置流水线(2026-09-24,`results/toy-demo-default-run.json`)**:A0 acc 0.842、5/5;A1 0.511、C 0.407,三个种子都失败,补全 0/5;理想电路与 C 逐脉冲一致;标称电路不通过。验收 3 项通过、5 项不通过。
 - **转换扫描(2026-09-26,`results/conversion-sweep/README.md`、`diagnostics.md`)**:诊断确认不是代码错误,而是第 4 节的 25% 发放工作点;放宽步数、提高学习率、分位数 0.5、C 训练前 LIF 阈值 ×2.25 后,A1 最好 0.746、C 最好 0.752("C 在 A1 的 1 个百分点内"通过),仍未达到 5/5。主结果页 `results/conversion-v2-fq50-12k/`(A1 0.740 → C 0.752 → 电路),对照页 `results/conversion-v2-fq50/`。
 - **每 token 多个脉冲与电路验收(2026-10-15 至 19,`results/improve/README.md`)**:每个脉冲点每 token 最多 2 个脉冲时 C 为 0.825 到 0.830,3 个种子都 5/5;T = 4 为 0.832 到 0.836。理想电路对 T = 2、T = 4 与软件逐位相同;标称电路的逐脉冲判据所有模型都不通过,自由运行时(5 个噪声种子平均)比软件低 T = 1 11.7、T = 2 4.8 到 6.5、T = 4 1.2 到 1.4 个百分点;T = 1 与 T = 2 最大的单项误差来源是比较器失调,T = 4 各项都不到 1 个百分点,电导量化略大于失调。
+- **参数 4 bit(2026-12-15,`results/quant4/README.md`)**:二值残差流 T = 8 的全部参数压到 4 bit,微调后 token 准确率 0.8415–0.8425,比同步数的浮点对照低 0.1–0.2 个百分点,整句背对率 0.99;每通道只有 5 个电平的模型(二值 T = 4)和实值 T = 2 压不动。存储是 float32 的 1/8,crossbar 能量不降反升。
 - `python -m toy_demo.run` 与 `config.py` 未改,仍是计划默认值;采纳配方经 `experiments/convert_lab.py` 与 `experiments/assemble.py` 复现(见扫描 README 的"复现")。
