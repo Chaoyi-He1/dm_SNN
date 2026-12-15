@@ -3,8 +3,9 @@
 在 step2-toy-demo 目录执行:
     .venv/bin/python experiments/quant4_tables.py --runs results/quant4/BR8_s0,results/quant4/BR8_s1 --beam results/quant4/beam/a.json \
         --save results/quant4/tables.json
---runs 给的是不带后缀的前缀:<前缀>_int4 是量化微调,<前缀>_float 是浮点对照(可以没有)。
-判据(设计稿,跑之前定):int4 的 token 准确率比起点低不超过 0.5 个百分点,demo 5/5,最后 10 次评估至少 5 次 5/5。
+--runs 给的是不带后缀的前缀:<前缀>_int4 是量化微调,<前缀>_float 是同步数的浮点对照(没有对照就不给判定)。
+判据(设计稿):与同一种子、同步数的浮点对照比,token 准确率低不超过 0.5 个百分点、整句贪心背对率低不超过 2 个百分点,
+且 demo 5/5、最后 10 次评估至少 5 次 5/5。
 """
 import argparse
 import json
@@ -14,6 +15,7 @@ from pathlib import Path
 
 STEP2 = Path(__file__).resolve().parents[1]
 ACC_MARGIN_PT = 0.5
+RECALL_MARGIN_PT = 2.0
 MIN_LAST10 = 5
 DASH = "—"
 
@@ -55,12 +57,22 @@ def read_row(prefix, beams):
                check=load_json(f"{prefix}_int4/check.json"))
     row["vs_start_pt"] = round(100 * (acc - row["start_acc"]), 2)
     row["vs_float_pt"] = None if f is None else round(100 * (acc - row["float_acc"]), 2)
-    row["meets"] = row["vs_start_pt"] >= -ACC_MARGIN_PT and row["n_exact"] == 5 and row["last10"] >= MIN_LAST10
+    rq, rf = row["recall_int4"].get(1), row["recall_float"].get(1)
+    row["recall_vs_float_pt"] = None if rq is None or rf is None else round(100 * (rq - rf), 2)
+    row["meets"] = meets(row)
     return row
 
 
-HEADERS = ("模型", "种子", "浮点起点", "直接量化", "**4 bit 微调**", "比起点", "同步数浮点对照", "比对照", "demo", "最后 10 次 5/5",
-           "整句贪心:起点 / 4 bit / 对照", "整句 K=4:起点 / 4 bit / 对照", "每 token 脉冲:起点 / 4 bit", "达到判据")
+def meets(row):
+    """True / False;缺浮点对照或整句背对率时为 None。"""
+    if row["vs_float_pt"] is None or row["recall_vs_float_pt"] is None:
+        return None
+    return (row["vs_float_pt"] >= -ACC_MARGIN_PT and row["recall_vs_float_pt"] >= -RECALL_MARGIN_PT
+            and row["n_exact"] == 5 and row["last10"] >= MIN_LAST10)
+
+
+HEADERS = ("模型", "种子", "起点(浮点)", "直接量化", "**4 bit 微调**", "浮点对照(同步数)", "4 bit 比对照", "demo", "最后 10 次 5/5",
+           "整句贪心:起点 / 4 bit / 对照", "整句比对照", "整句 K=4:起点 / 4 bit / 对照", "每 token 脉冲:起点 / 4 bit", "达到判据")
 
 
 def fmt_row(r):
@@ -68,9 +80,10 @@ def fmt_row(r):
     tri = lambda k: " / ".join(n(r[c].get(k)) for c in ("recall_start", "recall_int4", "recall_float"))
     kind = {"binary": "二值", "ternary": "三值", "real": "实值"}[r["residual"]]
     sp = (r["check"] or {}).get("spikes") or {}
-    return [f"{kind} T={r['levels']}", str(r["seed"]), n(r["start_acc"]), n(r["ptq_acc"]), f"**{n(r['int4_acc'])}**",
-            n(r["vs_start_pt"], "+.1f"), n(r["float_acc"]), n(r["vs_float_pt"], "+.1f"), f"{r['n_exact']}/5", str(r["last10"]),
-            tri(1), tri(4), f"{n(sp.get('start'), '.0f')} / {n(sp.get('int4'), '.0f')}", "是" if r["meets"] else "否"]
+    return [f"{kind} T={r['levels']}", str(r["seed"]), n(r["start_acc"], ".4f"), n(r["ptq_acc"]), f"**{n(r['int4_acc'], '.4f')}**",
+            n(r["float_acc"], ".4f"), n(r["vs_float_pt"], "+.2f"), f"{r['n_exact']}/5", str(r["last10"]),
+            tri(1), n(r["recall_vs_float_pt"], "+.1f"), tri(4), f"{n(sp.get('start'), '.0f')} / {n(sp.get('int4'), '.0f')}",
+            {True: "是", False: "否", None: DASH}[r["meets"]]]
 
 
 def render(rows):

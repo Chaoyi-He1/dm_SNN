@@ -21,8 +21,10 @@ s 大多不增加电路:线性层后面接 LIF 的,s 并进该层阈值;输出�
 它和 circuit.CrossbarModel 的默认满量程是 max|W|,会把 int4 再量化一遍,权重就变了。
 
 平局:权重是整数码时电流落在 s/T 的整数倍上,阈值 m·2^e·s 也在这些格点上,膜电位会恰好等于阈值,是否发放不能交给浮点舍入决定。
-所以 (1) s 只留 8 bit 尾数,n·s·c 的乘加在 float32 里是精确的(泄漏、状态 S、sigmoid 仍有舍入,换精度或设备会差几个到几十个 token);(2) 阈值统一乘 (1 - 1e-5),即约定"相等就发放"(TIE_EPS)。
-输出头同理:并列最大的 logit 是精确相等的,argmax 取下标最小的。电路里平局由噪声决定,影响多大用 tie 参数翻转约定来测。
+所以 (1) s 只留 8 bit 尾数,n·s·c 的乘加在 float32 里是精确的(泄漏、状态 S、sigmoid 仍有舍入,换精度或设备会差几个到几十个 token);(2) 阈值统一乘 (1 - 1e-5)(TIE_EPS),膜电位恰好等于阈值时发放。LIF 的复位量用的是同一个数,也带这个系数,
+所以后面的 token 里有一部分平局因为带着上次复位的余量而不发放;要逐脉冲复现软件结果,比较和复位都得用 m·2^e·(1 - 1e-5)。
+输出头:并列最大的 logit 是精确相等的,argmax 取下标最小的。电路里平局由噪声决定:阈值的平局用 tie 参数翻转约定来测,
+输出头的并列由 experiments/quant4.py 的 head_ties 单独统计。
 
 训练用的假量化是 LSQ(可学步长):前向 s·round(clamp(w/s, -qmax, qmax)),反向 round 直通、clamp 外权重梯度为 0;
 步长存成 log_s(恒正),梯度乘 1/sqrt(N·qmax),免得它在梯度裁剪的总范数里占大头。
@@ -92,9 +94,10 @@ def mantissa_round(x, bits=THR_MANT_BITS):
 
 
 def log_threshold(m, e, unit, tie=TIE_EPS):
-    """θ = m·2^e·unit → log_thr(float32)。训练、取下、重建都走这一个函数,保证逐位相同。"""
-    as_f = lambda x: torch.as_tensor(x, dtype=torch.float32)
-    return (as_f(m) * 2.0 ** as_f(e) * as_f(unit)).log() - tie
+    """θ = m·2^e·unit → log_thr(float32)。训练、取下、重建都走这一个函数;内部用 float64 再取整,
+    免得 CPU 与 GPU 的 float32 log 末位不同。"""
+    as_f = lambda x: torch.as_tensor(x, dtype=torch.float64)
+    return ((as_f(m) * 2.0 ** as_f(e) * as_f(unit)).log() - tie).float()
 
 
 # ----------------------------------------------------------------------------- parametrize 用的模块
@@ -240,6 +243,8 @@ def bake(model):
         if parametrize.is_parametrized(holder, "log_thr"):
             m, e, unit = holder.parametrizations.log_thr[0].quantise(holder.parametrizations.log_thr.original)
             codes[f"{name}.thr"] = dict(mantissa=int(m), exponent=int(e), unit=float(unit))
+            rebuilt = log_threshold(int(m), int(e), float(unit), holder.parametrizations.log_thr[0].tie)
+            assert rebuilt.item() == holder.log_thr.item(), f"{name}: 由 (m, e, unit) 重建的阈值与模型用的不同"
     for mod in list(model.modules()):
         if parametrize.is_parametrized(mod):
             for attr in list(mod.parametrizations):

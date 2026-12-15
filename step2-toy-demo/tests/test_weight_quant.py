@@ -96,6 +96,23 @@ def test_attach_bake_export_load_agree(cfg, sl, kind):
     assert torch.equal(fresh(tok), baked)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="需要 GPU")
+@pytest.mark.parametrize("seed", range(4))
+def test_rebuild_on_cpu_matches_model_quantised_on_gpu(cfg, sl, seed):
+    """训练 / 取下在 GPU 上、重建从 CPU 上的整数码出发:全部参数逐位相同。"""
+    m = _model("binres", cfg, sl, levels=8, seed=seed).cuda()
+    with torch.no_grad():
+        for lif in m.lif_modules():
+            lif._thr.log_thr.add_(torch.randn((), device="cuda") * 0.3)
+    packed = wq.export_codes(wq.ptq(m))
+    fresh = wq.load_codes(_model("binres", cfg, sl, levels=8, seed=99).cuda(), packed)
+    a, b = m.state_dict(), fresh.state_dict()
+    diff = [k for k in a if not torch.equal(a[k], b[k])]
+    assert [k for k in diff if k not in ("emb.weight", "q_emb.log_thr")] == []
+    tok = all_sequences(sl)[:, :-1].cuda()
+    assert torch.equal(m.q_emb(m.emb.weight), fresh.q_emb(fresh.emb.weight)) and torch.equal(m(tok), fresh(tok))
+
+
 def test_arithmetic_is_exact_on_the_integer_lattice(cfg, sl):
     """缩放系数只有 8 bit 尾数:float32 的 W·x 与整数域 s·(n·c)/T 逐位相同,平局不受舍入影响。"""
     m = _model("binres", cfg, sl, levels=8)

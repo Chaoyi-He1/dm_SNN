@@ -13,6 +13,7 @@ qat    从训练好的 C 检查点出发,挂上假量化(LSQ)微调固定步数(
          int4.pt      打包的 4 bit 整数码 + 每张量一个缩放系数 + 阈值的 (尾数, 指数)
          result.json  args 沿用 init 的结构键(stage、residual、merge、levels、尺寸),另加 quant 一节
        --float-control:同样的起点、步数、学习率、批次顺序,但不量化;用来扣掉"多训练了这些步"本身的涨跌。
+       浮点 A0(results/ckpt/a0.pt)也可以这样续训,作为上界的参照。
 check  只用 int4.pt 重建模型,重新评估,必须与 result.json 的最终准确率逐 token 数相同;核对码的范围与个数;
        另测把平局约定翻转(膜电位恰好等于阈值时不发放)后的准确率、输出头并列最大的比例,以及起点与 4 bit 模型的每 token 脉冲数。
 """
@@ -91,7 +92,13 @@ def cmd_scan(args):
 
 def inherit_args(args):
     """把 init 的结构键写进 args(describe_checkpoint 靠它们装载),已有的不覆盖。"""
-    src = json.loads((Path(args.init).parent / "result.json").read_text(encoding="utf-8"))["args"]
+    meta = Path(args.init).parent / "result.json"
+    if not meta.exists():                                   # results/ckpt/a0.pt 没有 result.json
+        if Path(args.init).stem != "a0" or not args.float_control:
+            raise FileNotFoundError(meta)
+        args.stage = "a0"
+        return {}
+    src = json.loads(meta.read_text(encoding="utf-8"))["args"]
     for k in STRUCT_KEYS:
         if k in src:
             setattr(args, k, src[k])
@@ -106,7 +113,7 @@ def cmd_qat(args):
         args.seed = int(src.get("seed", 0))
     m, cfg, info = load_model(args.init, load_env()[1], dev)
     cfg, sl, demo, tokens = load_env(**info["sizes"])
-    if info["leak"] != cfg.leak:
+    if info["kind"] != "float" and info["leak"] != cfg.leak:
         raise ValueError(f"--init 应当是 C 检查点(leak {cfg.leak}),得到 leak {info['leak']}")
     t0 = time.time()
     start = evaluate(m, sl, demo, cfg, tokens)
