@@ -236,3 +236,64 @@ print(model.generate(sl.ids[0][:5], 40))
 | `quant4/pilot/int4_lr3e-4/model.pt` | 4 bit,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8418,demo 5/5 | 4.42 MiB | `069e23b0d8687620` |
 
 本节 52 个文件,164.3 MiB。
+
+## 带器件误差的 4 bit 微调(2026-12-16)
+
+`noise4/README.md` 的全部检查点。格式同上一节。
+
+| 文件 | 说明 | 大小 | sha256 |
+|---|---|---|---|
+| `noise4/BR8_s0_abs2_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8423 | 0.56 MiB | `824ce7a9009dd457` |
+| `noise4/BR8_s0_abs2_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8423 | 4.42 MiB | `5fc5d0d40ad22a49` |
+| `noise4/BR8_s0_abs3_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8419 | 0.56 MiB | `0b838c045cf7bead` |
+| `noise4/BR8_s0_abs3_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8419 | 4.42 MiB | `c4b8e4b48572302f` |
+| `noise4/BR8_s0_pcm_8k/int4.pt` | 4 bit(整数码),8000 步,注入 pcm × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8428 | 0.56 MiB | `096202bd4e8b2ff9` |
+| `noise4/BR8_s0_pcm_8k/model.pt` | 4 bit,8000 步,注入 pcm × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8428 | 4.42 MiB | `a98b15d18288a2f0` |
+| `noise4/BR8_s0_rram1s_8k/int4.pt` | 4 bit(整数码),8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8425 | 0.56 MiB | `66f2d7f9bcfe3010` |
+| `noise4/BR8_s0_rram1s_8k/model.pt` | 4 bit,8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8425 | 4.42 MiB | `274008e578fcbf49` |
+| `noise4/BR8_s1_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8424 | 0.56 MiB | `ed76c751f203ba5c` |
+| `noise4/BR8_s1_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8424 | 4.42 MiB | `d4f41e9c70f00930` |
+| `noise4/BR8_s1_abs2_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8431 | 0.56 MiB | `36d43a42a4f1af65` |
+| `noise4/BR8_s1_abs2_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8431 | 4.42 MiB | `c733074e865bd59f` |
+| `noise4/BR8_s1_abs3_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8416 | 0.56 MiB | `6cd3053df4307530` |
+| `noise4/BR8_s1_abs3_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8416 | 4.42 MiB | `1d2f6343d825eb7b` |
+| `noise4/BR8_s1_none_8k/int4.pt` | 4 bit(整数码),8000 步,不注入,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8436 | 0.56 MiB | `6268077c78ec883e` |
+| `noise4/BR8_s1_none_8k/model.pt` | 4 bit,8000 步,不注入,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8436 | 4.42 MiB | `da126bde005328f9` |
+| `noise4/BR8_s1_rram1s_8k/int4.pt` | 4 bit(整数码),8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8427 | 0.56 MiB | `53cd73d6a7adbbde` |
+| `noise4/BR8_s1_rram1s_8k/model.pt` | 4 bit,8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_s1_c/model.pt`,token 准确率 0.8427 | 4.42 MiB | `ced7005b7514da87` |
+| `noise4/BR8_s2_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8419 | 0.56 MiB | `528e15422f4f1ae4` |
+| `noise4/BR8_s2_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8419 | 4.42 MiB | `354a702f23f34767` |
+| `noise4/BR8_s2_abs2_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8432 | 0.56 MiB | `b136f9afb225bfd3` |
+| `noise4/BR8_s2_abs2_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8432 | 4.42 MiB | `53742dd6b1ce2be4` |
+| `noise4/BR8_s2_abs3_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8406 | 0.56 MiB | `dd805e11c0bcd71d` |
+| `noise4/BR8_s2_abs3_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8406 | 4.42 MiB | `a992019699a82a65` |
+| `noise4/BR8_s2_none_8k/int4.pt` | 4 bit(整数码),8000 步,不注入,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8422 | 0.56 MiB | `bf07f6ce49465e41` |
+| `noise4/BR8_s2_none_8k/model.pt` | 4 bit,8000 步,不注入,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8422 | 4.42 MiB | `6daba596d6e97b99` |
+| `noise4/BR8_s2_rram1s_8k/int4.pt` | 4 bit(整数码),8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8427 | 0.56 MiB | `828cc7af51fb4462` |
+| `noise4/BR8_s2_rram1s_8k/model.pt` | 4 bit,8000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_s2_c/model.pt`,token 准确率 0.8427 | 4.42 MiB | `fd11aaea8fdcf03a` |
+| `noise4/T4_s0_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/T4_c/model.pt`,token 准确率 0.8396 | 0.56 MiB | `c862d2b178bb77df` |
+| `noise4/T4_s0_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/T4_c/model.pt`,token 准确率 0.8396 | 4.42 MiB | `7199a7f7e31c07d3` |
+| `noise4/T4_s1_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/T4_c_s1/model.pt`,token 准确率 0.8396 | 0.56 MiB | `73d84fefa4d2aede` |
+| `noise4/T4_s1_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/T4_c_s1/model.pt`,token 准确率 0.8396 | 4.42 MiB | `26f2bcfc91835f2c` |
+| `noise4/T4_s2_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/T4_c_s2/model.pt`,token 准确率 0.8310 | 0.56 MiB | `35451bd0558d6ddc` |
+| `noise4/T4_s2_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/T4_c_s2/model.pt`,token 准确率 0.8310 | 4.42 MiB | `4dbe240c409f121e` |
+| `noise4/TC4_s0_abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/ternres_satc_T4_c/model.pt`,token 准确率 0.8403 | 0.56 MiB | `3f3aa9e675fd45d1` |
+| `noise4/TC4_s0_abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/ternres_satc_T4_c/model.pt`,token 准确率 0.8403 | 4.42 MiB | `108426963a3923f2` |
+| `noise4/pilot/abs2/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8421 | 0.56 MiB | `f8268b794436851a` |
+| `noise4/pilot/abs2/model.pt` | 4 bit,4000 步,注入 abs × 0.02,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8421 | 4.42 MiB | `b1397aa2abd6187d` |
+| `noise4/pilot/abs3/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8398 | 0.56 MiB | `eea210d37ecce212` |
+| `noise4/pilot/abs3/model.pt` | 4 bit,4000 步,注入 abs × 0.03,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8398 | 4.42 MiB | `235b1676fe3c6f4e` |
+| `noise4/pilot/abs4/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.04,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8387 | 0.56 MiB | `6049e3d71cbbab90` |
+| `noise4/pilot/abs4/model.pt` | 4 bit,4000 步,注入 abs × 0.04,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8387 | 4.42 MiB | `4c4599af2b29ade1` |
+| `noise4/pilot/abs4_8k/int4.pt` | 4 bit(整数码),8000 步,注入 abs × 0.04,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8409 | 0.56 MiB | `dee1a49ca3e25b96` |
+| `noise4/pilot/abs4_8k/model.pt` | 4 bit,8000 步,注入 abs × 0.04,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8409 | 4.42 MiB | `4b0e73e8cb274b33` |
+| `noise4/pilot/abs6/int4.pt` | 4 bit(整数码),4000 步,注入 abs × 0.06,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8286 | 0.56 MiB | `dadba9955bfc8238` |
+| `noise4/pilot/abs6/model.pt` | 4 bit,4000 步,注入 abs × 0.06,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8286 | 4.42 MiB | `d9a29409f9561424` |
+| `noise4/pilot/none_8k/int4.pt` | 4 bit(整数码),8000 步,不注入,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8413 | 0.56 MiB | `7e643a1ccb5e8c2b` |
+| `noise4/pilot/none_8k/model.pt` | 4 bit,8000 步,不注入,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8413 | 4.42 MiB | `e10a150e8a15c969` |
+| `noise4/pilot/pcm/int4.pt` | 4 bit(整数码),4000 步,注入 pcm × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8406 | 0.56 MiB | `3f97a07b733b18d1` |
+| `noise4/pilot/pcm/model.pt` | 4 bit,4000 步,注入 pcm × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8406 | 4.42 MiB | `c46bb07d6108e89c` |
+| `noise4/pilot/rram1s/int4.pt` | 4 bit(整数码),4000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8411 | 0.56 MiB | `7f28f40df61344a1` |
+| `noise4/pilot/rram1s/model.pt` | 4 bit,4000 步,注入 rram_1s × 1.0,起点 `improve/binres_src_T8_c/model.pt`,token 准确率 0.8411 | 4.42 MiB | `ec1d25cfc7288691` |
+
+本节 52 个文件,129.5 MiB。
