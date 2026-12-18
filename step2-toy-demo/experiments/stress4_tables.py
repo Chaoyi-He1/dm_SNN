@@ -1,0 +1,166 @@
+"""压力测试的表:每条线(同一种模型、同一种训练、同一种硬件改法,跨种子)在每条轴上的上限(设计 docs/superpowers/specs/2026-12-18-stress-4bit-design.md)。
+
+    .venv/bin/python experiments/stress4_tables.py [--eval results/stress/eval] [--out results/stress/tables.md]
+
+上限:沿加大误差的方向,所有种子都过判据(以基准计)的最后一档,且之前的档也都过;第一档就不过记为 "<第一档"。
+参考值:每个种子整句掉幅(以基准计)第一次超过 2 或准确率掉幅超过 0.5 的位置,在相邻两档之间线性插值,取种子间最小。
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+STEP2 = Path(__file__).resolve().parents[1]
+os.chdir(STEP2)
+sys.path.insert(0, str(STEP2))
+
+from experiments.stress4 import AXES  # noqa: E402
+
+NAME = re.compile(r"^(?P<model>[A-Za-z0-9]+)_s(?P<seed>\d+)_(?P<train>[^.]+)(\.(?P<variant>.+))?\.json$")
+ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", "state", "state_alone", "offset", "offset_alone",
+         "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
+SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
+PCT = {"prog", "read", "thr", "state", "offset", "stuck"}
+
+
+def load(eval_dir):
+    """{线名: {种子: 结果}};线名 = 模型_训练[.改法]。"""
+    lines = defaultdict(dict)
+    for f in sorted(Path(eval_dir).glob("*.json")):
+        m = NAME.match(f.name)
+        if not m:
+            continue
+        key = f"{m['model']}_{m['train']}" + (f".{m['variant']}" if m["variant"] else "")
+        lines[key][int(m["seed"])] = json.loads(f.read_text(encoding="utf-8"))
+    return lines
+
+
+def axis_values(axis):
+    return AXES[axis.removesuffix("_alone")][0]
+
+
+def point(res, axis, v):
+    return res["rows"].get(f"{axis}={v}")
+
+
+def limit(seeds, axis):
+    """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。"""
+    vals, last, complete = axis_values(axis), None, True
+    for v in vals:
+        rows = [point(r, axis, v) for r in seeds.values()]
+        if any(x is None for x in rows):
+            complete = False
+            break
+        if not all(x["summary"]["ref_meets"] for x in rows):
+            return last, True, vals[0]
+        last = v
+    return last, complete, vals[0]
+
+
+def crossing(seeds, axis):
+    """每个种子越过判据的位置(插值),取最小;所有种子都没越过时返回 "没越过",还没跑完返回 "…"。"""
+    out, done = [], True
+    for r in seeds.values():
+        prev = None
+        for v in axis_values(axis):
+            x = point(r, axis, v)
+            if x is None:
+                done = False
+                break
+            s = x["summary"]
+            over = max(s["ref_recall_drop_pt"] / 2.0, s["ref_acc_drop_pt"] / 0.5)   # > 1 即不过
+            if over > 1:
+                if prev is None:
+                    out.append(float(v))
+                else:
+                    pv, po = prev
+                    out.append(pv + (v - pv) * (1 - po) / (over - po) if over != po else v)
+                break
+            prev = (v, over)
+    if out:
+        v = min(out)
+        return (f"{100 * v:.2f}%" if axis.removesuffix("_alone") in PCT else f"{v:.2f}") + ("" if done else "…")
+    return "没越过" if done else "…"
+
+
+def fmt(axis, v):
+    if v is None:
+        return "—"
+    base = axis.removesuffix("_alone")
+    if base in PCT:
+        return f"{100 * v:g}%"
+    if base == "adc":
+        return f"{v:g} 位"
+    return f"{v:g}"
+
+
+def limit_cell(seeds, axis):
+    lim, complete, first = limit(seeds, axis)
+    if lim is None and not complete:
+        return "…"
+    txt = f"<{fmt(axis, first)}" if lim is None else fmt(axis, lim)
+    return txt + ("" if complete else "…")
+
+
+def ideal_ok(seeds):
+    ok = []
+    for r in seeds.values():
+        i, ref = r["ideal"], r["ref_ideal"]
+        ok.append(100 * (ref["token_acc"] - i["token_acc"]) <= 0.5 and 100 * (ref["recall"] - i["recall"]) <= 2.0)
+    return f"{sum(ok)}/{len(ok)}"
+
+
+def table_limits(lines, keys):
+    head = "| 线 | 种子 | 理想电路过 | " + " | ".join(SHOW) + " |"
+    rows = [head, "|" + "---|" * (3 + len(SHOW))]
+    for k in keys:
+        seeds = lines[k]
+        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a) for a in SHOW) + " |")
+    return "\n".join(rows)
+
+
+def table_axis(lines, keys, axis):
+    """一条轴上每一档的掉幅(以基准计,种子间范围)与过判据的种子数。"""
+    vals = axis_values(axis)
+    rows = ["| 线 | " + " | ".join(fmt(axis, v) for v in vals) + " |", "|" + "---|" * (1 + len(vals))]
+    for k in keys:
+        cells = []
+        for v in vals:
+            xs = [point(r, axis, v) for r in lines[k].values()]
+            if any(x is None for x in xs):
+                cells.append("…")
+                continue
+            a = [x["summary"]["ref_acc_drop_pt"] for x in xs]
+            c = [x["summary"]["ref_recall_drop_pt"] for x in xs]
+            n = sum(x["summary"]["ref_meets"] for x in xs)
+            rng = lambda z, d: f"{min(z):.{d}f}" if len(z) == 1 or round(min(z), d) == round(max(z), d) else f"{min(z):.{d}f}–{max(z):.{d}f}"
+            cells.append(f"{rng(a, 2)} / {rng(c, 1)} ({n}/{len(xs)})")
+        rows.append(f"| {k} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--eval", default="results/stress/eval")
+    ap.add_argument("--out", default="results/stress/tables.md")
+    args = ap.parse_args(argv)
+    lines = load(args.eval)
+    keys = sorted(lines)
+    parts = ["# 压力测试的表(experiments/stress4_tables.py 生成)", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"…\" = 还没跑完。", "",
+             "## 各条线的上限", "", table_limits(lines, keys), "",
+             "## 越过判据的位置(插值,种子间最小;只作参考)", "",
+             "| 线 | " + " | ".join(SHOW) + " |", "|" + "---|" * (1 + len(SHOW))]
+    for k in keys:
+        parts.append(f"| {k} | " + " | ".join(crossing(lines[k], a) for a in SHOW) + " |")
+    for axis in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"]:
+        parts += ["", f"## {axis} 轴每一档的掉幅(准确率 / 整句,百分点,以基准计;括号里是过判据的种子数)", "", table_axis(lines, keys, axis)]
+    Path(args.out).write_text("\n".join(parts) + "\n", encoding="utf-8")
+    print("\n".join(parts[:8 + len(keys)]))
+
+
+if __name__ == "__main__":
+    main()
