@@ -28,7 +28,8 @@ class Errors:
     thr_sigma 是神经元阈值的静态失配;side = True 时嵌入表与门的 crossbar 也加误差。
     嵌入表单独映射:总是铺满电导窗、用完整读窗,所以 mapping 不影响它,它的读噪声是 emb_read_noise(None = 同 read_noise)。
     stuck 是坏点比例(突触、输出头,side 时含嵌入表与门);gain 是突触、门 crossbar 共同的增益(整体漂移);
-    adc_bits 是输出头 ADC 的位数(满量程取该次读出的最大绝对值,None = 理想)。"""
+    adc_bits 是输出头 ADC 的位数(满量程取该次读出的最大绝对值,None = 理想)。
+    pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。"""
     sigma_g: float = 0.0
     prog: str = "rel"
     mapping: str = "full"
@@ -43,6 +44,7 @@ class Errors:
     stuck: float = 0.0
     gain: float = 1.0
     adc_bits: int | None = None
+    pairs: int = 1
 
 
 IDEAL = Errors()
@@ -114,7 +116,10 @@ class Int4CircuitLM:
             emb = name == "emb.weight"
             kw = dict(seed=next_seed(), step=step, n_full=top if e.mapping == "full" or emb else LOW_LEVELS, prog=e.prog)
             noise = e.emb_read_noise if emb and e.emb_read_noise is not None else e.read_noise
-            return dict(kw, sigma_g=e.sigma_g, read_noise=noise, stuck=e.stuck) if on else kw
+            if not on:
+                return kw
+            kw = dict(kw, sigma_g=e.sigma_g, read_noise=noise, stuck=e.stuck)
+            return dict(kw, pairs=e.pairs) if e.pairs != 1 else kw
 
         def neuron(thr, leak, ternary, levels=1):
             if e.thr_sigma == 0:

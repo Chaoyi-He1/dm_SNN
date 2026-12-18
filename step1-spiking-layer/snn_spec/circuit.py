@@ -276,9 +276,11 @@ class CrossbarModel:
     编程误差 prog = "rel":每个器件相对自身电导 sigma_g;"abs":每个器件相对整个电导窗 sigma_g,即 sigma_g·n_full 级;
     PROG_CURVES 的键:标准差随电导变化的文献曲线,sigma_g 是倍数(1 = 原曲线)。误差是独立高斯,电导截到 0 以上
     ("abs"、2% 时约 31% 的 G_off 器件被截,它们的实际标准差约为窗口的 1.5%)。
-    stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。"""
+    stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。
+    pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。"""
 
-    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0):
+    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
+                 pairs=1):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
@@ -286,8 +288,9 @@ class CrossbarModel:
                 raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
             if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
-            if sigma_g or stuck:
-                W = program_pair(W / step, float(n_full), float(sigma_g), prog, float(stuck), self.gen) * step
+            if sigma_g or stuck:                             # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
+                n, k = W / step, int(pairs)
+                W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen) for _ in range(k)) / k * step
             self.W_eff, self.read_noise = W, float(read_noise)
             return
         if n_levels:

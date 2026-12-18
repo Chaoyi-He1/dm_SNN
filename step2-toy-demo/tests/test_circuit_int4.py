@@ -1,5 +1,6 @@
 """4 bit 模型的行为级电路:理想时与软件相同、器件级编程误差的统计、两种映射、失配神经元、批量生成与重排。"""
 import sys
+from dataclasses import replace
 sys.dont_write_bytecode = True
 
 import toy_demo  # noqa: E402,F401
@@ -64,6 +65,21 @@ def test_device_level_programming_error(n_full, prog):
     else:
         assert torch.allclose(got, want, rtol=0.03)
     assert torch.equal(CrossbarModel(n * s, seed=3, step=s, n_full=n_full).W_eff, n * s)
+
+
+def test_redundant_pairs_average_the_programming_error(cfg, sl):
+    """pairs = k:k 对器件各自编程成同一个码再取平均,误差约降为 1/√k;pairs = 1 与不给时逐位相同。"""
+    n = torch.tensor([[7.0, 3.0, -5.0]]).repeat(40000, 1)
+    one = CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel").W_eff
+    assert torch.equal(one, CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel", pairs=1).W_eff)
+    four = CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel", pairs=4).W_eff
+    assert torch.allclose((four - n).std(0), (one - n).std(0) / 2, rtol=0.03)
+    m, packed = _model("binres", cfg, sl, levels=8)
+    e = [ci.Int4CircuitLM(m, packed, replace(ci.N1, pairs=k), seed=3) for k in (1, 4)]
+    s = packed["head.weight"]["scale"]
+    r = [((c.head_xb.W_eff - m.head.weight) / s).std().item() for c in e]
+    assert 0.4 < r[1] / r[0] < 0.6
+    assert torch.equal(ci.Int4CircuitLM(m, packed, ci.N1, seed=3).head_xb.W_eff, e[0].head_xb.W_eff)
 
 
 def test_low_mapping_scales_the_peripheral_errors():
