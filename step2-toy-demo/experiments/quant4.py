@@ -114,7 +114,7 @@ def cmd_qat(args):
     if args.seed is None:
         args.seed = int(src.get("seed", 0))
     m, cfg, info = load_model(args.init, load_env()[1], dev)
-    cfg, sl, demo, tokens = load_env(**info["sizes"])
+    cfg, sl, demo, tokens = load_env(**info["sizes"], **({"batch_size": args.batch} if args.batch else {}))
     if info["kind"] != "float" and info["leak"] != cfg.leak:
         raise ValueError(f"--init 应当是 C 检查点(leak {cfg.leak}),得到 leak {info['leak']}")
     t0 = time.time()
@@ -229,6 +229,7 @@ def main(argv=None):
     pq.add_argument("--steps", type=int, default=4000)
     pq.add_argument("--seed", type=int, default=None, help="批次顺序;默认用 init 的种子")
     pq.add_argument("--eval-every", type=int, default=100)
+    pq.add_argument("--batch", type=int, default=None, help="每步的句数(默认 64);总句数 = steps × batch")
     pq.add_argument("--qmax", type=int, default=wq.QMAX_INT4)
     pq.add_argument("--step-init", default="mse", choices=sorted(wq.STEP_INIT))
     pq.add_argument("--float-thresholds", action="store_true", help="阈值不量化(消融)")
