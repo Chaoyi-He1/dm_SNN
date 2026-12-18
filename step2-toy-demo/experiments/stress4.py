@@ -79,6 +79,18 @@ def stress_jobs(axes=None):
     return out
 
 
+# 不重训的硬件改法:每个点的误差上再加这些字段(--variant,可用 + 连接)
+VARIANTS = {"pairs2": dict(pairs=2), "pairs3": dict(pairs=3), "pairs4": dict(pairs=4),
+            "emb_exact": dict(emb_exact=True), "stuck_comp": dict(stuck_comp=True)}
+
+
+def variant_fields(spec):
+    out = {}
+    for v in (spec.split("+") if spec else []):
+        out.update(VARIANTS[v])
+    return out
+
+
 def with_ref(summary, ref):
     """在 summarise 的结果上加以基准计的掉幅与判定。"""
     s = dict(summary)
@@ -97,6 +109,7 @@ def main(argv=None):
     ap.add_argument("--chip-seed", type=int, default=100)
     ap.add_argument("--out", default="results/stress/eval")
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
+    ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
     args = ap.parse_args(argv)
     torch.set_num_threads(1)
     dev = get_device()
@@ -118,12 +131,14 @@ def main(argv=None):
     rm, _, _, rpacked = build(args.ref)
     ref = go(rm, rpacked, IDEAL, 0)
     del rm
-    out = Path(args.out) / f"{args.name or Path(args.run).name}.json"
+    extra = variant_fields(args.variant)
+    out = Path(args.out) / f"{args.name or Path(args.run).name}{'.' + args.variant if args.variant else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else dict(rows={})
-    res.update(run=args.run, ref_run=args.ref, kind=info["kind"], levels=info["levels"], chips=args.chips,
+    res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, ideal=ideal, ref_ideal=ref)
     for name, (axis, v, e) in stress_jobs(args.axes.split(",") if args.axes else None).items():
+        e = replace(e, **extra)
         if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
             continue                                        # 断点续跑
         t0 = time.time()

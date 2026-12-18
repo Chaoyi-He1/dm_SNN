@@ -82,6 +82,25 @@ def test_redundant_pairs_average_the_programming_error(cfg, sl):
     assert torch.equal(ci.Int4CircuitLM(m, packed, ci.N1, seed=3).head_xb.W_eff, e[0].head_xb.W_eff)
 
 
+def test_stuck_compensation_and_digital_embedding(cfg, sl):
+    """坏点补偿:没有坏点时与不补偿逐位相同,有坏点时平均误差明显变小;卡在 G_on 的不工作器件可由另一只完全抵消。
+    数字嵌入表:嵌入表没有误差,计数与理想相同,其余 crossbar 照常有误差。"""
+    from snn_spec.circuit import program_pair
+    n = torch.randint(-7, 8, (4000, 64)).float()
+    g = lambda: torch.Generator().manual_seed(5)
+    assert torch.equal(program_pair(n, 7.0, 0.02, "abs", 0.0, g(), True), program_pair(n, 7.0, 0.02, "abs", 0.0, g()))
+    plain, comp = (program_pair(n, 7.0, 0.0, "abs", 0.05, g(), c) for c in (False, True))
+    assert (comp - n).abs().mean() < 0.7 * (plain - n).abs().mean()
+    m, packed = _model("binres", cfg, sl, levels=8)
+    e = replace(ci.N1, emb_exact=True)
+    c = ci.Int4CircuitLM(m, packed, e, seed=3)
+    ideal = ci.Int4CircuitLM(m, packed, ci.IDEAL, seed=3)
+    assert torch.equal(c.emb_xb.W_eff, ideal.emb_xb.W_eff) and c.emb_xb.read_noise == 0
+    tok = torch.arange(c.emb_xb.W_eff.shape[0])
+    assert torch.equal(c._embed(tok), ideal._embed(tok))
+    assert not torch.equal(c.head_xb.W_eff, ideal.head_xb.W_eff)
+
+
 def test_low_mapping_scales_the_peripheral_errors():
     lo = ci.CONFIGS["N1_low"]
     assert lo.read_noise == pytest.approx(0.01 * 15 / 7) and lo.thr_sigma == pytest.approx(0.02 * 15 / 7)

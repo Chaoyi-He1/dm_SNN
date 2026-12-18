@@ -29,7 +29,8 @@ class Errors:
     嵌入表单独映射:总是铺满电导窗、用完整读窗,所以 mapping 不影响它,它的读噪声是 emb_read_noise(None = 同 read_noise)。
     stuck 是坏点比例(突触、输出头,side 时含嵌入表与门);gain 是突触、门 crossbar 共同的增益(整体漂移);
     adc_bits 是输出头 ADC 的位数(满量程取该次读出的最大绝对值,None = 理想)。
-    pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。"""
+    pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
+    stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
     mapping: str = "full"
@@ -45,6 +46,8 @@ class Errors:
     gain: float = 1.0
     adc_bits: int | None = None
     pairs: int = 1
+    stuck_comp: bool = False
+    emb_exact: bool = False
 
 
 IDEAL = Errors()
@@ -119,7 +122,11 @@ class Int4CircuitLM:
             if not on:
                 return kw
             kw = dict(kw, sigma_g=e.sigma_g, read_noise=noise, stuck=e.stuck)
-            return dict(kw, pairs=e.pairs) if e.pairs != 1 else kw
+            if e.pairs != 1:
+                kw["pairs"] = e.pairs
+            if e.stuck_comp:
+                kw["stuck_comp"] = True
+            return kw
 
         def neuron(thr, leak, ternary, levels=1):
             if e.thr_sigma == 0:
@@ -153,13 +160,13 @@ class Int4CircuitLM:
                 self.T = self.q_emb.levels
                 table = torch.round(self.q_emb(table) * self.T)
                 steps["emb.weight"] = (1.0, self.T)
-            self.emb_xb = CrossbarModel(table, **xkw("emb.weight", on=e.side))
+            self.emb_xb = CrossbarModel(table, **xkw("emb.weight", on=e.side and not e.emb_exact))
 
     def _embed(self, tok):
         e = self.emb_xb.noisy(self.emb_xb.W_eff[tok])
         if self.q_emb is None:
             return e                                            # 累加器初值
-        z = e - self.errors.offset * self.T                     # 失调按满幅阈值 θ(= T 个计数)的比例
+        z = e - (0.0 if self.errors.emb_exact else self.errors.offset) * self.T   # 失调按满幅阈值 θ(= T 个计数)的比例
         return count_levels(z, self.T) if isinstance(self.q_emb, BinaryQuantizer) else count_levels(z, self.T) - count_levels(-z, self.T)
 
     def _adc(self, y):

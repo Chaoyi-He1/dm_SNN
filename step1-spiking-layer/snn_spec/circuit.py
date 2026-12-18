@@ -242,15 +242,15 @@ PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
                "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0)}
 
 
-def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None):
+def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None, stuck_comp=False):
     """一对差分器件编程成码 n 之后实际的码(以一级 ΔG 为单位,浮点)。参数含义见 CrossbarModel 的"按器件建模"。
-    电路评估(CrossbarModel)与带误差的微调(toy_demo.weight_quant)共用这一个函数。"""
+    电路评估(CrossbarModel)与带误差的微调(toy_demo.weight_quant)共用这一个函数。
+    stuck_comp:编程前已知坏点(写-校验时读出),一只器件卡住时把另一只的目标改成"卡住的电导 ∓ n"(截在电导窗内),
+    再照常加编程误差;两只都卡住时没法补。随机数的抽法与不补偿时不同(只在坏点不为 0 时生效)。"""
     g_off = n_full * G_OFF_RATIO
     g_on = n_full + g_off
 
-    def cell(level):
-        g = level + g_off
-        e = torch.randn(g.shape, generator=gen, device=g.device) * sigma
+    def write(g, e):
         if prog == "rel":
             g = g * (1.0 + e)
         elif prog == "abs":
@@ -259,12 +259,25 @@ def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None):
             coeff, g_ref = PROG_CURVES[prog]
             x = (g / g_on).clamp(max=1.0)
             g = g + e * g_on * sum(c * x ** i for i, c in enumerate(coeff)) / g_ref
-        g = g.clamp(min=0.0)
+        return g.clamp(min=0.0)
+
+    def cell(level):
+        g = write(level + g_off, torch.randn(level.shape, generator=gen, device=level.device) * sigma)
         if stuck:
             u = torch.rand(g.shape, generator=gen, device=g.device)
             g = torch.where(u < stuck / 2, torch.full_like(g, g_on), torch.where(u < stuck, torch.full_like(g, g_off), g))
         return g
-    return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
+
+    if not (stuck and stuck_comp):
+        return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
+    draw = lambda f: f(n.shape, generator=gen, device=n.device)
+    e_p, e_n, u_p, u_n = draw(torch.randn) * sigma, draw(torch.randn) * sigma, draw(torch.rand), draw(torch.rand)
+    at = lambda u: torch.where(u < stuck / 2, torch.full_like(n, g_on), torch.full_like(n, g_off))
+    s_p, s_n, k_p, k_n = at(u_p), at(u_n), u_p < stuck, u_n < stuck
+    t_p, t_n = n.clamp(min=0) + g_off, (-n).clamp(min=0) + g_off
+    t_n = torch.where(k_p & ~k_n, (s_p - n).clamp(g_off, g_on), t_n)
+    t_p = torch.where(k_n & ~k_p, (n + s_n).clamp(g_off, g_on), t_p)
+    return torch.where(k_p, s_p, write(t_p, e_p)) - torch.where(k_n, s_n, write(t_n, e_n))
 
 
 class CrossbarModel:
@@ -277,10 +290,11 @@ class CrossbarModel:
     PROG_CURVES 的键:标准差随电导变化的文献曲线,sigma_g 是倍数(1 = 原曲线)。误差是独立高斯,电导截到 0 以上
     ("abs"、2% 时约 31% 的 G_off 器件被截,它们的实际标准差约为窗口的 1.5%)。
     stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。
-    pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。"""
+    pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。
+    stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。"""
 
     def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
-                 pairs=1):
+                 pairs=1, stuck_comp=False):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
@@ -290,7 +304,8 @@ class CrossbarModel:
                 raise ValueError(prog)
             if sigma_g or stuck:                             # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
                 n, k = W / step, int(pairs)
-                W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen) for _ in range(k)) / k * step
+                W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)
+                        for _ in range(k)) / k * step
             self.W_eff, self.read_noise = W, float(read_noise)
             return
         if n_levels:
