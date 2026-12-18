@@ -23,6 +23,7 @@ NAME = re.compile(r"^(?P<model>[A-Za-z0-9]+)_s(?P<seed>\d+)_(?P<train>[^.]+)(\.(
 ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", "state", "state_alone", "offset", "offset_alone",
          "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
+ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
 PCT = {"prog", "read", "thr", "state", "offset", "stuck"}
 
 
@@ -113,12 +114,13 @@ def ideal_ok(seeds):
     return f"{sum(ok)}/{len(ok)}"
 
 
-def table_limits(lines, keys):
-    head = "| 线 | 种子 | 理想电路过 | " + " | ".join(SHOW) + " |"
-    rows = [head, "|" + "---|" * (3 + len(SHOW))]
+def table_limits(lines, keys, show=None):
+    show = show or SHOW
+    head = "| 线 | 种子 | 理想电路过 | " + " | ".join(show) + " |"
+    rows = [head, "|" + "---|" * (3 + len(show))]
     for k in keys:
         seeds = lines[k]
-        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a) for a in SHOW) + " |")
+        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a) for a in show) + " |")
     return "\n".join(rows)
 
 
@@ -151,7 +153,8 @@ def main(argv=None):
     keys = sorted(lines)
     parts = ["# 压力测试的表(experiments/stress4_tables.py 生成)", "",
              "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"…\" = 还没跑完。", "",
-             "## 各条线的上限", "", table_limits(lines, keys), "",
+             "## 各条线的上限(其余误差在 N1 值)", "", table_limits(lines, keys), "",
+             "## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, ALONE), "",
              "## 越过判据的位置(插值,种子间最小;只作参考)", "",
              "| 线 | " + " | ".join(SHOW) + " |", "|" + "---|" * (1 + len(SHOW))]
     for k in keys:
