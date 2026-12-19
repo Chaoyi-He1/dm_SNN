@@ -3,7 +3,8 @@
     .venv/bin/python experiments/stress4_tables.py [--eval results/stress/eval] [--out results/stress/tables.md]
 
 上限:沿加大误差的方向,所有种子都过判据(以基准计)的最后一档,且之前的档也都过;第一档就不过记为 "<第一档"。
-参考值:每个种子整句掉幅(以基准计)第一次超过 2 或准确率掉幅超过 0.5 的位置,在相邻两档之间线性插值,取种子间最小。
+参考值:每个种子 max(整句掉幅/2, 准确率掉幅/0.5)(以基准计)第一次超过 1 的位置,在相邻两档之间按这个比值线性插值,
+取种子间最先越过的一个(沿加大误差的方向:增益偏低和 ADC 是数值越小误差越大,取最大)。
 """
 import argparse
 import json
@@ -25,6 +26,7 @@ ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", 
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
 PCT = {"prog", "read", "thr", "state", "offset", "stuck"}
+DECREASING = {"gain_lo", "adc"}                 # 数值越小误差越大的轴
 
 
 def load(eval_dir):
@@ -88,7 +90,7 @@ def limit(seeds, axis, key="ref_meets"):
 
 
 def crossing(seeds, axis):
-    """每个种子越过判据的位置(插值),取最小;所有种子都没越过时返回 "没越过",还没跑完返回 "…"。"""
+    """每个种子越过判据的位置(插值),取最先越过的;所有种子都没越过时返回 "没越过",还没跑完返回 "…"。"""
     if not ran(seeds, axis):
         return "—"
     out, done = [], True
@@ -110,7 +112,7 @@ def crossing(seeds, axis):
                 break
             prev = (v, over)
     if out:
-        v = min(out)
+        v = max(out) if axis.removesuffix("_alone") in DECREASING else min(out)   # 沿加大误差的方向最先越过的种子
         return (f"{100 * v:.2f}%" if axis.removesuffix("_alone") in PCT else f"{v:.2f}") + ("" if done else "…")
     return "没越过" if done else "…"
 
@@ -149,7 +151,7 @@ def ideal_ok(seeds):
 
 def table_limits(lines, keys, show=None, key="ref_meets"):
     show = show or SHOW
-    head = "| 线 | 种子 | 理想电路过 | " + " | ".join(show) + " |"
+    head = "| 线 | 种子 | 理想电路过(以基准计) | " + " | ".join(show) + " |"
     rows = [head, "|" + "---|" * (3 + len(show))]
     for k in keys:
         seeds = lines[k]
@@ -208,7 +210,7 @@ def main(argv=None):
     alone = [a for a in ALONE if not pick or a in pick]
     per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"] if not pick or a in pick]
     parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
-             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(编程误差 6% 以上的档是后加的,只给 prog 或 prog_alone 在 5% 还过的文件跑,所以有的线只有部分种子有这几档,格子里注明)。", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档逐芯片结果完全一样(这项误差在这条线上不存在,或整个网格都没到它起作用的大小,例如 T = 4 只开比较器失调时取整阈值 0.5/4 = 12.5% 在 8% 之上);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(报告用芯片上编程误差 6% 以上的档是后加的,只给 prog 或 prog_alone 在 5% 还过的文件跑,所以有的线只有部分种子有这几档,格子里注明;复核时 4 倍训练和新模型的文件跑了整个网格)。", "",
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if len(alone) > 1:
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
@@ -216,7 +218,8 @@ def main(argv=None):
     parts += ["## 基准和理想电路(种子间范围)", "", table_refs(lines, keys), "",
               "## 以自己的理想电路计的上限(只作参考;判据的数字不变,只是掉幅从这条线自己在理想电路上的结果算起)", "",
               table_limits(lines, keys, own, key="meets"), ""]
-    parts += ["## 越过判据的位置(插值,种子间最小;只作参考)", "",
+    parts += ["## 越过判据的位置(插值,种子间最先越过的;只作参考)", "",
+              "每个种子 max(整句掉幅/2, 准确率掉幅/0.5) 第一次超过 1 的位置,相邻两档之间按这个比值线性插值。", "",
               "| 线 | " + " | ".join(show) + " |", "|" + "---|" * (1 + len(show))]
     for k in keys:
         parts.append(f"| {k} | " + " | ".join(crossing(lines[k], a) for a in show) + " |")
