@@ -173,12 +173,13 @@ def table_axis(lines, keys, axis):
     for k in keys:
         if not ran(lines[k], axis):
             continue
-        cells = []
+        cells, failed = [], False
         for v in vals:
             xs = [point(r, axis, v) for r in lines[k].values()]
             if any(x is None for x in xs):
-                cells.append("…")
+                cells.append("·" if failed else "…")
                 continue
+            failed = failed or not all(x["summary"]["ref_meets"] for x in xs)
             a = [x["summary"]["ref_acc_drop_pt"] for x in xs]
             c = [x["summary"]["ref_recall_drop_pt"] for x in xs]
             n = sum(x["summary"]["ref_meets"] for x in xs)
@@ -202,7 +203,7 @@ def main(argv=None):
     alone = [a for a in ALONE if not pick or a in pick]
     per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"] if not pick or a in pick]
     parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
-             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴。", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(编程误差 6% 以上的档是后加的,只给 5% 还过的线跑)。", "",
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if len(alone) > 1:
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
