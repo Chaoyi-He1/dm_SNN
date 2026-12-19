@@ -1,0 +1,212 @@
+{
+ "args": {
+  "cmd": "qat",
+  "name": "BR8_s1_none_b512x1000",
+  "init": "results/improve/binres_src_T8_s1_c/model.pt",
+  "out": "results/stress/train",
+  "lr": 0.003,
+  "steps": 1000,
+  "seed": 1,
+  "eval_every": 250,
+  "batch": 512,
+  "qmax": 7,
+  "step_init": "mse",
+  "float_thresholds": false,
+  "noise": null,
+  "noise_sigma": 0.02,
+  "float_control": false,
+  "stage": "c",
+  "residual": "binary",
+  "merge": "src",
+  "levels": 8,
+  "fq": 0.9,
+  "d": 128,
+  "dk": 32,
+  "dv": 32,
+  "d_ff": 256,
+  "heads": 4,
+  "a0": "results/ckpt/a0.pt"
+ },
+ "torch": "2.15.0+cu132",
+ "device": "cuda:0",
+ "start": {
+  "token_acc": 0.8348993965473769,
+  "ppl": 1.8904496091312488,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "quant": {
+  "qmax": 7,
+  "init": "mse",
+  "thresholds": true
+ },
+ "noise": null,
+ "ptq": {
+  "token_acc": 0.7320771209090451,
+  "ppl": 2.812127749486472,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but told Jack is that no: no longer scared.",
+    "exact": false
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to help.",
+    "exact": false
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing stories had wiped it.",
+    "exact": false
+   }
+  ],
+  "n_exact": 2,
+  "n_demo": 5
+ },
+ "final_fake_quant_acc": 0.841656721184717,
+ "storage_bits": {
+  "n_weights": 1155600,
+  "weights": 4622400,
+  "scales": 768,
+  "n_thresholds": 16,
+  "thresholds": 192
+ },
+ "history": [
+  {
+   "step": 250,
+   "loss": 0.6786,
+   "ce": 0.6786,
+   "token_acc": 0.8299742818241415,
+   "ppl": 1.9165966662176437,
+   "n_exact": 4,
+   "seconds": 187.5,
+   "lr": 0.0025639870943584106,
+   "leak": null
+  },
+  {
+   "step": 500,
+   "loss": 0.6353,
+   "ce": 0.6353,
+   "token_acc": 0.837168647358424,
+   "ppl": 1.868644091079421,
+   "n_exact": 5,
+   "seconds": 384.4,
+   "lr": 0.0015047123812288194,
+   "leak": null
+  },
+  {
+   "step": 750,
+   "loss": 0.6117,
+   "ce": 0.6117,
+   "token_acc": 0.8408666857171673,
+   "ppl": 1.830560223432116,
+   "n_exact": 5,
+   "seconds": 580.7,
+   "lr": 0.0004426772190864578,
+   "leak": null
+  },
+  {
+   "step": 1000,
+   "loss": 0.5772,
+   "ce": 0.5772,
+   "token_acc": 0.841656721184717,
+   "ppl": 1.8013062273141924,
+   "n_exact": 5,
+   "seconds": 777.3,
+   "lr": 7.402197212680317e-09,
+   "leak": null
+  }
+ ],
+ "final": {
+  "token_acc": 0.841656721184717,
+  "ppl": 1.8013062273141924,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "stopped": "max_steps",
+ "seed": 1,
+ "seconds": 822.2
+}
