@@ -210,6 +210,13 @@ def run_chip(args, e, chip, env, model_env):
 
 # ----------------------------------------------------------------------------- 主程序
 
+def write_atomic(path, obj):
+    """先写临时文件再改名:并行的进程(同一个 tag)和出表脚本不会读到写了一半的文件。"""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def chip_list(spec):
     out = []
     for part in spec.split(","):
@@ -258,8 +265,7 @@ def main(argv=None):
         ref = evaluate_chip(Int4CircuitLM(rm, torch.load(Path(args.ref) / "int4.pt", map_location="cpu"), IDEAL, 0),
                             sl, mcfg, demo, sets, tokens)
         root.mkdir(parents=True, exist_ok=True)
-        meta_path.write_text(json.dumps(dict(settings=settings, ideal=ideal, ref_ideal=ref), ensure_ascii=False, indent=1),
-                             encoding="utf-8")
+        write_atomic(meta_path, dict(settings=settings, ideal=ideal, ref_ideal=ref))
     del m0
     for point in args.points.split(","):
         axis, v, e = jobs[point]
@@ -271,7 +277,7 @@ def main(argv=None):
             r = run_chip(args, e, chip, env, model_env)
             r.update(point=point, axis=axis, value=v, errors=asdict(e), settings=settings, seconds=round(time.time() - t0, 1))
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+            write_atomic(out, r)
             f, n = r["evals"]["final"], r["evals"]["none"]
             print(f"{args.tag} {point} chip {chip}: 不微调 {n['token_acc']:.4f}/{n['recall']:.4f} -> 微调 "
                   f"{f['token_acc']:.4f}/{f['recall']:.4f} ({r['seconds']} s)", flush=True)

@@ -1,0 +1,69 @@
+{
+ "chip": 203,
+ "rb_chip": 203,
+ "evals": {
+  "none": {
+   "token_acc": 0.8241582760417542,
+   "ppl": 1.9711325180165484,
+   "recall": 0.8162953921269454,
+   "demo": 4
+  },
+  "after_all": {
+   "token_acc": 0.8240069926543511,
+   "ppl": 1.9714587331812554,
+   "recall": 0.8071406774488862,
+   "demo": 5
+  },
+  "final": {
+   "token_acc": 0.8240069926543511,
+   "ppl": 1.9714587331812554,
+   "recall": 0.8071406774488862,
+   "demo": 5
+  }
+ },
+ "ft": [
+  {
+   "stage": "all",
+   "trainable": 16,
+   "seconds": 84.9,
+   "train_acc": 0.8241750853070212,
+   "loss": 0.634
+  }
+ ],
+ "codes_sha256": "a8ca01f875efc673b8a34611881b84ef88a414134ce1a1838bc98850d5bd2c78",
+ "point": "prog=0.04",
+ "axis": "prog",
+ "value": 0.04,
+ "errors": {
+  "sigma_g": 0.04,
+  "prog": "abs",
+  "mapping": "full",
+  "read_noise": 0.01,
+  "write_err": 0.02,
+  "read_err": 0.02,
+  "eps_hold": 0.999,
+  "offset": 0.02,
+  "thr_sigma": 0.02,
+  "side": true,
+  "emb_read_noise": null,
+  "stuck": 0.0,
+  "gain": 1.0,
+  "adc_bits": null,
+  "pairs": 1,
+  "stuck_comp": false,
+  "emb_exact": false
+ },
+ "settings": {
+  "run": "results/noise4/BR8_s0_abs2_8k",
+  "ref": "results/quant4/BR8_s0_int4",
+  "mode": "thr",
+  "steps": 200,
+  "lr": 0.001,
+  "reads": 16,
+  "rb_shift": 0,
+  "batch": 64,
+  "kind": "binres",
+  "levels": 8
+ },
+ "seconds": 88.6
+}

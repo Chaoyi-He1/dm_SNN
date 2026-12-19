@@ -1,0 +1,95 @@
+{
+ "chip": 203,
+ "rb_chip": 253,
+ "evals": {
+  "none": {
+   "token_acc": 0.8241582760417542,
+   "ppl": 1.9711325180165484,
+   "recall": 0.8162953921269454,
+   "demo": 4
+  },
+  "after_emb": {
+   "token_acc": 0.8224269217192517,
+   "ppl": 1.9870008883787162,
+   "recall": 0.8013426914861154,
+   "demo": 4
+  },
+  "after_blocks.0": {
+   "token_acc": 0.8197542485417962,
+   "ppl": 2.008268115173482,
+   "recall": 0.7723527616722612,
+   "demo": 4
+  },
+  "after_blocks.1": {
+   "token_acc": 0.8198046763375972,
+   "ppl": 2.011491475706201,
+   "recall": 0.7812023191943851,
+   "demo": 4
+  },
+  "final": {
+   "token_acc": 0.8198046763375972,
+   "ppl": 2.011491475706201,
+   "recall": 0.7812023191943851,
+   "demo": 4
+  }
+ },
+ "ft": [
+  {
+   "stage": "emb",
+   "trainable": 742711,
+   "seconds": 215.8,
+   "train_acc": 0.8411188246961725,
+   "loss": 0.6435
+  },
+  {
+   "stage": "blocks.0",
+   "trainable": 577828,
+   "seconds": 204.2,
+   "train_acc": 0.8377065438469684,
+   "loss": 0.7085
+  },
+  {
+   "stage": "blocks.1",
+   "trainable": 412945,
+   "seconds": 195.9,
+   "train_acc": 0.8359079524633978,
+   "loss": 0.6335
+  }
+ ],
+ "codes_sha256": "a88274963788bb10f88d72bc37e722b1cb026b7e0807453b00f8fb4ffa797138",
+ "point": "prog=0.04",
+ "axis": "prog",
+ "value": 0.04,
+ "errors": {
+  "sigma_g": 0.04,
+  "prog": "abs",
+  "mapping": "full",
+  "read_noise": 0.01,
+  "write_err": 0.02,
+  "read_err": 0.02,
+  "eps_hold": 0.999,
+  "offset": 0.02,
+  "thr_sigma": 0.02,
+  "side": true,
+  "emb_read_noise": null,
+  "stuck": 0.0,
+  "gain": 1.0,
+  "adc_bits": null,
+  "pairs": 1,
+  "stuck_comp": false,
+  "emb_exact": false
+ },
+ "settings": {
+  "run": "results/noise4/BR8_s0_abs2_8k",
+  "ref": "results/quant4/BR8_s0_int4",
+  "mode": "progressive",
+  "steps": 500,
+  "lr": 0.001,
+  "reads": 16,
+  "rb_shift": 50,
+  "batch": 64,
+  "kind": "binres",
+  "levels": 8
+ },
+ "seconds": 621.3
+}

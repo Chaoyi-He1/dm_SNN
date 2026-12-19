@@ -1,0 +1,10 @@
+/data/chaoyihe/dm_snn/repo/step2-toy-demo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  chip 200 emb: 训练 0.8408 (218.7 s) -> acc 0.8269 整句 0.8483
+  chip 200 blocks.0: 训练 0.8389 (201.3 s) -> acc 0.8301 整句 0.8575
+  chip 200 blocks.1: 训练 0.8339 (192.2 s) -> acc 0.8288 整句 0.8441
+S500_lr1e-3 prog=0.04 chip 200: 不微调 0.8240/0.8197 -> 微调 0.8288/0.8441 (617.9 s)
+  chip 201 emb: 训练 0.8412 (212.1 s) -> acc 0.8240 整句 0.8184
+  chip 201 blocks.0: 训练 0.8381 (199.9 s) -> acc 0.8275 整句 0.8413
+  chip 201 blocks.1: 训练 0.8341 (193.0 s) -> acc 0.8275 整句 0.8312
+S500_lr1e-3 prog=0.04 chip 201: 不微调 0.8203/0.8001 -> 微调 0.8275/0.8312 (610.2 s)

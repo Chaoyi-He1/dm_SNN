@@ -1,0 +1,26 @@
+# 读回微调的诊断(2026-12-19,二值 T = 8、种子 0、8000 步注入 2%:results/noise4/BR8_s0_abs2_8k)。
+# 在 scratchpad 跑的、与 experiments/diag/ 里两个脚本相同的代码(只改了 import 的路径),输出原样抄在下面。
+# 模型自己的理想电路:token 准确率 0.8423、整句背对率 0.9963;基准(results/quant4/BR8_s0_int4)整句 0.9915。
+
+## 诊断 1:experiments/diag/readback4_parts.py
+# prog_alone = 4%(只有编程误差,其余全理想);误差只加在列出的段上,其余段按码精确。列:芯片、段、token 准确率、整句背对率。
+200 all parts (circuit) 0.8258 0.834
+200 ['emb'] 0.8393 0.9783
+200 ['blocks.0'] 0.8407 0.9719
+200 ['blocks.1'] 0.8403 0.9841
+200 ['head'] 0.8404 0.9908
+200 ['emb', 'blocks.0', 'blocks.1'] 0.8313 0.8831
+201 all parts (circuit) 0.8228 0.8172
+201 ['emb'] 0.8389 0.978
+201 ['blocks.0'] 0.8399 0.9677
+201 ['blocks.1'] 0.8414 0.9908
+201 ['head'] 0.8385 0.9924
+201 ['emb', 'blocks.0', 'blocks.1'] 0.8296 0.8615
+
+## 诊断 2:experiments/diag/readback4_emb_ft.py(芯片 200,prog 4%,其余误差 N1_full)
+# 只编程嵌入表、读回,微调后面所有段(注入 inj 的编程误差,读噪声与失调同 N1),lr 1e-3。
+# "emb-only":只有嵌入表的编程误差、其余段按码精确、没有其他误差时的成绩;"full chip after":这时把其余段也按当时的码编程(全部误差)。
+# 不微调时这块芯片(全部误差)整句 0.8197。
+inj 0.04 steps 500 lr 0.001: emb-only error recall before 0.9780 acc 0.8391 -> after FT recall 0.9509 acc 0.8394; full chip after 0.8203; train {'trainable': 742711, 'seconds': 216.2, 'train_acc': 0.8402783614328218, 'loss': 0.6298}
+inj 0.0 steps 500 lr 0.001: emb-only error recall before 0.9780 acc 0.8391 -> after FT recall 0.9765 acc 0.8414; full chip after 0.8129; train {'trainable': 742711, 'seconds': 215.9, 'train_acc': 0.8417743860415862, 'loss': 0.5581}
+inj 0.0 steps 2000 lr 0.001: emb-only error recall before 0.9780 acc 0.8391 -> after FT recall 0.9896 acc 0.8416; full chip after 0.8395; train {'trainable': 742711, 'seconds': 813.4, 'train_acc': 0.842682086366005, 'loss': 0.5903}

@@ -1,0 +1,26 @@
+{
+ "settings": {
+  "run": "results/noise4/BR8_s0_abs2_8k",
+  "ref": "results/quant4/BR8_s0_int4",
+  "mode": "thr",
+  "steps": 200,
+  "lr": 0.001,
+  "reads": 16,
+  "rb_shift": 0,
+  "batch": 64,
+  "kind": "binres",
+  "levels": 8
+ },
+ "ideal": {
+  "token_acc": 0.8423290917953976,
+  "ppl": 1.8017494321136802,
+  "recall": 0.9963381141287763,
+  "demo": 5
+ },
+ "ref_ideal": {
+  "token_acc": 0.8424803751828007,
+  "ppl": 1.8144742503523923,
+  "recall": 0.9914555996338114,
+  "demo": 5
+ }
+}
