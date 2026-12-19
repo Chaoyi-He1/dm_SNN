@@ -33,19 +33,21 @@ def lim(seeds, axis):
 
 def gain(base, combo, axis):
     """-> (提高, 是不是下界);提高以百分点(PCT 轴)或倍数计。"""
-    (b, _, bdone), (c, ctop, cdone) = base, combo
+    (b, btop, bdone), (c, ctop, cdone) = base, combo
     if not (bdone and cdone):
         return "…", False                          # 还没跑完
+    if btop and ctop:
+        return "?", False                          # 两边都到网格最高一档:提高不知道
     if b is None or c is None:
-        return None, False
+        return None, False                         # 有一边第一档就不过:算不出
     k = 100 if axis.removesuffix("_alone") in PCT else 1
     return round(k * (c - b), 4), ctop
 
 
 def gtxt(g, axis):
     v, lower = g
-    if v is None or v == "…":
-        return "—" if v is None else v
+    if v is None or v in ("…", "?"):
+        return {None: "—", "…": "…", "?": "不知道(两边都到网格最高一档)"}[v]
     u = " 个百分点" if axis.removesuffix("_alone") in PCT else " 倍"
     return ("≥" if lower else "") + (f"+{v:g}" if v > 0 else f"{v:g}") + u
 
@@ -55,6 +57,8 @@ def verdict(g, ref_g):
     r, _ = ref_g
     if v == "…" or r == "…":
         return "…"
+    if v == "?" or r == "?":
+        return "不知道"
     if v is None or r is None:
         return "—"
     if v >= r - 1e-9:
