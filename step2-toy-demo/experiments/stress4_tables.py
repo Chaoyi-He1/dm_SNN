@@ -47,6 +47,11 @@ def point(res, axis, v):
     return res["rows"].get(f"{axis}={v}")
 
 
+def ran(seeds, axis):
+    """这条线有没有跑这条轴(任何种子有任何一档)。"""
+    return any(k.split("=")[0] == axis for r in seeds.values() for k in r["rows"])
+
+
 def limit(seeds, axis):
     """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。"""
     vals, last, complete = axis_values(axis), None, True
@@ -63,6 +68,8 @@ def limit(seeds, axis):
 
 def crossing(seeds, axis):
     """每个种子越过判据的位置(插值),取最小;所有种子都没越过时返回 "没越过",还没跑完返回 "…"。"""
+    if not ran(seeds, axis):
+        return "—"
     out, done = [], True
     for r in seeds.values():
         prev = None
@@ -99,6 +106,8 @@ def fmt(axis, v):
 
 
 def limit_cell(seeds, axis):
+    if not ran(seeds, axis):
+        return "—"
     lim, complete, first = limit(seeds, axis)
     if lim is None and not complete:
         return "…"
@@ -129,6 +138,8 @@ def table_axis(lines, keys, axis):
     vals = axis_values(axis)
     rows = ["| 线 | " + " | ".join(fmt(axis, v) for v in vals) + " |", "|" + "---|" * (1 + len(vals))]
     for k in keys:
+        if not ran(lines[k], axis):
+            continue
         cells = []
         for v in vals:
             xs = [point(r, axis, v) for r in lines[k].values()]
@@ -152,7 +163,7 @@ def main(argv=None):
     lines = load(args.eval)
     keys = sorted(lines)
     parts = ["# 压力测试的表(experiments/stress4_tables.py 生成)", "",
-             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"…\" = 还没跑完。", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴。", "",
              "## 各条线的上限(其余误差在 N1 值)", "", table_limits(lines, keys), "",
              "## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, ALONE), "",
              "## 越过判据的位置(插值,种子间最小;只作参考)", "",
