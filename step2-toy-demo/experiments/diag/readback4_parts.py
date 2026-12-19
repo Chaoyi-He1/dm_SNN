@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 STEP2 = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(STEP2))
+import os
+os.chdir(STEP2)
 import torch
 sys.argv = ["x"]
 import experiments.readback4 as rb
