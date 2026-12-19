@@ -43,7 +43,7 @@ def scaled(k, base=N1):
 # 轴:(大小,按加大误差的方向排;把一个大小变成 N1 里的误差;把它变成单独一项的误差,None = 没有单独口径)
 AXES = {
     "all": ([0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0], scaled, None),
-    "prog": ([0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05],
+    "prog": ([0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10],
              lambda v: replace(N1, sigma_g=v), lambda v: replace(IDEAL, sigma_g=v, prog="abs", side=True)),
     "read": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10],
              lambda v: replace(N1, read_noise=v), lambda v: replace(IDEAL, read_noise=v, side=True)),
@@ -137,7 +137,9 @@ def main(argv=None):
     res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else dict(rows={})
     if res["rows"] and (res.get("chip_seed") != args.chip_seed or res.get("chips") != args.chips or res.get("run") != args.run):
         raise RuntimeError(f"{out} 已有用别的芯片、芯片数或模型算的行,不能续跑;换 --out 或 --name")
-    axes = sorted(set(res.get("axes") or []) | set(args.axes.split(","))) if args.axes and res.get("axes", 0) is not None else None
+    # 记下这个文件跑过的轴(None = 全部);没记 axes 的旧文件按已有的行推
+    prev = res["axes"] if "axes" in res else sorted({k.split("=")[0].removesuffix("_alone") for k in res["rows"]})
+    axes = sorted(set(prev) | set(args.axes.split(","))) if args.axes and prev is not None else None
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     for name, (axis, v, e) in stress_jobs(args.axes.split(",") if args.axes else None).items():

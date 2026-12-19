@@ -71,15 +71,15 @@ def no_effect(seeds, axis):
     return True
 
 
-def limit(seeds, axis):
-    """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。"""
+def limit(seeds, axis, key="ref_meets"):
+    """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。key = ref_meets(以基准计)或 meets(以自己的理想电路计)。"""
     vals, last, complete = axis_values(axis), None, True
     for v in vals:
         rows = [point(r, axis, v) for r in seeds.values()]
         if any(x is None for x in rows):
             complete = False
             break
-        if not all(x["summary"]["ref_meets"] for x in rows):
+        if not all(x["summary"][key] for x in rows):
             return last, True, vals[0]
         last = v
     return last, complete, vals[0]
@@ -124,10 +124,10 @@ def fmt(axis, v):
     return f"{v:g}"
 
 
-def limit_cell(seeds, axis):
+def limit_cell(seeds, axis, key="ref_meets"):
     if not ran(seeds, axis):
         return "—"
-    lim, complete, first = limit(seeds, axis)
+    lim, complete, first = limit(seeds, axis, key)
     if lim is None and not complete:
         return "…"
     if complete and no_effect(seeds, axis):
@@ -145,13 +145,24 @@ def ideal_ok(seeds):
     return f"{sum(ok)}/{len(ok)}"
 
 
-def table_limits(lines, keys, show=None):
+def table_limits(lines, keys, show=None, key="ref_meets"):
     show = show or SHOW
     head = "| 线 | 种子 | 理想电路过 | " + " | ".join(show) + " |"
     rows = [head, "|" + "---|" * (3 + len(show))]
     for k in keys:
         seeds = lines[k]
-        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a) for a in show) + " |")
+        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a, key) for a in show) + " |")
+    return "\n".join(rows)
+
+
+def table_refs(lines, keys):
+    """每条线的基准和它自己在理想电路上的准确率、整句背对率(种子间范围)。掉幅以基准计,所以自己高出基准的部分也算余量。"""
+    rng = lambda z, d: f"{min(z):.{d}f}" if round(min(z), d) == round(max(z), d) else f"{min(z):.{d}f}–{max(z):.{d}f}"
+    rows = ["| 线 | 基准准确率 | 基准整句 | 理想电路准确率 | 理想电路整句 |", "|---|---|---|---|---|"]
+    for k in keys:
+        rs = list(lines[k].values())
+        rows.append(f"| {k} | " + " | ".join(rng([r[a][b] for r in rs], 4) for a, b in
+                                             [("ref_ideal", "token_acc"), ("ref_ideal", "recall"), ("ideal", "token_acc"), ("ideal", "recall")]) + " |")
     return "\n".join(rows)
 
 
@@ -195,6 +206,10 @@ def main(argv=None):
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if len(alone) > 1:
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
+    own = [a for a in ["all", "prog", "prog_alone"] if a in show or a in alone]
+    parts += ["## 基准和理想电路(种子间范围)", "", table_refs(lines, keys), "",
+              "## 以自己的理想电路计的上限(只作参考;判据的数字不变,只是掉幅从这条线自己在理想电路上的结果算起)", "",
+              table_limits(lines, keys, own, key="meets"), ""]
     parts += ["## 越过判据的位置(插值,种子间最小;只作参考)", "",
               "| 线 | " + " | ".join(show) + " |", "|" + "---|" * (1 + len(show))]
     for k in keys:
