@@ -135,8 +135,9 @@ def main(argv=None):
     out = Path(args.out) / f"{args.name or Path(args.run).name}{'.' + args.variant if args.variant else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else dict(rows={})
-    if res["rows"] and (res.get("chip_seed") != args.chip_seed or res.get("chips") != args.chips or res.get("run") != args.run):
-        raise RuntimeError(f"{out} 已有用别的芯片、芯片数或模型算的行,不能续跑;换 --out 或 --name")
+    if res["rows"] and (res.get("chip_seed") != args.chip_seed or res.get("chips") != args.chips or res.get("run") != args.run
+                        or res.get("ref_run", args.ref) != args.ref):
+        raise RuntimeError(f"{out} 已有用别的芯片、芯片数、模型或基准算的行,不能续跑;换 --out 或 --name")
     # 记下这个文件跑过的轴(None = 全部);没记 axes 的旧文件按已有的行推
     prev = res["axes"] if "axes" in res else sorted({k.split("=")[0].removesuffix("_alone") for k in res["rows"]})
     axes = sorted(set(prev) | set(args.axes.split(","))) if args.axes and prev is not None else None

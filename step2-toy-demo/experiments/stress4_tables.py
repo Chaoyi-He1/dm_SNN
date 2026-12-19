@@ -71,6 +71,8 @@ def no_effect(seeds, axis):
     return True
 
 
+# 以自己的理想电路计(key="meets")的上限用的是按基准判据加长的网格:按基准在 5% 不过、按自己在 5% 还过的线没有 6% 以上的档,
+# 会显示 "5%…"。现在没有这样的线(2026-12-18 审计)。
 def limit(seeds, axis, key="ref_meets"):
     """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。key = ref_meets(以基准计)或 meets(以自己的理想电路计)。"""
     vals, last, complete = axis_values(axis), None, True
@@ -173,18 +175,21 @@ def table_axis(lines, keys, axis):
     for k in keys:
         if not ran(lines[k], axis):
             continue
+        # 表要在所有运行结束后生成:运行中还没算到的档,在已经不过的线上也会显示成 "·"
         cells, failed = [], False
         for v in vals:
             xs = [point(r, axis, v) for r in lines[k].values()]
-            if any(x is None for x in xs):
+            have = [x for x in xs if x is not None]
+            if not have or (len(have) < len(xs) and not failed):
                 cells.append("·" if failed else "…")
                 continue
-            failed = failed or not all(x["summary"]["ref_meets"] for x in xs)
-            a = [x["summary"]["ref_acc_drop_pt"] for x in xs]
-            c = [x["summary"]["ref_recall_drop_pt"] for x in xs]
-            n = sum(x["summary"]["ref_meets"] for x in xs)
+            a = [x["summary"]["ref_acc_drop_pt"] for x in have]
+            c = [x["summary"]["ref_recall_drop_pt"] for x in have]
+            n = sum(x["summary"]["ref_meets"] for x in have)
             rng = lambda z, d: f"{min(z):.{d}f}" if len(z) == 1 or round(min(z), d) == round(max(z), d) else f"{min(z):.{d}f}–{max(z):.{d}f}"
-            cells.append(f"{rng(a, 2)} / {rng(c, 1)} ({n}/{len(xs)})")
+            miss = len(xs) - len(have)
+            cells.append(f"{rng(a, 2)} / {rng(c, 1)} ({n}/{len(have)}" + (f",另 {miss} 个种子没跑)" if miss else ")"))
+            failed = failed or n < len(xs)
         rows.append(f"| {k} | " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
@@ -203,7 +208,7 @@ def main(argv=None):
     alone = [a for a in ALONE if not pick or a in pick]
     per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"] if not pick or a in pick]
     parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
-             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(编程误差 6% 以上的档是后加的,只给 5% 还过的线跑)。", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(编程误差 6% 以上的档是后加的,只给 prog 或 prog_alone 在 5% 还过的文件跑,所以有的线只有部分种子有这几档,格子里注明)。", "",
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if len(alone) > 1:
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
