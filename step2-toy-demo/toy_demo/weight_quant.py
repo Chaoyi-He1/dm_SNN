@@ -123,6 +123,7 @@ class WeightFakeQuant(nn.Module):
     def __init__(self, w, qmax=QMAX_INT4, init="mse"):
         super().__init__()
         self.noise = None
+        self.fixed = None          # 逐芯片微调:已编程、读回的实际值(权重单位);不为 None 时前向直接给它(不量化、不注入)
         self.qmax = int(qmax)
         self.log_s = nn.Parameter(torch.tensor(math.log(STEP_INIT[init](w.detach(), self.qmax)),
                                                dtype=w.dtype, device=w.device))
@@ -137,6 +138,8 @@ class WeightFakeQuant(nn.Module):
         return q + (s - s.detach()) * self.grad_scale
 
     def forward(self, w):
+        if self.fixed is not None:
+            return self.fixed
         s = self.step
         q = fake_quant(w, s, self.qmax)
         if self.noise is None or not self.training:
@@ -227,8 +230,9 @@ def count_levels(z, T):
     return (z.unsqueeze(-1) >= j).to(z.dtype).mean(-1)
 
 
-def add_train_noise(model, noise):
-    """给已经 attach 的模型加上训练时的误差注入,返回钩子句柄(bake 会清掉)。"""
+def add_train_noise(model, noise, emb_table=True):
+    """给已经 attach 的模型加上训练时的误差注入,返回钩子句柄(bake 会清掉)。
+    emb_table = False:残差量化模型不在 q_emb 上挂嵌入表的注入(嵌入表已编程、由调用者换成读回值时用)。"""
     handles = []
     for _, mod, attr in weight_tensors(model):
         if parametrize.is_parametrized(mod, attr):
@@ -241,7 +245,7 @@ def add_train_noise(model, noise):
         if isinstance(mod, nn.Linear):
             handles.append(mod.register_forward_hook(read_hook))
     q = emb_quantizer(model)
-    if q is not None:
+    if q is not None and emb_table:
         def table_hook(mod, args, out):                     # out = c/T;换成带误差的表读出来的计数,梯度直通
             if not mod.training:
                 return out
@@ -253,7 +257,7 @@ def add_train_noise(model, noise):
                 y = count_levels(z, T) if isinstance(mod, BinaryQuantizer) else count_levels(z, T) - count_levels(-z, T)
             return y + (out - out.detach())
         handles.append(q.register_forward_hook(table_hook))
-    else:
+    elif q is None:
         def offset_hook(mod, args):
             return (args[0] - noise.offset * mod.thr.detach(),) if mod.training else None
         for mod in [getattr(b, n) for b in model.blocks for n in ("q_in1", "q_in2")] + [model.q_out]:
