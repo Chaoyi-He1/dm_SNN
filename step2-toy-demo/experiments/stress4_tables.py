@@ -181,18 +181,25 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--eval", default="results/stress/eval")
     ap.add_argument("--out", default="results/stress/tables.md")
+    ap.add_argument("--show", default=None, help="只列这些轴(逗号分隔),例如复核只跑了 all,prog,prog_alone")
+    ap.add_argument("--title", default="压力测试的表")
     args = ap.parse_args(argv)
     lines = load(args.eval)
     keys = sorted(lines)
-    parts = ["# 压力测试的表(experiments/stress4_tables.py 生成)", "",
+    pick = args.show.split(",") if args.show else None
+    show = [a for a in SHOW if not pick or a in pick]
+    alone = [a for a in ALONE if not pick or a in pick]
+    per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"] if not pick or a in pick]
+    parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
              "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴。", "",
-             "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys), "",
-             "## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, ALONE), "",
-             "## 越过判据的位置(插值,种子间最小;只作参考)", "",
-             "| 线 | " + " | ".join(SHOW) + " |", "|" + "---|" * (1 + len(SHOW))]
+             "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
+    if len(alone) > 1:
+        parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
+    parts += ["## 越过判据的位置(插值,种子间最小;只作参考)", "",
+              "| 线 | " + " | ".join(show) + " |", "|" + "---|" * (1 + len(show))]
     for k in keys:
-        parts.append(f"| {k} | " + " | ".join(crossing(lines[k], a) for a in SHOW) + " |")
-    for axis in ["all", "prog", "prog_alone", "pcm", "rram1s", "stuck"]:
+        parts.append(f"| {k} | " + " | ".join(crossing(lines[k], a) for a in show) + " |")
+    for axis in per_axis:
         parts += ["", f"## {axis} 轴每一档的掉幅(准确率 / 整句,百分点,以基准计;括号里是过判据的种子数)", "", table_axis(lines, keys, axis)]
     Path(args.out).write_text("\n".join(parts) + "\n", encoding="utf-8")
     print("\n".join(parts[:8 + len(keys)]))
