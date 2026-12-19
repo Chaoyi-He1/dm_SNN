@@ -48,8 +48,27 @@ def point(res, axis, v):
 
 
 def ran(seeds, axis):
-    """这条线有没有跑这条轴(任何种子有任何一档)。"""
-    return any(k.split("=")[0] == axis for r in seeds.values() for k in r["rows"])
+    """这条线有没有(或会不会)跑这条轴。文件里记了 axes(stress4.py 的 --axes,None = 全部)就按它;
+    没记的旧文件:不带改法的是全轴运行(还没跑到的轴算"…"),带改法的只跑了部分轴,按有没有这条轴的行判断。"""
+    base = axis.removesuffix("_alone")
+    for r in seeds.values():
+        if "axes" in r:
+            if r["axes"] is None or base in r["axes"]:
+                return True
+        elif not r.get("variant") or any(k.split("=")[0] == axis for k in r["rows"]):
+            return True
+    return False
+
+
+def no_effect(seeds, axis):
+    """这条轴的每一档在每个种子上都给出完全一样的逐芯片结果:这项误差对这条线不起作用(例如嵌入表改数字查表后的比较器失调)。"""
+    for r in seeds.values():
+        rows = [point(r, axis, v) for v in axis_values(axis)]
+        if any(x is None for x in rows):
+            return False
+        if any(x["chips"] != rows[0]["chips"] for x in rows[1:]):
+            return False
+    return True
 
 
 def limit(seeds, axis):
@@ -111,7 +130,10 @@ def limit_cell(seeds, axis):
     lim, complete, first = limit(seeds, axis)
     if lim is None and not complete:
         return "…"
-    txt = f"<{fmt(axis, first)}" if lim is None else fmt(axis, lim)
+    if complete and no_effect(seeds, axis):
+        return "不起作用"
+    top = complete and lim == axis_values(axis)[-1]
+    txt = f"<{fmt(axis, first)}" if lim is None else ("≥" if top else "") + fmt(axis, lim)
     return txt + ("" if complete else "…")
 
 
@@ -163,8 +185,8 @@ def main(argv=None):
     lines = load(args.eval)
     keys = sorted(lines)
     parts = ["# 压力测试的表(experiments/stress4_tables.py 生成)", "",
-             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴。", "",
-             "## 各条线的上限(其余误差在 N1 值)", "", table_limits(lines, keys), "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档结果完全一样(这项误差在这条线上不存在);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴。", "",
+             "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys), "",
              "## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, ALONE), "",
              "## 越过判据的位置(插值,种子间最小;只作参考)", "",
              "| 线 | " + " | ".join(SHOW) + " |", "|" + "---|" * (1 + len(SHOW))]

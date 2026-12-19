@@ -135,11 +135,17 @@ def main(argv=None):
     out = Path(args.out) / f"{args.name or Path(args.run).name}{'.' + args.variant if args.variant else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else dict(rows={})
+    if res["rows"] and (res.get("chip_seed") != args.chip_seed or res.get("chips") != args.chips or res.get("run") != args.run):
+        raise RuntimeError(f"{out} 已有用别的芯片、芯片数或模型算的行,不能续跑;换 --out 或 --name")
+    axes = sorted(set(res.get("axes") or []) | set(args.axes.split(","))) if args.axes and res.get("axes", 0) is not None else None
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
-               chip_seed=args.chip_seed, ideal=ideal, ref_ideal=ref)
+               chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     for name, (axis, v, e) in stress_jobs(args.axes.split(",") if args.axes else None).items():
         e = replace(e, **extra)
         if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
+            have = res["rows"][name]["errors"]
+            if any(have.get(k, v) != v for k, v in asdict(e).items()):
+                raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
             continue                                        # 断点续跑
         t0 = time.time()
         chips = [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
