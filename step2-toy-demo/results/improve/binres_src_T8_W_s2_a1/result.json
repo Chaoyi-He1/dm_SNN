@@ -1,0 +1,480 @@
+{
+ "args": {
+  "stage": "a1",
+  "out": "results/improve",
+  "a0": "results/improve/W_a0_d256/model.pt",
+  "seed": 2,
+  "eval_every": 100,
+  "no_stop": false,
+  "lr": 0.003,
+  "steps": 12000,
+  "d": 256,
+  "dk": 64,
+  "dv": 64,
+  "d_ff": 512,
+  "heads": 4,
+  "name": "binres_src_T8_W_s2_a1",
+  "merge": "src",
+  "levels": 8,
+  "fq": 0.9,
+  "residual": "binary"
+ },
+ "torch": "2.15.0+cu132",
+ "device": "cuda:0",
+ "init": {
+  "token_acc": 0.002151585954177943,
+  "ppl": 3510.5750752167482,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " organized managed?\". managed rightful ignorant feel because rightful rightful work sky earlier feel wingew earlier enjoy earlier feel peace feel? rust become organized hoop earlier measured become organized world feel earlier enjoy earlier become organized but open",
+    "exact": false
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " rightful rightful rightful barber earlier rightful rightful rightful rust become rustgew rightful rightful rightful rightful earlier earlier rightful rightful rightful earlier feel earlier arrow feel rightful earlier enjoy because rightful earlier rightful feel earlier enjoy because rightful barber earlier",
+    "exact": false
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " earlier feel?\".? become incredibly earlier become organized ring become become life world feel feel managed ignorant?\".? feel?\".? sky fairy modest open rust any earlier feel?\".?\". rightful earlier rightful earlier rightful rightful incredibly",
+    "exact": false
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " barber?\".? feel? arrow earlier earlier feel rightful earlier enjoy earlier feel arrow become rightful become rust become enjoy earlier feel peace feel peace later rightful ignorant ignorant feel?\". shape hurt feel rightful become organized earlier rust",
+    "exact": false
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " feel secret?\".? feel? arrow feel??\".?? hurt feel?\".???? hurt? feel?\". without earlier feel feel peace?\".??? whole earlier rightful earlier earlier rightful earlier rightful",
+    "exact": false
+   }
+  ],
+  "n_exact": 0,
+  "n_demo": 5
+ },
+ "thresholds": {
+  "q_emb": 1.1460705995559692,
+  "blocks.0.q": 1.6479405164718628,
+  "blocks.0.k": 2.2348792552948,
+  "blocks.0.v": 1.606785774230957,
+  "blocks.0.pre": 0.21358217298984528,
+  "blocks.0.out": 1.8944816589355469,
+  "blocks.0.g": 1.2185821533203125,
+  "blocks.0.u": 0.8818349838256836,
+  "blocks.0.y2": 0.8659311532974243,
+  "blocks.1.q": 1.671587347984314,
+  "blocks.1.k": 2.0196328163146973,
+  "blocks.1.v": 1.5935219526290894,
+  "blocks.1.pre": 0.33347493410110474,
+  "blocks.1.out": 1.5617729425430298,
+  "blocks.1.g": 0.4516819417476654,
+  "blocks.1.u": 1.1306049823760986,
+  "blocks.1.y2": 0.46373555064201355
+ },
+ "spikes": {
+  "points": {
+   "q_emb": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.4289,
+    "nonzero": 0.4695
+   },
+   "blocks.0.q": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 1.8898,
+    "nonzero": 0.4078
+   },
+   "blocks.0.k": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 4.1039,
+    "nonzero": 0.8646
+   },
+   "blocks.0.v": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 3.7345,
+    "nonzero": 0.8587
+   },
+   "blocks.0.pre": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.5015,
+    "nonzero": 0.6846
+   },
+   "blocks.0.out": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.3514,
+    "nonzero": 0.6887
+   },
+   "blocks.0.m1": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.8651,
+    "nonzero": 0.5867
+   },
+   "blocks.0.g": {
+    "levels": 8,
+    "neurons": 512,
+    "spikes_per_token": 0.3841,
+    "nonzero": 0.1376
+   },
+   "blocks.0.u": {
+    "levels": 8,
+    "neurons": 512,
+    "spikes_per_token": 3.6136,
+    "nonzero": 0.8495
+   },
+   "blocks.0.y2": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 1.2419,
+    "nonzero": 0.6007
+   },
+   "blocks.0.m2": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 3.0114,
+    "nonzero": 0.6247
+   },
+   "blocks.1.q": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 1.6445,
+    "nonzero": 0.3801
+   },
+   "blocks.1.k": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 5.025,
+    "nonzero": 0.9044
+   },
+   "blocks.1.v": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 3.2448,
+    "nonzero": 0.8325
+   },
+   "blocks.1.pre": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.1116,
+    "nonzero": 0.6666
+   },
+   "blocks.1.out": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 1.469,
+    "nonzero": 0.6222
+   },
+   "blocks.1.m1": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 3.1412,
+    "nonzero": 0.6597
+   },
+   "blocks.1.g": {
+    "levels": 8,
+    "neurons": 512,
+    "spikes_per_token": 1.0204,
+    "nonzero": 0.2312
+   },
+   "blocks.1.u": {
+    "levels": 8,
+    "neurons": 512,
+    "spikes_per_token": 2.8323,
+    "nonzero": 0.8018
+   },
+   "blocks.1.y2": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 2.6698,
+    "nonzero": 0.8071
+   },
+   "blocks.1.m2": {
+    "levels": 8,
+    "neurons": 256,
+    "spikes_per_token": 3.3249,
+    "nonzero": 0.5965
+   }
+  },
+  "mean_spikes_per_neuron_token": 2.6005,
+  "weighted_spikes_per_neuron_token": 2.4984,
+  "total_spikes_per_token": 15989.8,
+  "n_spiking_neurons": 6400,
+  "w2_events": {
+   "blocks.0": {
+    "events_per_channel_token": 1.4518,
+    "channels": 512
+   },
+   "blocks.1": {
+    "events_per_channel_token": 2.8307,
+    "channels": 512
+   }
+  },
+  "w2_events_per_token": 2192.6
+ },
+ "history": [
+  {
+   "step": 100,
+   "loss": 2.8989,
+   "ce": 2.8989,
+   "token_acc": 0.42749323427073005,
+   "ppl": 13.837479511519579,
+   "n_exact": 0,
+   "seconds": 65.7,
+   "lr": 0.0029994962157402064,
+   "leak": null
+  },
+  {
+   "step": 200,
+   "loss": 2.0163,
+   "ce": 2.0163,
+   "token_acc": 0.5450404262829671,
+   "ppl": 7.140637094089824,
+   "n_exact": 0,
+   "seconds": 129.1,
+   "lr": 0.002997964803079841,
+   "leak": null
+  },
+  {
+   "step": 300,
+   "loss": 1.8221,
+   "ce": 1.8221,
+   "token_acc": 0.6357936494595822,
+   "ppl": 4.7476137060085115,
+   "n_exact": 0,
+   "seconds": 193.9,
+   "lr": 0.002995406760168456,
+   "leak": null
+  },
+  {
+   "step": 400,
+   "loss": 1.3248,
+   "ce": 1.3248,
+   "token_acc": 0.7079390159856113,
+   "ppl": 3.5520273360223715,
+   "n_exact": 1,
+   "seconds": 258.8,
+   "lr": 0.002991823840160886,
+   "leak": null
+  },
+  {
+   "step": 500,
+   "loss": 1.4176,
+   "ce": 1.4176,
+   "token_acc": 0.7534753155939554,
+   "ppl": 2.917986175295303,
+   "n_exact": 1,
+   "seconds": 324.4,
+   "lr": 0.0029872184986115334,
+   "leak": null
+  },
+  {
+   "step": 600,
+   "loss": 1.0566,
+   "ce": 1.0566,
+   "token_acc": 0.7887243448588862,
+   "ppl": 2.5364999079612445,
+   "n_exact": 1,
+   "seconds": 388.4,
+   "lr": 0.002981593891791454,
+   "leak": null
+  },
+  {
+   "step": 700,
+   "loss": 0.9123,
+   "ce": 0.9123,
+   "token_acc": 0.8039031113950009,
+   "ppl": 2.3476942294333276,
+   "n_exact": 3,
+   "seconds": 452.7,
+   "lr": 0.0029749538745252064,
+   "leak": null
+  },
+  {
+   "step": 800,
+   "loss": 0.8765,
+   "ce": 0.8765,
+   "token_acc": 0.8192499705837858,
+   "ppl": 2.1602602911576634,
+   "n_exact": 3,
+   "seconds": 518.6,
+   "lr": 0.00296730299754895,
+   "leak": null
+  },
+  {
+   "step": 900,
+   "loss": 0.7605,
+   "ce": 0.7605,
+   "token_acc": 0.8249315022440369,
+   "ppl": 2.086204994968451,
+   "n_exact": 4,
+   "seconds": 583.4,
+   "lr": 0.0029586465043915937,
+   "leak": null
+  },
+  {
+   "step": 1000,
+   "loss": 0.7791,
+   "ce": 0.7791,
+   "token_acc": 0.8288312517859844,
+   "ppl": 2.036757577880287,
+   "n_exact": 4,
+   "seconds": 648.2,
+   "lr": 0.002948990327781145,
+   "leak": null
+  },
+  {
+   "step": 1100,
+   "loss": 0.7397,
+   "ce": 0.7397,
+   "token_acc": 0.8314871156981728,
+   "ppl": 2.003945014154178,
+   "n_exact": 5,
+   "seconds": 711.8,
+   "lr": 0.002938341085578718,
+   "leak": null
+  },
+  {
+   "step": 1200,
+   "loss": 0.6421,
+   "ce": 0.6421,
+   "token_acc": 0.8321258677783194,
+   "ppl": 1.9809265845443857,
+   "n_exact": 5,
+   "seconds": 772.0,
+   "lr": 0.0029267060762429757,
+   "leak": null
+  },
+  {
+   "step": 1300,
+   "loss": 0.7417,
+   "ce": 0.7417,
+   "token_acc": 0.8333697534080785,
+   "ppl": 1.9584209738955252,
+   "n_exact": 5,
+   "seconds": 824.1,
+   "lr": 0.002914093273828134,
+   "leak": null
+  },
+  {
+   "step": 1400,
+   "loss": 0.674,
+   "ce": 0.674,
+   "token_acc": 0.833890840631356,
+   "ppl": 1.9549810694049221,
+   "n_exact": 5,
+   "seconds": 874.9,
+   "lr": 0.0029005113225189466,
+   "leak": null
+  },
+  {
+   "step": 1500,
+   "loss": 0.721,
+   "ce": 0.721,
+   "token_acc": 0.8367652249920156,
+   "ppl": 1.9251482050746285,
+   "n_exact": 5,
+   "seconds": 925.3,
+   "lr": 0.0028859695307064063,
+   "leak": null
+  },
+  {
+   "step": 1600,
+   "loss": 0.7074,
+   "ce": 0.7074,
+   "token_acc": 0.8355213393622565,
+   "ppl": 1.928200634577448,
+   "n_exact": 5,
+   "seconds": 976.1,
+   "lr": 0.002870477864608242,
+   "leak": null
+  },
+  {
+   "step": 1700,
+   "loss": 0.7905,
+   "ce": 0.7905,
+   "token_acc": 0.8352523911179842,
+   "ppl": 1.922207559637058,
+   "n_exact": 4,
+   "seconds": 1027.2,
+   "lr": 0.0028540469414385728,
+   "leak": null
+  },
+  {
+   "step": 1800,
+   "loss": 0.6938,
+   "ce": 0.6938,
+   "token_acc": 0.8347144946294397,
+   "ppl": 1.9070789048160364,
+   "n_exact": 5,
+   "seconds": 1077.8,
+   "lr": 0.002836688022131395,
+   "leak": null
+  },
+  {
+   "step": 1900,
+   "loss": 0.724,
+   "ce": 0.724,
+   "token_acc": 0.8335378460607487,
+   "ppl": 1.9176957979432712,
+   "n_exact": 5,
+   "seconds": 1132.2,
+   "lr": 0.002818413003622905,
+   "leak": null
+  }
+ ],
+ "final": {
+  "token_acc": 0.8335378460607487,
+  "ppl": 1.9176957979432712,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "stopped": "converged",
+ "seed": 2,
+ "seconds": 1148.9
+}

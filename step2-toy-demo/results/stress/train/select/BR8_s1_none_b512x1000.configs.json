@@ -1,0 +1,112 @@
+{
+ "run": "results/stress/train/BR8_s1_none_b512x1000",
+ "kind": "binres",
+ "levels": 8,
+ "quantised": true,
+ "base": "N1_low",
+ "software_acc": 0.841656721184717,
+ "ideal": {
+  "token_acc": 0.841656721184717,
+  "ppl": 1.8013074396427278,
+  "recall": 0.9954226426609704,
+  "demo": 5
+ },
+ "rows": {
+  "N1_full": {
+   "errors": {
+    "sigma_g": 0.02,
+    "prog": "abs",
+    "mapping": "full",
+    "read_noise": 0.01,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02,
+    "thr_sigma": 0.02,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "pairs": 1,
+    "stuck_comp": false,
+    "emb_exact": false
+   },
+   "chips": [
+    {
+     "token_acc": 0.8357902876065287,
+     "ppl": 1.8666240891099535,
+     "recall": 0.9380530973451328,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8348993965473769,
+     "ppl": 1.875414630282591,
+     "recall": 0.9328654256942325,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8358911431981308,
+     "ppl": 1.8622112520912,
+     "recall": 0.9404943545926152,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8366475601351465,
+     "ppl": 1.868671368444087,
+     "recall": 0.9350015257857797,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8354204837706544,
+     "ppl": 1.867071963837329,
+     "recall": 0.9334757400061031,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8348825872821098,
+     "ppl": 1.8701726129254517,
+     "recall": 0.9215746109246262,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8367147971962146,
+     "ppl": 1.864190437666139,
+     "recall": 0.934391211473909,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8342102166714292,
+     "ppl": 1.8664498714292115,
+     "recall": 0.9325602685382972,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8363954211561413,
+     "ppl": 1.863391977503316,
+     "recall": 0.936222154409521,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8368996991141517,
+     "ppl": 1.8633699541763995,
+     "recall": 0.9337808971620385,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8357751592677884,
+    "acc_min": 0.8342102166714292,
+    "acc_sd": 0.0009095471189971556,
+    "recall_mean": 0.9338419285932256,
+    "recall_min": 0.9215746109246262,
+    "demo_all": 7,
+    "n_chips": 10,
+    "acc_drop_pt": 0.5881561916928568,
+    "recall_drop_pt": 6.158071406774479,
+    "meets": false
+   },
+   "seconds": 36.0
+  }
+ }
+}

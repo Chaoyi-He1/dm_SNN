@@ -1,0 +1,46 @@
+[qat:TC4_s1_int4] float 0.8322 -> 直接量化 0.8162
+/data/chaoyihe/dm_snn/repo/step2-toy-demo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+{"step": 100, "loss": 0.8833, "ce": 0.8833, "token_acc": 0.8042897244961422, "ppl": 2.1367318600857486, "n_exact": 4, "seconds": 121.3, "lr": 0.002995467971823194, "leak": null}
+{"step": 200, "loss": 0.8161, "ce": 0.8161, "token_acc": 0.8024575145820376, "ppl": 2.15564400036773, "n_exact": 1, "seconds": 241.8, "lr": 0.0029817163489442165, "leak": null}
+{"step": 300, "loss": 0.8302, "ce": 0.8302, "token_acc": 0.8051974248205611, "ppl": 2.123557570825824, "n_exact": 3, "seconds": 362.3, "lr": 0.0029588294520533132, "leak": null}
+{"step": 400, "loss": 0.8587, "ce": 0.8587, "token_acc": 0.8089290817098385, "ppl": 2.1152847938193675, "n_exact": 5, "seconds": 482.5, "lr": 0.0029269483864804813, "leak": null}
+{"step": 500, "loss": 0.8188, "ce": 0.8188, "token_acc": 0.8055840379217024, "ppl": 2.1206983151593195, "n_exact": 2, "seconds": 603.2, "lr": 0.0028862697095965078, "leak": null}
+{"step": 600, "loss": 0.8408, "ce": 0.8408, "token_acc": 0.8119211309273672, "ppl": 2.0800003234904922, "n_exact": 4, "seconds": 725.8, "lr": 0.0028370442189714147, "leak": null}
+{"step": 700, "loss": 0.6832, "ce": 0.6832, "token_acc": 0.8112991881124876, "ppl": 2.083652553622579, "n_exact": 3, "seconds": 846.9, "lr": 0.002779575406124043, "leak": null}
+{"step": 800, "loss": 0.7543, "ce": 0.7543, "token_acc": 0.8134507740666655, "ppl": 2.056084341993179, "n_exact": 4, "seconds": 967.2, "lr": 0.0027142175853959163, "leak": null}
+{"step": 900, "loss": 0.8143, "ce": 0.8143, "token_acc": 0.8169134827116706, "ppl": 2.0537782960962763, "n_exact": 4, "seconds": 1089.0, "lr": 0.0026413737094855036, "leak": null}
+{"step": 1000, "loss": 0.7586, "ce": 0.7586, "token_acc": 0.818375888789901, "ppl": 2.031659810908376, "n_exact": 3, "seconds": 1209.4, "lr": 0.00256149288511084, "leak": null}
+{"step": 1100, "loss": 0.7288, "ce": 0.7288, "token_acc": 0.8177875645055555, "ppl": 2.042165084041967, "n_exact": 4, "seconds": 1329.8, "lr": 0.002475067604117265, "leak": null}
+{"step": 1200, "loss": 0.6642, "ce": 0.6642, "token_acc": 0.8175018069960162, "ppl": 2.0196925059665345, "n_exact": 4, "seconds": 1442.7, "lr": 0.002382630707101425, "leak": null}
+{"step": 1300, "loss": 0.781, "ce": 0.781, "token_acc": 0.8211326082936915, "ppl": 2.0067952423631525, "n_exact": 4, "seconds": 1552.5, "lr": 0.002284752098271812, "leak": null}
+{"step": 1400, "loss": 0.7178, "ce": 0.7178, "token_acc": 0.8238220907364139, "ppl": 1.9954610877989394, "n_exact": 5, "seconds": 1662.0, "lr": 0.0021820352317997995, "leak": null}
+{"step": 1500, "loss": 0.827, "ce": 0.827, "token_acc": 0.8263434805264662, "ppl": 1.9789385036007678, "n_exact": 3, "seconds": 1772.4, "lr": 0.002075113391324012, "leak": null}
+{"step": 1600, "loss": 0.7418, "ce": 0.7418, "token_acc": 0.8262762434653981, "ppl": 1.9682730379051585, "n_exact": 5, "seconds": 1883.3, "lr": 0.0019646457855461027, "leak": null}
+{"step": 1700, "loss": 0.783, "ce": 0.783, "token_acc": 0.8225277773108537, "ppl": 1.9737924162692835, "n_exact": 1, "seconds": 1993.2, "lr": 0.0018513134839898992, "leak": null}
+{"step": 1800, "loss": 0.7226, "ce": 0.7226, "token_acc": 0.829402766805063, "ppl": 1.945264529552059, "n_exact": 4, "seconds": 2102.7, "lr": 0.0017358152179813096, "leak": null}
+{"step": 1900, "loss": 0.701, "ce": 0.701, "token_acc": 0.829453194600864, "ppl": 1.933414069833267, "n_exact": 3, "seconds": 2214.2, "lr": 0.001618863072737348, "leak": null}
+{"step": 2000, "loss": 0.7384, "ce": 0.7384, "token_acc": 0.8311845489233666, "ppl": 1.928753535590023, "n_exact": 4, "seconds": 2316.6, "lr": 0.001501178097123978, "leak": null}
+{"step": 2100, "loss": 0.7085, "ce": 0.7085, "token_acc": 0.8328654754500681, "ppl": 1.9154778049210464, "n_exact": 4, "seconds": 2405.8, "lr": 0.0013834858581500816, "leak": null}
+{"step": 2200, "loss": 0.7454, "ce": 0.7454, "token_acc": 0.8336891294481518, "ppl": 1.9042947975017697, "n_exact": 5, "seconds": 2500.7, "lr": 0.0012665119676055741, "leak": null}
+{"step": 2300, "loss": 0.754, "ce": 0.754, "token_acc": 0.8351683447916491, "ppl": 1.905512054890537, "n_exact": 5, "seconds": 2623.6, "lr": 0.0011509776084234272, "leak": null}
+{"step": 2400, "loss": 0.6018, "ce": 0.6018, "token_acc": 0.8355045300969894, "ppl": 1.8881552993232926, "n_exact": 5, "seconds": 2746.3, "lr": 0.001037595088347073, "leak": null}
+{"step": 2500, "loss": 0.6264, "ce": 0.6264, "token_acc": 0.8344623556504345, "ppl": 1.887201653308433, "n_exact": 4, "seconds": 2868.7, "lr": 0.0009270634483162954, "leak": null}
+{"step": 2600, "loss": 0.6212, "ce": 0.6212, "token_acc": 0.8366475601351465, "ppl": 1.8807239624864123, "n_exact": 5, "seconds": 2990.3, "lr": 0.0008200641526473843, "leak": null}
+{"step": 2700, "loss": 0.6687, "ce": 0.6687, "token_acc": 0.8359079524633978, "ppl": 1.8798284522820103, "n_exact": 4, "seconds": 3113.4, "lr": 0.0007172568875790154, "leak": null}
+{"step": 2800, "loss": 0.6346, "ce": 0.6346, "token_acc": 0.8370677917668219, "ppl": 1.865940364262962, "n_exact": 5, "seconds": 3235.3, "lr": 0.0006192754940872197, "leak": null}
+{"step": 2900, "loss": 0.5863, "ce": 0.5863, "token_acc": 0.8388663831503925, "ppl": 1.8494346493497962, "n_exact": 3, "seconds": 3357.2, "lr": 0.0005267240600449936, "leak": null}
+{"step": 3000, "loss": 0.6378, "ce": 0.6378, "token_acc": 0.8354036745053873, "ppl": 1.8583903118943685, "n_exact": 5, "seconds": 3480.9, "lr": 0.0004401731958196825, "leak": null}
+{"step": 3100, "loss": 0.6501, "ce": 0.6501, "token_acc": 0.8387991460893245, "ppl": 1.8485649389272383, "n_exact": 4, "seconds": 3604.4, "lr": 0.00036015651627031815, "leak": null}
+{"step": 3200, "loss": 0.6784, "ce": 0.6784, "token_acc": 0.8387991460893245, "ppl": 1.846434119653159, "n_exact": 5, "seconds": 3727.4, "lr": 0.00028716735083456866, "leak": null}
+{"step": 3300, "loss": 0.5871, "ce": 0.5871, "token_acc": 0.8394042796389369, "ppl": 1.8469390925713443, "n_exact": 5, "seconds": 3848.8, "lr": 0.00022165570198870576, "leak": null}
+{"step": 3400, "loss": 0.6236, "ce": 0.6236, "token_acc": 0.8397404649442772, "ppl": 1.8391890569727862, "n_exact": 4, "seconds": 3971.4, "lr": 0.0001640254708326981, "leak": null}
+{"step": 3500, "loss": 0.5869, "ce": 0.5869, "token_acc": 0.8391857591904658, "ppl": 1.8390765957708735, "n_exact": 5, "seconds": 4090.6, "lr": 0.00011463196690561911, "leak": null}
+{"step": 3600, "loss": 0.5422, "ce": 0.5422, "token_acc": 0.8409843505740364, "ppl": 1.832309704000877, "n_exact": 5, "seconds": 4213.1, "lr": 7.377971758418566e-05, "leak": null}
+{"step": 3700, "loss": 0.5985, "ce": 0.5985, "token_acc": 0.8405136911465599, "ppl": 1.830956014069205, "n_exact": 4, "seconds": 4330.6, "lr": 4.1720590570216266e-05, "leak": null}
+{"step": 3800, "loss": 0.5988, "ce": 0.5988, "token_acc": 0.8407658301255652, "ppl": 1.828248572590396, "n_exact": 5, "seconds": 4454.3, "lr": 1.8652241042493356e-05, "leak": null}
+{"step": 3900, "loss": 0.5873, "ce": 0.5873, "token_acc": 0.8408498764519002, "ppl": 1.8258674979397562, "n_exact": 5, "seconds": 4574.6, "lr": 4.7168930468598495e-06, "leak": null}
+{"step": 4000, "loss": 0.6461, "ce": 0.6461, "token_acc": 0.8410347783698374, "ppl": 1.8255093470345443, "n_exact": 5, "seconds": 4697.5, "lr": 4.6263768249676927e-10, "leak": null}
+[c:TC4_s1_int4] acc 0.8410 ppl 1.826 exact 5/5 stopped max_steps (4823.9 s)
+[qat:TC4_s1_int4] final acc 0.8410 demo 5/5 (4823.9 s)
+TC4_s1_int4: int4.pt 重建 0.84103 5/5,result.json 0.84103 一致;平局翻转 0.84066,头并列 0.0011,脉冲 4800.5 -> 4910.7
