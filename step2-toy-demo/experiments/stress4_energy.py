@@ -47,7 +47,7 @@ LINES = [  # (线名, 说明, 运行目录模板或逐种子的目录, 种子)
     ("TC4W_4k_none", "三值 T = 4 加宽到 d = 256,4000 步不注入", T + "/TC4W_s{}_int4", (0, 1, 2)),
     ("TC4W_abs2x4", "三值 T = 4 加宽到 d = 256,训练 4 倍,注入 2%", T + "/TC4W_s{}_abs2_x4_b64", (0, 1, 2)),
     ("TC4_abs2r5x4", "三值 T = 4,训练 4 倍,注入 2% + 读噪声 5%", T + "/TC4_s{}_abs2r5_x4_b64", (0, 1, 2)),
-    ("TC4W_abs2r5x4", "三值加宽,训练 4 倍,注入 2% + 读噪声 5%", T + "/TC4W_s{}_abs2r5_x4_b64", (0, 1, 2)),
+    ("TC4W_abs2r5x4", "三值 T = 4 加宽到 d = 256,训练 4 倍,注入 2% + 读噪声 5%", T + "/TC4W_s{}_abs2r5_x4_b64", (0, 1, 2)),
 ]
 REF = "BR8_8k_abs2"
 OUT_JSON, OUT_MD = "results/stress/energy.json", "results/stress/energy.md"
