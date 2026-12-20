@@ -1,6 +1,6 @@
 # 检查点清单
 
-这些是 PyTorch `state_dict`(`torch.save(model.state_dict())`),用 torch 2.14 保存。路径相对于本目录 `step2-toy-demo/results/`。其余检查点(转换扫描的中间运行等)在 2026-11-14 补入,列在文末一节。
+这些是 PyTorch `state_dict`(`torch.save(model.state_dict())`),2026-11-15 及以前的用 torch 2.14 保存,"参数 4 bit 量化(2026-12-15)"一节起用 torch 2.15.0+cu132(版本记在同目录的 `result.json`)。路径相对于本目录 `step2-toy-demo/results/`。其余检查点(转换扫描的中间运行等)在 2026-11-14 补入,列在"2026-11-14 补入的其余检查点"一节。
 
 加载:脉冲模型的类型、每 token 最多几个脉冲(levels)、模型尺寸和 leak 都由同目录的 `result.json` 决定,用现成的装载函数即可:
 
@@ -413,7 +413,7 @@ print(model.generate(sl.ids[0][:5], 40))
 
 ## 三值加宽(2026-12-19)
 
-`stress/README.md` 结论 10 新产生的检查点:三值 T=4 加宽到 d=256(TC4W)的起点链(`improve/` 下,从 `improve/W_a0_d256` 出发,三个种子)、4000 步不注入的基准和 4 倍训练(三个种子)。格式同上一节(用 torch 2.15.0+cu132 保存);加宽的模型要 `result.json` 里的尺寸(已存)。
+`stress/README.md` 结论 10 新产生的检查点:三值 T=4 加宽到 d=256(TC4W)的起点链(`improve/` 下,从 `improve/W_a0_d256` 出发,三个种子)、4000 步不注入的基准和 4 倍训练(三个种子)。格式同上一节;加宽的模型要 `result.json` 里的尺寸(已存)。
 
 | 文件 | 说明 | 大小 | sha256 |
 |---|---|---|---|
