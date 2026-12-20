@@ -1,0 +1,233 @@
+"""压力测试的表:每条线(同一种模型、同一种训练、同一种硬件改法,跨种子)在每条轴上的上限(设计 docs/superpowers/specs/2026-12-18-stress-4bit-design.md)。
+
+    .venv/bin/python experiments/stress4_tables.py [--eval results/stress/eval] [--out results/stress/tables.md]
+
+上限:沿加大误差的方向,所有种子都过判据(以基准计)的最后一档,且之前的档也都过;第一档就不过记为 "<第一档"。
+参考值:每个种子 max(整句掉幅/2, 准确率掉幅/0.5)(以基准计)第一次超过 1 的位置,在相邻两档之间按这个比值线性插值,
+取种子间最先越过的一个(沿加大误差的方向:增益偏低和 ADC 是数值越小误差越大,取最大)。
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+STEP2 = Path(__file__).resolve().parents[1]
+os.chdir(STEP2)
+sys.path.insert(0, str(STEP2))
+
+from experiments.stress4 import AXES  # noqa: E402
+
+NAME = re.compile(r"^(?P<model>[A-Za-z0-9]+)_s(?P<seed>\d+)_(?P<train>[^.]+)(\.(?P<variant>.+))?\.json$")
+ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", "state", "state_alone", "offset", "offset_alone",
+         "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
+SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
+ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
+PCT = {"prog", "read", "thr", "state", "offset", "stuck"}
+DECREASING = {"gain_lo", "adc"}                 # 数值越小误差越大的轴
+
+
+def load(eval_dir):
+    """{线名: {种子: 结果}};线名 = 模型_训练[.改法]。"""
+    lines = defaultdict(dict)
+    for f in sorted(Path(eval_dir).glob("*.json")):
+        m = NAME.match(f.name)
+        if not m:
+            continue
+        key = f"{m['model']}_{m['train']}" + (f".{m['variant']}" if m["variant"] else "")
+        lines[key][int(m["seed"])] = json.loads(f.read_text(encoding="utf-8"))
+    return lines
+
+
+def axis_values(axis):
+    return AXES[axis.removesuffix("_alone")][0]
+
+
+def point(res, axis, v):
+    return res["rows"].get(f"{axis}={v}")
+
+
+def ran(seeds, axis):
+    """这条线有没有(或会不会)跑这条轴。文件里记了 axes(stress4.py 的 --axes,None = 全部)就按它;
+    没记的旧文件:不带改法的是全轴运行(还没跑到的轴算"…"),带改法的只跑了部分轴,按有没有这条轴的行判断。"""
+    base = axis.removesuffix("_alone")
+    for r in seeds.values():
+        if "axes" in r:
+            if r["axes"] is None or base in r["axes"]:
+                return True
+        elif not r.get("variant") or any(k.split("=")[0] == axis for k in r["rows"]):
+            return True
+    return False
+
+
+def no_effect(seeds, axis):
+    """这条轴的每一档在每个种子上都给出完全一样的逐芯片结果:这项误差对这条线不起作用(例如嵌入表改数字查表后的比较器失调)。"""
+    for r in seeds.values():
+        rows = [point(r, axis, v) for v in axis_values(axis)]
+        if any(x is None for x in rows):
+            return False
+        if any(x["chips"] != rows[0]["chips"] for x in rows[1:]):
+            return False
+    return True
+
+
+# 以自己的理想电路计(key="meets")的上限用的是按基准判据加长的网格:按基准在 5% 不过、按自己在 5% 还过的线没有 6% 以上的档,
+# 会显示 "5%…"。现在没有这样的线(2026-12-18 审计)。
+def limit(seeds, axis, key="ref_meets"):
+    """-> (上限或 None, 是否完整, 第一档)。缺点(还没跑完)时只看到缺的那档之前。key = ref_meets(以基准计)或 meets(以自己的理想电路计)。"""
+    vals, last, complete = axis_values(axis), None, True
+    for v in vals:
+        rows = [point(r, axis, v) for r in seeds.values()]
+        if any(x is None for x in rows):
+            complete = False
+            break
+        if not all(x["summary"][key] for x in rows):
+            return last, True, vals[0]
+        last = v
+    return last, complete, vals[0]
+
+
+def crossing(seeds, axis):
+    """每个种子越过判据的位置(插值),取最先越过的;所有种子都没越过时返回 "没越过",还没跑完返回 "…"。"""
+    if not ran(seeds, axis):
+        return "—"
+    out, done = [], True
+    for r in seeds.values():
+        prev = None
+        for v in axis_values(axis):
+            x = point(r, axis, v)
+            if x is None:
+                done = False
+                break
+            s = x["summary"]
+            over = max(s["ref_recall_drop_pt"] / 2.0, s["ref_acc_drop_pt"] / 0.5)   # > 1 即不过
+            if over > 1:
+                if prev is None:
+                    out.append(float(v))
+                else:
+                    pv, po = prev
+                    out.append(pv + (v - pv) * (1 - po) / (over - po) if over != po else v)
+                break
+            prev = (v, over)
+    if out:
+        v = max(out) if axis.removesuffix("_alone") in DECREASING else min(out)   # 沿加大误差的方向最先越过的种子
+        return (f"{100 * v:.2f}%" if axis.removesuffix("_alone") in PCT else f"{v:.2f}") + ("" if done else "…")
+    return "没越过" if done else "…"
+
+
+def fmt(axis, v):
+    if v is None:
+        return "—"
+    base = axis.removesuffix("_alone")
+    if base in PCT:
+        return f"{100 * v:g}%"
+    if base == "adc":
+        return f"{v:g} 位"
+    return f"{v:g}"
+
+
+def limit_cell(seeds, axis, key="ref_meets"):
+    if not ran(seeds, axis):
+        return "—"
+    lim, complete, first = limit(seeds, axis, key)
+    if lim is None and not complete:
+        return "…"
+    if complete and no_effect(seeds, axis):
+        return "不起作用"
+    top = complete and lim == axis_values(axis)[-1]
+    txt = f"<{fmt(axis, first)}" if lim is None else ("≥" if top else "") + fmt(axis, lim)
+    return txt + ("" if complete else "…")
+
+
+def ideal_ok(seeds):
+    ok = []
+    for r in seeds.values():
+        i, ref = r["ideal"], r["ref_ideal"]
+        ok.append(100 * (ref["token_acc"] - i["token_acc"]) <= 0.5 and 100 * (ref["recall"] - i["recall"]) <= 2.0)
+    return f"{sum(ok)}/{len(ok)}"
+
+
+def table_limits(lines, keys, show=None, key="ref_meets"):
+    show = show or SHOW
+    head = "| 线 | 种子 | 理想电路过(以基准计) | " + " | ".join(show) + " |"
+    rows = [head, "|" + "---|" * (3 + len(show))]
+    for k in keys:
+        seeds = lines[k]
+        rows.append(f"| {k} | {len(seeds)} | {ideal_ok(seeds)} | " + " | ".join(limit_cell(seeds, a, key) for a in show) + " |")
+    return "\n".join(rows)
+
+
+def table_refs(lines, keys):
+    """每条线的基准和它自己在理想电路上的准确率、整句背对率(种子间范围)。掉幅以基准计,所以自己高出基准的部分也算余量。"""
+    rng = lambda z, d: f"{min(z):.{d}f}" if round(min(z), d) == round(max(z), d) else f"{min(z):.{d}f}–{max(z):.{d}f}"
+    rows = ["| 线 | 基准准确率 | 基准整句 | 理想电路准确率 | 理想电路整句 |", "|---|---|---|---|---|"]
+    for k in keys:
+        rs = list(lines[k].values())
+        rows.append(f"| {k} | " + " | ".join(rng([r[a][b] for r in rs], 4) for a, b in
+                                             [("ref_ideal", "token_acc"), ("ref_ideal", "recall"), ("ideal", "token_acc"), ("ideal", "recall")]) + " |")
+    return "\n".join(rows)
+
+
+def table_axis(lines, keys, axis):
+    """一条轴上每一档的掉幅(以基准计,种子间范围)与过判据的种子数。"""
+    vals = axis_values(axis)
+    rows = ["| 线 | " + " | ".join(fmt(axis, v) for v in vals) + " |", "|" + "---|" * (1 + len(vals))]
+    for k in keys:
+        if not ran(lines[k], axis):
+            continue
+        # 表要在所有运行结束后生成:运行中还没算到的档,在已经不过的线上也会显示成 "·"
+        cells, failed = [], False
+        for v in vals:
+            xs = [point(r, axis, v) for r in lines[k].values()]
+            have = [x for x in xs if x is not None]
+            if not have or (len(have) < len(xs) and not failed):
+                cells.append("·" if failed else "…")
+                continue
+            a = [x["summary"]["ref_acc_drop_pt"] for x in have]
+            c = [x["summary"]["ref_recall_drop_pt"] for x in have]
+            n = sum(x["summary"]["ref_meets"] for x in have)
+            rng = lambda z, d: f"{min(z):.{d}f}" if len(z) == 1 or round(min(z), d) == round(max(z), d) else f"{min(z):.{d}f}–{max(z):.{d}f}"
+            miss = len(xs) - len(have)
+            cells.append(f"{rng(a, 2)} / {rng(c, 1)} ({n}/{len(have)}" + (f",另 {miss} 个种子没跑)" if miss else ")"))
+            failed = failed or n < len(xs)
+        rows.append(f"| {k} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--eval", default="results/stress/eval")
+    ap.add_argument("--out", default="results/stress/tables.md")
+    ap.add_argument("--show", default=None, help="只列这些轴(逗号分隔),例如复核只跑了 all,prog,prog_alone")
+    ap.add_argument("--title", default="压力测试的表")
+    args = ap.parse_args(argv)
+    lines = load(args.eval)
+    keys = sorted(lines)
+    pick = args.show.split(",") if args.show else None
+    show = [a for a in SHOW if not pick or a in pick]
+    alone = [a for a in ALONE if not pick or a in pick]
+    per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "rram1d", "stuck"] if not pick or a in pick]
+    parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
+             "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档逐芯片结果完全一样(这项误差在这条线上不存在,或整个网格都没到它起作用的大小,例如 T = 4 只开比较器失调时取整阈值 0.5/4 = 12.5% 在 8% 之上);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(报告用芯片上编程误差 6% 以上的档是后加的,只给 prog 或 prog_alone 在 5% 还过的文件跑,所以有的线只有部分种子有这几档,格子里注明;复核时 4 倍训练和新模型的文件跑了整个网格)。", "",
+             "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
+    if len(alone) > 1:
+        parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
+    own = [a for a in ["all", "prog", "prog_alone"] if a in show or a in alone]
+    parts += ["## 基准和理想电路(种子间范围)", "", table_refs(lines, keys), "",
+              "## 以自己的理想电路计的上限(只作参考;判据的数字不变,只是掉幅从这条线自己在理想电路上的结果算起)", "",
+              table_limits(lines, keys, own, key="meets"), ""]
+    parts += ["## 越过判据的位置(插值,种子间最先越过的;只作参考)", "",
+              "每个种子 max(整句掉幅/2, 准确率掉幅/0.5) 第一次超过 1 的位置,相邻两档之间按这个比值线性插值。", "",
+              "| 线 | " + " | ".join(show) + " |", "|" + "---|" * (1 + len(show))]
+    for k in keys:
+        parts.append(f"| {k} | " + " | ".join(crossing(lines[k], a) for a in show) + " |")
+    for axis in per_axis:
+        parts += ["", f"## {axis} 轴每一档的掉幅(准确率 / 整句,百分点,以基准计;括号里是过判据的种子数)", "", table_axis(lines, keys, axis)]
+    Path(args.out).write_text("\n".join(parts) + "\n", encoding="utf-8")
+    print("\n".join(parts[:8 + len(keys)]))
+
+
+if __name__ == "__main__":
+    main()

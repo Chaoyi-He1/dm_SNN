@@ -1,0 +1,516 @@
+{
+ "sets": {
+  "unique": 3277,
+  "any": 3438
+ },
+ "models": {
+  "BR8_s0_float": {
+   "path": "results/quant4/BR8_s0_float/model.pt",
+   "info": {
+    "kind": "binres",
+    "leak": 0.9,
+    "levels": 8,
+    "merge": "src",
+    "sizes": {
+     "d": 128,
+     "dk": 32,
+     "dv": 32,
+     "d_ff": 256,
+     "n_heads": 4
+    }
+   },
+   "runs": [
+    {
+     "K": 1,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9976,
+     "unique_matched_frac": 0.9986,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.9977,
+     "seconds": 1.8
+    },
+    {
+     "K": 4,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9994,
+     "unique_matched_frac": 0.9997,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.9994,
+     "seconds": 4.8
+    }
+   ]
+  },
+  "BR4_s0_int4": {
+   "path": "results/quant4/BR4_s0_int4/model.pt",
+   "info": {
+    "kind": "binres",
+    "leak": 0.9,
+    "levels": 4,
+    "merge": "src",
+    "sizes": {
+     "d": 128,
+     "dk": 32,
+     "dv": 32,
+     "d_ff": 256,
+     "n_heads": 4
+    }
+   },
+   "runs": [
+    {
+     "K": 1,
+     "alpha": 0.0,
+     "demo_exact": 4,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how it was.",
+       "exact": false
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.8181,
+     "unique_matched_frac": 0.8832,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.8156,
+     "seconds": 1.4
+    },
+    {
+     "K": 4,
+     "alpha": 0.0,
+     "demo_exact": 4,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how it was.",
+       "exact": false
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.8856,
+     "unique_matched_frac": 0.9248,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.8869,
+     "seconds": 4.7
+    }
+   ]
+  },
+  "TC4_s0_start": {
+   "path": "results/improve/ternres_satc_T4_c/model.pt",
+   "info": {
+    "kind": "ternres",
+    "leak": 0.9,
+    "levels": 4,
+    "merge": "satc",
+    "sizes": {
+     "d": 128,
+     "dk": 32,
+     "dv": 32,
+     "d_ff": 256,
+     "n_heads": 4
+    }
+   },
+   "runs": [
+    {
+     "K": 1,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.8901,
+     "unique_matched_frac": 0.9367,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.8889,
+     "seconds": 1.5
+    },
+    {
+     "K": 4,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9377,
+     "unique_matched_frac": 0.9635,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.9389,
+     "seconds": 4.8
+    }
+   ]
+  },
+  "T4_s1_float": {
+   "path": "results/quant4/T4_s1_float/model.pt",
+   "info": {
+    "kind": "spiking",
+    "leak": 0.9,
+    "levels": 4,
+    "level_points": "all",
+    "sizes": {}
+   },
+   "runs": [
+    {
+     "K": 1,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9979,
+     "unique_matched_frac": 0.9988,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.998,
+     "seconds": 1.5
+    },
+    {
+     "K": 4,
+     "alpha": 0.0,
+     "demo_exact": 5,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about how amazing it was.",
+       "exact": true
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9994,
+     "unique_matched_frac": 0.9999,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.9994,
+     "seconds": 4.9
+    }
+   ]
+  },
+  "T2_s1_int4": {
+   "path": "results/quant4/T2_s1_int4/model.pt",
+   "info": {
+    "kind": "spiking",
+    "leak": 0.9,
+    "levels": 2,
+    "level_points": "all",
+    "sizes": {}
+   },
+   "runs": [
+    {
+     "K": 1,
+     "alpha": 0.0,
+     "demo_exact": 4,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum and talked about the best friends.",
+       "exact": false
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.8581,
+     "unique_matched_frac": 0.9117,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.856,
+     "seconds": 1.6
+    },
+    {
+     "K": 4,
+     "alpha": 0.0,
+     "demo_exact": 4,
+     "demo": [
+      {
+       "prefix": "He put his wet and",
+       "target": " dirty shirt into the dryer and watched it spin.",
+       "output": " dirty shirt into the dryer and watched it spin.",
+       "exact": true
+      },
+      {
+       "prefix": "He couldn't wait any",
+       "target": " longer and ran to meet them.",
+       "output": " longer and ran to meet them.",
+       "exact": true
+      },
+      {
+       "prefix": "She ran around the whole",
+       "target": " park, but she could not find him anywhere.",
+       "output": " park, but she could not find him anywhere.",
+       "exact": true
+      },
+      {
+       "prefix": "They showed her how to",
+       "target": " use a wet cloth to wipe the gum away.",
+       "output": " use a wet cloth to wipe the gum away.",
+       "exact": true
+      },
+      {
+       "prefix": "They all looked at the",
+       "target": " gum and talked about how amazing it was.",
+       "output": " gum.",
+       "exact": false
+      }
+     ],
+     "unique_n": 3277,
+     "unique_exact": 0.9228,
+     "unique_matched_frac": 0.9517,
+     "any_n": 3438,
+     "any_corpus_sentence": 0.9226,
+     "seconds": 5.1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s2_abs4x4 --run results/stress/train/BR8_s2_abs4_x4_b64 --ref results/quant4/BR8_s2_int4 --variant pairs2 --axes all,prog --chips 20 --chip-seed 600 --out results/stress/recheck
+# gpu 4 start 2026-12-19 22:41:06
+BR8_s2_abs4_x4_b64 all=0.5: acc 0.8427 整句 0.998 | 以基准计掉 -0.03 / -0.7 过
+BR8_s2_abs4_x4_b64 all=0.75: acc 0.8427 整句 0.998 | 以基准计掉 -0.03 / -0.7 过
+BR8_s2_abs4_x4_b64 all=1.0: acc 0.8424 整句 0.998 | 以基准计掉 -0.00 / -0.7 过
+BR8_s2_abs4_x4_b64 all=1.25: acc 0.8422 整句 0.997 | 以基准计掉 0.02 / -0.6 过
+BR8_s2_abs4_x4_b64 all=1.5: acc 0.8419 整句 0.994 | 以基准计掉 0.05 / -0.3 过
+BR8_s2_abs4_x4_b64 all=1.75: acc 0.8412 整句 0.990 | 以基准计掉 0.12 / 0.1 过
+BR8_s2_abs4_x4_b64 all=2.0: acc 0.8402 整句 0.982 | 以基准计掉 0.22 / 0.9 过
+BR8_s2_abs4_x4_b64 all=2.5: acc 0.8372 整句 0.951 | 以基准计掉 0.52 / 4.0 不过
+BR8_s2_abs4_x4_b64 all=3.0: acc 0.8306 整句 0.884 | 以基准计掉 1.19 / 10.7 不过
+BR8_s2_abs4_x4_b64 prog=0.01: acc 0.8427 整句 0.998 | 以基准计掉 -0.03 / -0.7 过
+BR8_s2_abs4_x4_b64 prog_alone=0.01: acc 0.8428 整句 0.998 | 以基准计掉 -0.04 / -0.7 过
+BR8_s2_abs4_x4_b64 prog=0.015: acc 0.8428 整句 0.998 | 以基准计掉 -0.04 / -0.7 过
+BR8_s2_abs4_x4_b64 prog_alone=0.015: acc 0.8429 整句 0.998 | 以基准计掉 -0.05 / -0.7 过
+BR8_s2_abs4_x4_b64 prog=0.02: acc 0.8424 整句 0.998 | 以基准计掉 -0.00 / -0.7 过
+BR8_s2_abs4_x4_b64 prog_alone=0.02: acc 0.8427 整句 0.998 | 以基准计掉 -0.02 / -0.7 过
+BR8_s2_abs4_x4_b64 prog=0.025: acc 0.8424 整句 0.997 | 以基准计掉 0.00 / -0.6 过
+BR8_s2_abs4_x4_b64 prog_alone=0.025: acc 0.8425 整句 0.998 | 以基准计掉 -0.01 / -0.7 过
+BR8_s2_abs4_x4_b64 prog=0.03: acc 0.8423 整句 0.996 | 以基准计掉 0.02 / -0.5 过
+BR8_s2_abs4_x4_b64 prog_alone=0.03: acc 0.8423 整句 0.997 | 以基准计掉 0.01 / -0.6 过
+BR8_s2_abs4_x4_b64 prog=0.035: acc 0.8418 整句 0.995 | 以基准计掉 0.06 / -0.4 过
+BR8_s2_abs4_x4_b64 prog_alone=0.035: acc 0.8420 整句 0.996 | 以基准计掉 0.04 / -0.5 过
+BR8_s2_abs4_x4_b64 prog=0.04: acc 0.8412 整句 0.993 | 以基准计掉 0.13 / -0.2 过
+BR8_s2_abs4_x4_b64 prog_alone=0.04: acc 0.8418 整句 0.995 | 以基准计掉 0.06 / -0.4 过
+BR8_s2_abs4_x4_b64 prog=0.05: acc 0.8403 整句 0.983 | 以基准计掉 0.21 / 0.8 过
+BR8_s2_abs4_x4_b64 prog_alone=0.05: acc 0.8405 整句 0.986 | 以基准计掉 0.19 / 0.5 过
+BR8_s2_abs4_x4_b64 prog=0.06: acc 0.8380 整句 0.961 | 以基准计掉 0.44 / 3.0 不过
+BR8_s2_abs4_x4_b64 prog_alone=0.06: acc 0.8385 整句 0.968 | 以基准计掉 0.40 / 2.3 不过
+BR8_s2_abs4_x4_b64 prog=0.07: acc 0.8332 整句 0.916 | 以基准计掉 0.92 / 7.4 不过
+BR8_s2_abs4_x4_b64 prog_alone=0.07: acc 0.8344 整句 0.924 | 以基准计掉 0.80 / 6.7 不过
+BR8_s2_abs4_x4_b64 prog=0.08: acc 0.8257 整句 0.835 | 以基准计掉 1.67 / 15.5 不过
+BR8_s2_abs4_x4_b64 prog_alone=0.08: acc 0.8269 整句 0.850 | 以基准计掉 1.55 / 14.1 不过
+BR8_s2_abs4_x4_b64 prog=0.1: acc 0.7942 整句 0.589 | 以基准计掉 4.82 / 40.2 不过
+BR8_s2_abs4_x4_b64 prog_alone=0.1: acc 0.7980 整句 0.612 | 以基准计掉 4.44 / 37.9 不过
+# rc 0 end 2026-12-19 23:04:18

@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s2_4k_none --run results/stress/train/BR8W_s2_int4 --ref results/stress/train/BR8W_s2_int4 --axes rram1d --out results/stress/eval
+# gpu 0 start 2026-12-20 01:05:27
+BR8W_s2_int4 rram1d=0.4: acc 0.8427 整句 0.998 | 以基准计掉 0.19 / 0.2 过
+BR8W_s2_int4 rram1d=0.5: acc 0.8422 整句 0.993 | 以基准计掉 0.24 / 0.7 过
+BR8W_s2_int4 rram1d=0.6: acc 0.8406 整句 0.983 | 以基准计掉 0.40 / 1.7 过
+BR8W_s2_int4 rram1d=0.75: acc 0.8360 整句 0.940 | 以基准计掉 0.86 / 6.0 不过
+BR8W_s2_int4 rram1d=1.0: acc 0.8177 整句 0.750 | 以基准计掉 2.69 / 25.0 不过
+# rc 0 end 2026-12-20 01:09:44

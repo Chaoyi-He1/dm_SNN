@@ -1,0 +1,1047 @@
+{
+ "args": {
+  "cmd": "qat",
+  "name": "none_8k",
+  "init": "results/improve/binres_src_T8_c/model.pt",
+  "out": "results/noise4/pilot",
+  "lr": 0.003,
+  "steps": 8000,
+  "seed": 0,
+  "eval_every": 100,
+  "qmax": 7,
+  "step_init": "mse",
+  "float_thresholds": false,
+  "noise": null,
+  "noise_sigma": 0.02,
+  "float_control": false,
+  "stage": "c",
+  "residual": "binary",
+  "merge": "src",
+  "levels": 8,
+  "fq": 0.9,
+  "d": 128,
+  "dk": 32,
+  "dv": 32,
+  "d_ff": 256,
+  "heads": 4,
+  "a0": "results/ckpt/a0.pt"
+ },
+ "torch": "2.15.0+cu132",
+ "device": "cuda:0",
+ "start": {
+  "token_acc": 0.8304449412516179,
+  "ppl": 1.927663701716914,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "quant": {
+  "qmax": 7,
+  "init": "mse",
+  "thresholds": true
+ },
+ "noise": null,
+ "ptq": {
+  "token_acc": 0.7573078280748349,
+  "ppl": 2.618754686597068,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer.",
+    "exact": false
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could help her mind.",
+    "exact": false
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 3,
+  "n_demo": 5
+ },
+ "final_fake_quant_acc": 0.8412701080835757,
+ "storage_bits": {
+  "n_weights": 1155600,
+  "weights": 4622400,
+  "scales": 768,
+  "n_thresholds": 16,
+  "thresholds": 192
+ },
+ "history": [
+  {
+   "step": 100,
+   "loss": 0.9014,
+   "ce": 0.9014,
+   "token_acc": 0.7877662167386663,
+   "ppl": 2.239105532319264,
+   "n_exact": 3,
+   "seconds": 43.1,
+   "lr": 0.0029988665647306284,
+   "leak": null
+  },
+  {
+   "step": 200,
+   "loss": 0.8159,
+   "ce": 0.8159,
+   "token_acc": 0.7881864483703417,
+   "ppl": 2.2386359324904617,
+   "n_exact": 4,
+   "seconds": 84.4,
+   "lr": 0.0029954221015178833,
+   "leak": null
+  },
+  {
+   "step": 300,
+   "loss": 0.9265,
+   "ce": 0.9265,
+   "token_acc": 0.7828242927501639,
+   "ppl": 2.2789239444045504,
+   "n_exact": 3,
+   "seconds": 126.4,
+   "lr": 0.0029896718058149536,
+   "leak": null
+  },
+  {
+   "step": 400,
+   "loss": 0.8114,
+   "ce": 0.8114,
+   "token_acc": 0.7858163419676926,
+   "ppl": 2.2508681519723135,
+   "n_exact": 3,
+   "seconds": 167.5,
+   "lr": 0.0029816245441610235,
+   "leak": null
+  },
+  {
+   "step": 500,
+   "loss": 0.8953,
+   "ce": 0.8953,
+   "token_acc": 0.7827738649543629,
+   "ppl": 2.2566024372023383,
+   "n_exact": 3,
+   "seconds": 209.2,
+   "lr": 0.0029712927248502865,
+   "leak": null
+  },
+  {
+   "step": 600,
+   "loss": 0.9222,
+   "ce": 0.9222,
+   "token_acc": 0.7855305844581534,
+   "ppl": 2.289442378351146,
+   "n_exact": 4,
+   "seconds": 250.9,
+   "lr": 0.0029586922787992543,
+   "leak": null
+  },
+  {
+   "step": 700,
+   "loss": 0.8342,
+   "ce": 0.8342,
+   "token_acc": 0.7867912793531795,
+   "ppl": 2.242349488194205,
+   "n_exact": 4,
+   "seconds": 292.9,
+   "lr": 0.002943842634982439,
+   "leak": null
+  },
+  {
+   "step": 800,
+   "loss": 0.8765,
+   "ce": 0.8765,
+   "token_acc": 0.7932628464809803,
+   "ppl": 2.2092009029407014,
+   "n_exact": 3,
+   "seconds": 334.8,
+   "lr": 0.0029267666904742823,
+   "leak": null
+  },
+  {
+   "step": 900,
+   "loss": 0.8556,
+   "ce": 0.8556,
+   "token_acc": 0.7831100502597031,
+   "ppl": 2.282761265401692,
+   "n_exact": 3,
+   "seconds": 376.1,
+   "lr": 0.0029074907751435275,
+   "leak": null
+  },
+  {
+   "step": 1000,
+   "loss": 0.8185,
+   "ce": 0.8185,
+   "token_acc": 0.796221277167975,
+   "ppl": 2.191322394399944,
+   "n_exact": 1,
+   "seconds": 417.7,
+   "lr": 0.0028860446110544674,
+   "leak": null
+  },
+  {
+   "step": 1100,
+   "loss": 0.832,
+   "ce": 0.832,
+   "token_acc": 0.7938175522347918,
+   "ppl": 2.196980385764256,
+   "n_exact": 2,
+   "seconds": 459.6,
+   "lr": 0.002862461266637679,
+   "leak": null
+  },
+  {
+   "step": 1200,
+   "loss": 0.8002,
+   "ce": 0.8002,
+   "token_acc": 0.7910776419962683,
+   "ppl": 2.211252682368325,
+   "n_exact": 2,
+   "seconds": 501.2,
+   "lr": 0.0028367771057008976,
+   "leak": null
+  },
+  {
+   "step": 1300,
+   "loss": 0.856,
+   "ce": 0.856,
+   "token_acc": 0.8004908305457968,
+   "ppl": 2.1531644942647716,
+   "n_exact": 3,
+   "seconds": 542.6,
+   "lr": 0.002809031731358663,
+   "leak": null
+  },
+  {
+   "step": 1400,
+   "loss": 0.8268,
+   "ce": 0.8268,
+   "token_acc": 0.7932460372157133,
+   "ppl": 2.199460058620138,
+   "n_exact": 3,
+   "seconds": 583.8,
+   "lr": 0.002779267924967186,
+   "leak": null
+  },
+  {
+   "step": 1500,
+   "loss": 0.9194,
+   "ce": 0.9194,
+   "token_acc": 0.8036509724159957,
+   "ppl": 2.125444563397276,
+   "n_exact": 2,
+   "seconds": 625.7,
+   "lr": 0.002747531580158598,
+   "leak": null
+  },
+  {
+   "step": 1600,
+   "loss": 0.7559,
+   "ce": 0.7559,
+   "token_acc": 0.8081222369770217,
+   "ppl": 2.108108835617565,
+   "n_exact": 3,
+   "seconds": 667.3,
+   "lr": 0.002713871632076299,
+   "leak": null
+  },
+  {
+   "step": 1700,
+   "loss": 0.842,
+   "ce": 0.842,
+   "token_acc": 0.8125766922727807,
+   "ppl": 2.078533842702911,
+   "n_exact": 4,
+   "seconds": 708.7,
+   "lr": 0.0026783399819205085,
+   "leak": null
+  },
+  {
+   "step": 1800,
+   "loss": 0.7768,
+   "ce": 0.7768,
+   "token_acc": 0.809584643055252,
+   "ppl": 2.1029044184826646,
+   "n_exact": 2,
+   "seconds": 750.8,
+   "lr": 0.0026409914169203824,
+   "leak": null
+  },
+  {
+   "step": 1900,
+   "loss": 0.7881,
+   "ce": 0.7881,
+   "token_acc": 0.7991124707939016,
+   "ppl": 2.165142431027704,
+   "n_exact": 3,
+   "seconds": 792.4,
+   "lr": 0.002601883525856073,
+   "leak": null
+  },
+  {
+   "step": 2000,
+   "loss": 0.8053,
+   "ce": 0.8053,
+   "token_acc": 0.8054327545342993,
+   "ppl": 2.11336483104269,
+   "n_exact": 4,
+   "seconds": 834.3,
+   "lr": 0.0025610766102610043,
+   "leak": null
+  },
+  {
+   "step": 2100,
+   "loss": 0.7835,
+   "ce": 0.7835,
+   "token_acc": 0.8121060328453044,
+   "ppl": 2.0724952890152446,
+   "n_exact": 5,
+   "seconds": 875.2,
+   "lr": 0.0025186335914412802,
+   "leak": null
+  },
+  {
+   "step": 2200,
+   "loss": 0.8284,
+   "ce": 0.8284,
+   "token_acc": 0.8107276730934091,
+   "ppl": 2.0712963917706135,
+   "n_exact": 3,
+   "seconds": 916.8,
+   "lr": 0.0024746199134555893,
+   "leak": null
+  },
+  {
+   "step": 2300,
+   "loss": 0.8653,
+   "ce": 0.8653,
+   "token_acc": 0.8129464961086551,
+   "ppl": 2.058533396950671,
+   "n_exact": 3,
+   "seconds": 958.3,
+   "lr": 0.00242910344220521,
+   "leak": null
+  },
+  {
+   "step": 2400,
+   "loss": 0.7356,
+   "ce": 0.7356,
+   "token_acc": 0.8148291338185608,
+   "ppl": 2.059598022241392,
+   "n_exact": 5,
+   "seconds": 999.8,
+   "lr": 0.002382154360789712,
+   "leak": null
+  },
+  {
+   "step": 2500,
+   "loss": 0.7093,
+   "ce": 0.7093,
+   "token_acc": 0.8120387957842363,
+   "ppl": 2.0555649718383227,
+   "n_exact": 4,
+   "seconds": 1042.0,
+   "lr": 0.0023338450612896988,
+   "leak": null
+  },
+  {
+   "step": 2600,
+   "loss": 0.7775,
+   "ce": 0.7775,
+   "token_acc": 0.8136524852498698,
+   "ppl": 2.039548639105205,
+   "n_exact": 3,
+   "seconds": 1083.4,
+   "lr": 0.002284250033143473,
+   "leak": null
+  },
+  {
+   "step": 2700,
+   "loss": 0.716,
+   "ce": 0.716,
+   "token_acc": 0.8141063354120791,
+   "ppl": 2.0383298616360572,
+   "n_exact": 3,
+   "seconds": 1124.5,
+   "lr": 0.002233445748289716,
+   "leak": null
+  },
+  {
+   "step": 2800,
+   "loss": 0.767,
+   "ce": 0.767,
+   "token_acc": 0.8199895782555344,
+   "ppl": 2.0136897799046825,
+   "n_exact": 4,
+   "seconds": 1166.3,
+   "lr": 0.002181510543253305,
+   "leak": null
+  },
+  {
+   "step": 2900,
+   "loss": 0.7038,
+   "ce": 0.7038,
+   "token_acc": 0.8151653191239011,
+   "ppl": 2.024285605049332,
+   "n_exact": 4,
+   "seconds": 1207.7,
+   "lr": 0.0021285244983560666,
+   "leak": null
+  },
+  {
+   "step": 3000,
+   "loss": 0.7646,
+   "ce": 0.7646,
+   "token_acc": 0.8183590795246339,
+   "ppl": 2.023110436594749,
+   "n_exact": 5,
+   "seconds": 1249.4,
+   "lr": 0.0020745693142387276,
+   "leak": null
+  },
+  {
+   "step": 3100,
+   "loss": 0.6507,
+   "ce": 0.6507,
+   "token_acc": 0.8204266191524768,
+   "ppl": 2.000679938783209,
+   "n_exact": 2,
+   "seconds": 1290.7,
+   "lr": 0.0020197281858844473,
+   "leak": null
+  },
+  {
+   "step": 3200,
+   "loss": 0.722,
+   "ce": 0.722,
+   "token_acc": 0.8222588290665815,
+   "ppl": 1.9846160413985796,
+   "n_exact": 1,
+   "seconds": 1332.7,
+   "lr": 0.0019640856743381833,
+   "leak": null
+  },
+  {
+   "step": 3300,
+   "loss": 0.7496,
+   "ce": 0.7496,
+   "token_acc": 0.8264107175875343,
+   "ppl": 1.9631749474076508,
+   "n_exact": 5,
+   "seconds": 1374.0,
+   "lr": 0.0019077275763196909,
+   "leak": null
+  },
+  {
+   "step": 3400,
+   "loss": 0.8311,
+   "ce": 0.8311,
+   "token_acc": 0.8205106654788119,
+   "ppl": 2.0063557517274533,
+   "n_exact": 4,
+   "seconds": 1415.8,
+   "lr": 0.0018507407919311975,
+   "leak": null
+  },
+  {
+   "step": 3500,
+   "loss": 0.6134,
+   "ce": 0.6134,
+   "token_acc": 0.827251180850885,
+   "ppl": 1.9590442070047667,
+   "n_exact": 4,
+   "seconds": 1457.7,
+   "lr": 0.001793213190663746,
+   "leak": null
+  },
+  {
+   "step": 3600,
+   "loss": 0.7366,
+   "ce": 0.7366,
+   "token_acc": 0.8236708073490108,
+   "ppl": 1.9615821018220636,
+   "n_exact": 3,
+   "seconds": 1498.8,
+   "lr": 0.001735233475908807,
+   "leak": null
+  },
+  {
+   "step": 3700,
+   "loss": 0.7066,
+   "ce": 0.7066,
+   "token_acc": 0.8254357802020473,
+   "ppl": 1.9700853321501999,
+   "n_exact": 4,
+   "seconds": 1540.1,
+   "lr": 0.001676891048184079,
+   "leak": null
+  },
+  {
+   "step": 3800,
+   "loss": 0.6558,
+   "ce": 0.6558,
+   "token_acc": 0.8210485619673564,
+   "ppl": 1.9823006000661894,
+   "n_exact": 2,
+   "seconds": 1582.2,
+   "lr": 0.0016182758672843702,
+   "leak": null
+  },
+  {
+   "step": 3900,
+   "loss": 0.6895,
+   "ce": 0.6895,
+   "token_acc": 0.8275873661562253,
+   "ppl": 1.9517030566016178,
+   "n_exact": 4,
+   "seconds": 1623.9,
+   "lr": 0.001559478313570115,
+   "leak": null
+  },
+  {
+   "step": 4000,
+   "loss": 0.6849,
+   "ce": 0.6849,
+   "token_acc": 0.8262930527306651,
+   "ppl": 1.9491451753192863,
+   "n_exact": 5,
+   "seconds": 1664.9,
+   "lr": 0.0015005890486074086,
+   "leak": null
+  },
+  {
+   "step": 4100,
+   "loss": 0.6351,
+   "ce": 0.6351,
+   "token_acc": 0.8287135869291153,
+   "ppl": 1.9395702506511172,
+   "n_exact": 5,
+   "seconds": 1706.4,
+   "lr": 0.0014416988753744445,
+   "leak": null
+  },
+  {
+   "step": 4200,
+   "loss": 0.702,
+   "ce": 0.702,
+   "token_acc": 0.8292851019481938,
+   "ppl": 1.932921851077347,
+   "n_exact": 5,
+   "seconds": 1747.2,
+   "lr": 0.0013828985982499032,
+   "leak": null
+  },
+  {
+   "step": 4300,
+   "loss": 0.6888,
+   "ce": 0.6888,
+   "token_acc": 0.8307811265569582,
+   "ppl": 1.9268201211105227,
+   "n_exact": 4,
+   "seconds": 1788.8,
+   "lr": 0.0013242788829991815,
+   "leak": null
+  },
+  {
+   "step": 4400,
+   "loss": 0.7487,
+   "ce": 0.7487,
+   "token_acc": 0.8297389521104033,
+   "ppl": 1.920419869716681,
+   "n_exact": 4,
+   "seconds": 1830.1,
+   "lr": 0.001265930116974355,
+   "leak": null
+  },
+  {
+   "step": 4500,
+   "loss": 0.6174,
+   "ce": 0.6174,
+   "token_acc": 0.8303608949252829,
+   "ppl": 1.9095736867958069,
+   "n_exact": 2,
+   "seconds": 1871.5,
+   "lr": 0.0012079422697434308,
+   "leak": null
+  },
+  {
+   "step": 4600,
+   "loss": 0.6682,
+   "ce": 0.6682,
+   "token_acc": 0.8339748869576911,
+   "ppl": 1.9047161683702472,
+   "n_exact": 5,
+   "seconds": 1911.7,
+   "lr": 0.0011504047543637946,
+   "leak": null
+  },
+  {
+   "step": 4700,
+   "loss": 0.7011,
+   "ce": 0.7011,
+   "token_acc": 0.8324956716141937,
+   "ppl": 1.9061164481376178,
+   "n_exact": 5,
+   "seconds": 1952.1,
+   "lr": 0.001093406289513761,
+   "leak": null
+  },
+  {
+   "step": 4800,
+   "loss": 0.6524,
+   "ce": 0.6524,
+   "token_acc": 0.8336555109176178,
+   "ppl": 1.8909172150093103,
+   "n_exact": 4,
+   "seconds": 1992.7,
+   "lr": 0.0010370347626947967,
+   "leak": null
+  },
+  {
+   "step": 4900,
+   "loss": 0.6598,
+   "ce": 0.6598,
+   "token_acc": 0.8355885764233245,
+   "ppl": 1.8885235437086643,
+   "n_exact": 5,
+   "seconds": 2033.2,
+   "lr": 0.0009813770947153682,
+   "leak": null
+  },
+  {
+   "step": 5000,
+   "loss": 0.7106,
+   "ce": 0.7106,
+   "token_acc": 0.8343951185893664,
+   "ppl": 1.8865211756234028,
+   "n_exact": 5,
+   "seconds": 2076.8,
+   "lr": 0.0009265191056653504,
+   "leak": null
+  },
+  {
+   "step": 5100,
+   "loss": 0.675,
+   "ce": 0.675,
+   "token_acc": 0.8345127834462356,
+   "ppl": 1.8796620928933796,
+   "n_exact": 5,
+   "seconds": 2120.6,
+   "lr": 0.0008725453825876716,
+   "leak": null
+  },
+  {
+   "step": 5200,
+   "loss": 0.6536,
+   "ce": 0.6536,
+   "token_acc": 0.834933015077911,
+   "ppl": 1.8844161065065836,
+   "n_exact": 5,
+   "seconds": 2164.5,
+   "lr": 0.0008195391490512251,
+   "leak": null
+  },
+  {
+   "step": 5300,
+   "loss": 0.6065,
+   "ce": 0.6065,
+   "token_acc": 0.8337059387134188,
+   "ppl": 1.8767036497878558,
+   "n_exact": 5,
+   "seconds": 2209.0,
+   "lr": 0.000767582136826155,
+   "leak": null
+  },
+  {
+   "step": 5400,
+   "loss": 0.7026,
+   "ce": 0.7026,
+   "token_acc": 0.8369669361752198,
+   "ppl": 1.863529736260371,
+   "n_exact": 5,
+   "seconds": 2252.8,
+   "lr": 0.0007167544598593938,
+   "leak": null
+  },
+  {
+   "step": 5500,
+   "loss": 0.6217,
+   "ce": 0.6217,
+   "token_acc": 0.8351851540569162,
+   "ppl": 1.863178484553451,
+   "n_exact": 4,
+   "seconds": 2297.1,
+   "lr": 0.0006671344907447596,
+   "leak": null
+  },
+  {
+   "step": 5600,
+   "loss": 0.6644,
+   "ce": 0.6644,
+   "token_acc": 0.8369669361752198,
+   "ppl": 1.8612838055334133,
+   "n_exact": 5,
+   "seconds": 2340.9,
+   "lr": 0.0006187987398781007,
+   "leak": null
+  },
+  {
+   "step": 5700,
+   "loss": 0.611,
+   "ce": 0.611,
+   "token_acc": 0.838395723722916,
+   "ppl": 1.8494942374784102,
+   "n_exact": 5,
+   "seconds": 2384.5,
+   "lr": 0.0005718217374838087,
+   "leak": null
+  },
+  {
+   "step": 5800,
+   "loss": 0.6137,
+   "ce": 0.6137,
+   "token_acc": 0.8324284345531257,
+   "ppl": 1.8843956056052344,
+   "n_exact": 5,
+   "seconds": 2428.8,
+   "lr": 0.0005262759186946139,
+   "leak": null
+  },
+  {
+   "step": 5900,
+   "loss": 0.6449,
+   "ce": 0.6449,
+   "token_acc": 0.8393370425778689,
+   "ppl": 1.8369949909757934,
+   "n_exact": 5,
+   "seconds": 2472.5,
+   "lr": 0.0004822315118618631,
+   "leak": null
+  },
+  {
+   "step": 6000,
+   "loss": 0.5779,
+   "ce": 0.5779,
+   "token_acc": 0.83826124960078,
+   "ppl": 1.8462884187769428,
+   "n_exact": 5,
+   "seconds": 2516.6,
+   "lr": 0.0004397564302684897,
+   "leak": null
+  },
+  {
+   "step": 6100,
+   "loss": 0.676,
+   "ce": 0.676,
+   "token_acc": 0.8389504294767276,
+   "ppl": 1.8459165203458672,
+   "n_exact": 5,
+   "seconds": 2561.0,
+   "lr": 0.000398916167411655,
+   "leak": null
+  },
+  {
+   "step": 6200,
+   "loss": 0.6165,
+   "ce": 0.6165,
+   "token_acc": 0.8369165083794188,
+   "ppl": 1.8510186337179964,
+   "n_exact": 5,
+   "seconds": 2604.8,
+   "lr": 0.00035977369601652363,
+   "leak": null
+  },
+  {
+   "step": 6300,
+   "loss": 0.6524,
+   "ce": 0.6524,
+   "token_acc": 0.8396564186179422,
+   "ppl": 1.8362013255197043,
+   "n_exact": 5,
+   "seconds": 2648.9,
+   "lr": 0.00032238937093688333,
+   "leak": null
+  },
+  {
+   "step": 6400,
+   "loss": 0.6088,
+   "ce": 0.6088,
+   "token_acc": 0.8397068464137433,
+   "ppl": 1.8293914465139849,
+   "n_exact": 5,
+   "seconds": 2693.2,
+   "lr": 0.00028682083609233753,
+   "leak": null
+  },
+  {
+   "step": 6500,
+   "loss": 0.6025,
+   "ce": 0.6025,
+   "token_acc": 0.8404296448202249,
+   "ppl": 1.8284240417562232,
+   "n_exact": 5,
+   "seconds": 2737.6,
+   "lr": 0.0002531229355855572,
+   "leak": null
+  },
+  {
+   "step": 6600,
+   "loss": 0.5998,
+   "ce": 0.5998,
+   "token_acc": 0.8399926039232826,
+   "ppl": 1.839514475048177,
+   "n_exact": 5,
+   "seconds": 2781.8,
+   "lr": 0.00022134762913665146,
+   "leak": null
+  },
+  {
+   "step": 6700,
+   "loss": 0.6068,
+   "ce": 0.6068,
+   "token_acc": 0.839421088904204,
+   "ppl": 1.8248664812745814,
+   "n_exact": 5,
+   "seconds": 2827.0,
+   "lr": 0.0001915439119650449,
+   "leak": null
+  },
+  {
+   "step": 6800,
+   "loss": 0.608,
+   "ce": 0.608,
+   "token_acc": 0.840530500411827,
+   "ppl": 1.8168328547587582,
+   "n_exact": 5,
+   "seconds": 2870.8,
+   "lr": 0.00016375773924239858,
+   "leak": null
+  },
+  {
+   "step": 6900,
+   "loss": 0.6543,
+   "ce": 0.6543,
+   "token_acc": 0.841606293388916,
+   "ppl": 1.8134282076175188,
+   "n_exact": 5,
+   "seconds": 2914.6,
+   "lr": 0.00013803195523306977,
+   "leak": null
+  },
+  {
+   "step": 7000,
+   "loss": 0.6109,
+   "ce": 0.6109,
+   "token_acc": 0.8418248138373872,
+   "ppl": 1.8091020145694028,
+   "n_exact": 5,
+   "seconds": 2958.5,
+   "lr": 0.00011440622723135846,
+   "leak": null
+  },
+  {
+   "step": 7100,
+   "loss": 0.5357,
+   "ce": 0.5357,
+   "token_acc": 0.8400766502496176,
+   "ppl": 1.813590833578925,
+   "n_exact": 5,
+   "seconds": 3002.0,
+   "lr": 9.291698439741608e-05,
+   "leak": null
+  },
+  {
+   "step": 7200,
+   "loss": 0.6203,
+   "ce": 0.6203,
+   "token_acc": 0.8419760972247903,
+   "ppl": 1.8099949548469858,
+   "n_exact": 5,
+   "seconds": 3045.8,
+   "lr": 7.359736158612167e-05,
+   "leak": null
+  },
+  {
+   "step": 7300,
+   "loss": 0.627,
+   "ce": 0.627,
+   "token_acc": 0.8425139937133348,
+   "ppl": 1.8040046638321874,
+   "n_exact": 5,
+   "seconds": 3089.7,
+   "lr": 5.647714825553574e-05,
+   "leak": null
+  },
+  {
+   "step": 7400,
+   "loss": 0.6492,
+   "ce": 0.6492,
+   "token_acc": 0.8428501790186751,
+   "ppl": 1.8026639363765276,
+   "n_exact": 5,
+   "seconds": 3133.5,
+   "lr": 4.158274253371641e-05,
+   "leak": null
+  },
+  {
+   "step": 7500,
+   "loss": 0.5709,
+   "ce": 0.5709,
+   "token_acc": 0.8413037266141097,
+   "ppl": 1.8015317344604007,
+   "n_exact": 5,
+   "seconds": 3178.0,
+   "lr": 2.8937110514718536e-05,
+   "leak": null
+  },
+  {
+   "step": 7600,
+   "loss": 0.5714,
+   "ce": 0.5714,
+   "token_acc": 0.8428501790186751,
+   "ppl": 1.797351562063038,
+   "n_exact": 5,
+   "seconds": 3221.9,
+   "lr": 1.8559750846541656e-05,
+   "leak": null
+  },
+  {
+   "step": 7700,
+   "loss": 0.6168,
+   "ce": 0.6168,
+   "token_acc": 0.8428333697534081,
+   "ppl": 1.8001124133530684,
+   "n_exact": 5,
+   "seconds": 3266.1,
+   "lr": 1.046666466562829e-05,
+   "leak": null
+  },
+  {
+   "step": 7800,
+   "loss": 0.5748,
+   "ce": 0.5748,
+   "token_acc": 0.8433544569766855,
+   "ppl": 1.7961740314883037,
+   "n_exact": 5,
+   "seconds": 3310.1,
+   "lr": 4.670330924270772e-06,
+   "leak": null
+  },
+  {
+   "step": 7900,
+   "loss": 0.5619,
+   "ce": 0.5619,
+   "token_acc": 0.8433880755072196,
+   "ppl": 1.7972833462789177,
+   "n_exact": 5,
+   "seconds": 3353.6,
+   "lr": 1.1796871489714867e-06,
+   "leak": null
+  },
+  {
+   "step": 8000,
+   "loss": 0.5529,
+   "ce": 0.5529,
+   "token_acc": 0.8412701080835757,
+   "ppl": 1.8046548626798538,
+   "n_exact": 5,
+   "seconds": 3397.8,
+   "lr": 1.1565942503732884e-10,
+   "leak": null
+  }
+ ],
+ "final": {
+  "token_acc": 0.8412701080835757,
+  "ppl": 1.8046548626798538,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "stopped": "max_steps",
+ "seed": 0,
+ "seconds": 3415.9
+}

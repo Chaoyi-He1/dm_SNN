@@ -1,0 +1,49 @@
+{
+ "name": "binres_src_T15",
+ "merge": "src",
+ "levels": 15,
+ "lr": 0.003,
+ "steps": 12000,
+ "seed": 0,
+ "fq": 0.9,
+ "iscan": {
+  "best": {
+   "fq": 0.9,
+   "token_acc": 0.002,
+   "ppl": 2178.199,
+   "spikes": 5.6274
+  },
+  "seconds": 32.0,
+  "file": "results/improve/binres_src_T15_iscan.json"
+ },
+ "a1": {
+  "final": {
+   "token_acc": 0.8387150997629894,
+   "ppl": 1.8691696434233183,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 2822.6,
+  "dir": "results/improve/binres_src_T15_a1"
+ },
+ "lif_scale": 1.0,
+ "bscan": {
+  "best": {
+   "lif_scale": 1.0,
+   "token_acc": 0.2946,
+   "ppl": 37.903
+  },
+  "seconds": 40.2,
+  "file": "results/improve/binres_src_T15_bscan.json"
+ },
+ "c": {
+  "final": {
+   "token_acc": 0.836059235850801,
+   "ppl": 1.8900404460731164,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 1896.6,
+  "dir": "results/improve/binres_src_T15_c"
+ }
+}

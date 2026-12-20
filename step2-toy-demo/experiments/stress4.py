@@ -1,0 +1,163 @@
+"""硬件误差压力测试:每项误差逐级加大,找 4 bit 模型还能过判据的最大值(设计 docs/superpowers/specs/2026-12-18-stress-4bit-design.md)。
+
+在 step2-toy-demo 目录执行(任意 cwd 也可,脚本自行切换):
+    .venv/bin/python experiments/stress4.py --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4
+    .venv/bin/python experiments/stress4.py --run ... --ref ... --axes all,prog --chips 10 --chip-seed 100
+
+每条轴是一项误差的一串大小,两种口径:
+  <轴>      其余误差保持 N1_full 的值,只把这一项换成该大小(all 轴把 N1_full 的全部误差一起乘 k);
+  <轴>_alone 其余误差全关(理想),只开这一项。
+掉幅同时以两个理想为准:模型自己的理想电路,和 --ref 的理想电路(基准,与 noise4 相同:同一种子、4000 步、不注入误差的 4 bit 模型)。
+判据仍是 token 准确率掉 ≤ 0.5、整句背对率掉 ≤ 2 个百分点(10 块芯片平均),以基准计。结果写 --out/<运行名>.json,每做完一个点就写一次。
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import torch
+
+STEP2 = Path(__file__).resolve().parents[1]
+os.chdir(STEP2)
+sys.path.insert(0, str(STEP2))
+
+from experiments.beam_eval import eval_sets, load_model                       # noqa: E402
+from experiments.circuit_int4 import evaluate_chip, summarise                 # noqa: E402
+from experiments.convert_lab import get_device, load_env                      # noqa: E402
+from toy_demo.circuit_int4 import CONFIGS, IDEAL, Int4CircuitLM               # noqa: E402
+from toy_demo.train import teacher_forced_metrics                             # noqa: E402
+
+N1 = CONFIGS["N1_full"]
+
+
+def scaled(k, base=N1):
+    """base 的全部误差一起乘 k(gain cell 的保持误差 1 - eps_hold 也乘 k)。"""
+    return replace(base, sigma_g=base.sigma_g * k, read_noise=base.read_noise * k, write_err=base.write_err * k,
+                   read_err=base.read_err * k, eps_hold=1.0 - (1.0 - base.eps_hold) * k, offset=base.offset * k,
+                   thr_sigma=base.thr_sigma * k)
+
+
+# 轴:(大小,按加大误差的方向排;把一个大小变成 N1 里的误差;把它变成单独一项的误差,None = 没有单独口径)
+AXES = {
+    "all": ([0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0], scaled, None),
+    "prog": ([0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10],
+             lambda v: replace(N1, sigma_g=v), lambda v: replace(IDEAL, sigma_g=v, prog="abs", side=True)),
+    "read": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10],
+             lambda v: replace(N1, read_noise=v), lambda v: replace(IDEAL, read_noise=v, side=True)),
+    "thr": ([0.02, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10],
+            lambda v: replace(N1, thr_sigma=v), lambda v: replace(IDEAL, thr_sigma=v)),
+    "state": ([0.02, 0.05, 0.10, 0.125, 0.15, 0.175, 0.20],
+              lambda v: replace(N1, write_err=v, read_err=v), lambda v: replace(IDEAL, write_err=v, read_err=v)),
+    "offset": ([0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
+               lambda v: replace(N1, offset=v), lambda v: replace(IDEAL, offset=v)),
+    "stuck": ([0.0001, 0.0002, 0.0003, 0.0005, 0.0007, 0.001, 0.0015, 0.002],
+              lambda v: replace(N1, stuck=v), lambda v: replace(IDEAL, stuck=v, side=True)),
+    "gain_lo": ([0.98, 0.97, 0.96, 0.95, 0.94, 0.92, 0.90],
+                lambda v: replace(N1, gain=v), lambda v: replace(IDEAL, gain=v, side=True)),
+    "gain_hi": ([1.01, 1.02, 1.03, 1.04, 1.05, 1.07],
+                lambda v: replace(N1, gain=v), lambda v: replace(IDEAL, gain=v, side=True)),
+    "adc": ([8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v), lambda v: replace(IDEAL, adc_bits=v)),
+    "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
+    "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
+    "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
+}
+
+
+def stress_jobs(axes=None):
+    """{点的名字: (轴, 大小, Errors)};点的名字是 "<轴>=<大小>" 或 "<轴>_alone=<大小>"。"""
+    out = {}
+    for axis, (values, in_n1, alone) in AXES.items():
+        if axes and axis not in axes:
+            continue
+        for v in values:
+            out[f"{axis}={v}"] = (axis, v, in_n1(v))
+            if alone is not None:
+                out[f"{axis}_alone={v}"] = (f"{axis}_alone", v, alone(v))
+    return out
+
+
+# 不重训的硬件改法:每个点的误差上再加这些字段(--variant,可用 + 连接)
+VARIANTS = {"pairs2": dict(pairs=2), "pairs3": dict(pairs=3), "pairs4": dict(pairs=4),
+            "emb_exact": dict(emb_exact=True), "stuck_comp": dict(stuck_comp=True)}
+
+
+def variant_fields(spec):
+    out = {}
+    for v in (spec.split("+") if spec else []):
+        out.update(VARIANTS[v])
+    return out
+
+
+def with_ref(summary, ref):
+    """在 summarise 的结果上加以基准计的掉幅与判定。"""
+    s = dict(summary)
+    s["ref_acc_drop_pt"] = 100 * (ref["token_acc"] - s["acc_mean"])
+    s["ref_recall_drop_pt"] = 100 * (ref["recall"] - s["recall_mean"])
+    s["ref_meets"] = s["ref_acc_drop_pt"] <= 0.5 and s["ref_recall_drop_pt"] <= 2.0
+    return s
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--ref", required=True, help="基准:同一种子、4000 步、不注入误差的 4 bit 模型的运行目录")
+    ap.add_argument("--axes", default=None, help="只跑这些轴,逗号分隔")
+    ap.add_argument("--chips", type=int, default=10)
+    ap.add_argument("--chip-seed", type=int, default=100)
+    ap.add_argument("--out", default="results/stress/eval")
+    ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
+    ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
+    args = ap.parse_args(argv)
+    torch.set_num_threads(1)
+    dev = get_device()
+    _, sl, demo, tokens = load_env()
+    sets = None
+
+    def build(run):
+        m, cfg, info = load_model(Path(run) / "model.pt", sl, dev)
+        packed = torch.load(Path(run) / "int4.pt", map_location="cpu")
+        return m, cfg, info, packed
+
+    m, cfg, info, packed = build(args.run)
+    sets = eval_sets(sl, cfg)
+    go = lambda model, pk, e, seed: evaluate_chip(Int4CircuitLM(model, pk, e, seed), sl, cfg, demo, sets, tokens)
+    ideal = go(m, packed, IDEAL, 0)
+    soft = teacher_forced_metrics(m, tokens, chunk=1024)["token_acc"]
+    if abs(soft - ideal["token_acc"]) > 1e-4:
+        raise RuntimeError(f"理想电路 {ideal['token_acc']} 与软件 {soft} 不一致")
+    rm, _, _, rpacked = build(args.ref)
+    ref = go(rm, rpacked, IDEAL, 0)
+    del rm
+    extra = variant_fields(args.variant)
+    out = Path(args.out) / f"{args.name or Path(args.run).name}{'.' + args.variant if args.variant else ''}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else dict(rows={})
+    if res["rows"] and (res.get("chip_seed") != args.chip_seed or res.get("chips") != args.chips or res.get("run") != args.run
+                        or res.get("ref_run", args.ref) != args.ref):
+        raise RuntimeError(f"{out} 已有用别的芯片、芯片数、模型或基准算的行,不能续跑;换 --out 或 --name")
+    # 记下这个文件跑过的轴(None = 全部);没记 axes 的旧文件按已有的行推
+    prev = res["axes"] if "axes" in res else sorted({k.split("=")[0].removesuffix("_alone") for k in res["rows"]})
+    axes = sorted(set(prev) | set(args.axes.split(","))) if args.axes and prev is not None else None
+    res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
+               chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
+    for name, (axis, v, e) in stress_jobs(args.axes.split(",") if args.axes else None).items():
+        e = replace(e, **extra)
+        if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
+            have = res["rows"][name]["errors"]
+            if any(have.get(k, v) != v for k, v in asdict(e).items()):
+                raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
+            continue                                        # 断点续跑
+        t0 = time.time()
+        chips = [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
+        s = with_ref(summarise(chips, ideal), ref)
+        res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))
+        print(f"{Path(args.run).name} {name}: acc {s['acc_mean']:.4f} 整句 {s['recall_mean']:.3f} | 以基准计掉 "
+              f"{s['ref_acc_drop_pt']:.2f} / {s['ref_recall_drop_pt']:.1f} {'过' if s['ref_meets'] else '不过'}", flush=True)
+        out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

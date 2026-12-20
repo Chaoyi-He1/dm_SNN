@@ -1,0 +1,62 @@
+{"fq": 0.5, "token_acc": 0.0706, "ppl": 647.404, "spikes": 2.3895}
+{"fq": 0.75, "token_acc": 0.2366, "ppl": 125.95, "spikes": 1.8076}
+{"fq": 0.9, "token_acc": 0.3768, "ppl": 49.175, "spikes": 1.271}
+[chain:ternres_satc_T4_W_s1] iscan picks fq 0.9 (token_acc 0.3768)
+[a1_init:ternres_satc_T4_W_s1_a1] merge satc levels 4 acc 0.3768 ppl 49.175 exact 0/5
+/data/chaoyihe/dm_snn/repo/step2-toy-demo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+{"step": 100, "loss": 1.6837, "ce": 1.6837, "token_acc": 0.702190247264292, "ppl": 3.778572008598632, "n_exact": 1, "seconds": 39.5, "lr": 0.0029994962157402064, "leak": null}
+{"step": 200, "loss": 1.0525, "ce": 1.0525, "token_acc": 0.7737136709754416, "ppl": 2.6964020593405817, "n_exact": 0, "seconds": 78.5, "lr": 0.002997964803079841, "leak": null}
+{"step": 300, "loss": 1.0482, "ce": 1.0482, "token_acc": 0.8054831823301003, "ppl": 2.3155996091444013, "n_exact": 3, "seconds": 117.2, "lr": 0.002995406760168456, "leak": null}
+{"step": 400, "loss": 0.9534, "ce": 0.9534, "token_acc": 0.8119883679884352, "ppl": 2.209124136455861, "n_exact": 4, "seconds": 155.7, "lr": 0.002991823840160886, "leak": null}
+{"step": 500, "loss": 0.8509, "ce": 0.8509, "token_acc": 0.822746297759325, "ppl": 2.0880335604213283, "n_exact": 5, "seconds": 194.4, "lr": 0.0029872184986115334, "leak": null}
+{"step": 600, "loss": 0.8557, "ce": 0.8557, "token_acc": 0.825032357835639, "ppl": 2.0441048473497707, "n_exact": 4, "seconds": 233.5, "lr": 0.002981593891791454, "leak": null}
+{"step": 700, "loss": 0.6485, "ce": 0.6485, "token_acc": 0.8257719655073876, "ppl": 2.038567690983754, "n_exact": 4, "seconds": 272.1, "lr": 0.0029749538745252064, "leak": null}
+{"step": 800, "loss": 0.7629, "ce": 0.7629, "token_acc": 0.8274865105646232, "ppl": 2.0027061305631624, "n_exact": 4, "seconds": 310.6, "lr": 0.00296730299754895, "leak": null}
+{"step": 900, "loss": 0.753, "ce": 0.753, "token_acc": 0.830528987577953, "ppl": 1.9866784852432409, "n_exact": 5, "seconds": 348.8, "lr": 0.0029586465043915937, "leak": null}
+{"step": 1000, "loss": 0.7573, "ce": 0.7573, "token_acc": 0.8321931048393875, "ppl": 1.9523597735095974, "n_exact": 5, "seconds": 386.8, "lr": 0.002948990327781145, "leak": null}
+{"step": 1100, "loss": 0.6848, "ce": 0.6848, "token_acc": 0.8328990939806021, "ppl": 1.9532958761236099, "n_exact": 5, "seconds": 424.7, "lr": 0.002938341085578718, "leak": null}
+{"step": 1200, "loss": 0.6429, "ce": 0.6429, "token_acc": 0.8339748869576911, "ppl": 1.9262182062631423, "n_exact": 5, "seconds": 463.1, "lr": 0.0029267060762429757, "leak": null}
+{"step": 1300, "loss": 0.7127, "ce": 0.7127, "token_acc": 0.8336555109176178, "ppl": 1.9277134375177654, "n_exact": 5, "seconds": 501.6, "lr": 0.002914093273828134, "leak": null}
+{"step": 1400, "loss": 0.6515, "ce": 0.6515, "token_acc": 0.8336555109176178, "ppl": 1.9231746922419561, "n_exact": 5, "seconds": 539.8, "lr": 0.0029005113225189466, "leak": null}
+{"step": 1500, "loss": 0.8205, "ce": 0.8205, "token_acc": 0.8374039770721622, "ppl": 1.8958879827082402, "n_exact": 5, "seconds": 578.6, "lr": 0.0028859695307064063, "leak": null}
+{"step": 1600, "loss": 0.7217, "ce": 0.7217, "token_acc": 0.8364626582172093, "ppl": 1.8994007341952996, "n_exact": 5, "seconds": 617.6, "lr": 0.002870477864608242, "leak": null}
+{"step": 1700, "loss": 0.7441, "ce": 0.7441, "token_acc": 0.8381772032744449, "ppl": 1.8684773987606524, "n_exact": 5, "seconds": 656.3, "lr": 0.0028540469414385728, "leak": null}
+{"step": 1800, "loss": 0.7085, "ce": 0.7085, "token_acc": 0.8378578272343716, "ppl": 1.8797164027108089, "n_exact": 4, "seconds": 694.6, "lr": 0.002836688022131395, "leak": null}
+{"step": 1900, "loss": 0.6681, "ce": 0.6681, "token_acc": 0.837202265888958, "ppl": 1.8844307843918948, "n_exact": 5, "seconds": 733.7, "lr": 0.002818413003622905, "leak": null}
+{"step": 2000, "loss": 0.7145, "ce": 0.7145, "token_acc": 0.8364962767477434, "ppl": 1.8816296944696524, "n_exact": 5, "seconds": 772.1, "lr": 0.002799234410697931, "leak": null}
+[a1:ternres_satc_T4_W_s1_a1] acc 0.8365 ppl 1.882 exact 5/5 stopped converged (780.2 s)
+[a1:ternres_satc_T4_W_s1_a1] acc 0.8365 ppl 1.882 exact 5/5 stopped converged (780.2 s)
+{"lif_scale": 1.0, "token_acc": 0.3455, "ppl": 31.44}
+{"lif_scale": 1.5, "token_acc": 0.2371, "ppl": 62.691}
+{"lif_scale": 2.0, "token_acc": 0.1934, "ppl": 111.122}
+{"lif_scale": 2.25, "token_acc": 0.1924, "ppl": 113.397}
+{"lif_scale": 2.5, "token_acc": 0.1924, "ppl": 113.561}
+{"lif_scale": 3.0, "token_acc": 0.1924, "ppl": 113.566}
+{"lif_scale": 4.0, "token_acc": 0.1924, "ppl": 113.566}
+[chain:ternres_satc_T4_W_s1] bscan picks lif_scale 1.0 (token_acc 0.3455)
+[b:ternres_satc_T4_W_s1_c] merge satc levels 4 acc 0.3455 ppl 31.440 exact 0/5
+{"step": 100, "loss": 1.5848, "ce": 1.5848, "token_acc": 0.675429896959204, "ppl": 3.6986898130691115, "n_exact": 0, "seconds": 37.8, "lr": 0.0029994962157402064, "leak": null}
+{"step": 200, "loss": 1.0169, "ce": 1.0169, "token_acc": 0.7600645475786253, "ppl": 2.6250256539107295, "n_exact": 1, "seconds": 76.3, "lr": 0.002997964803079841, "leak": null}
+{"step": 300, "loss": 0.9819, "ce": 0.9819, "token_acc": 0.7960363752500378, "ppl": 2.2839132408235927, "n_exact": 2, "seconds": 114.5, "lr": 0.002995406760168456, "leak": null}
+{"step": 400, "loss": 0.8928, "ce": 0.8928, "token_acc": 0.8076515775495453, "ppl": 2.182699658874391, "n_exact": 4, "seconds": 152.2, "lr": 0.002991823840160886, "leak": null}
+{"step": 500, "loss": 0.8025, "ce": 0.8025, "token_acc": 0.8217377418433041, "ppl": 2.0668626601654876, "n_exact": 3, "seconds": 190.2, "lr": 0.0029872184986115334, "leak": null}
+{"step": 600, "loss": 0.8204, "ce": 0.8204, "token_acc": 0.8236708073490108, "ppl": 2.0396774022913413, "n_exact": 3, "seconds": 229.0, "lr": 0.002981593891791454, "leak": null}
+{"step": 700, "loss": 0.6704, "ce": 0.6704, "token_acc": 0.8267132843623405, "ppl": 2.001702913082748, "n_exact": 5, "seconds": 267.3, "lr": 0.0029749538745252064, "leak": null}
+{"step": 800, "loss": 0.7209, "ce": 0.7209, "token_acc": 0.8271167067287489, "ppl": 1.977337696273462, "n_exact": 5, "seconds": 305.1, "lr": 0.00296730299754895, "leak": null}
+{"step": 900, "loss": 0.7624, "ce": 0.7624, "token_acc": 0.8289489166428535, "ppl": 1.9799037099592383, "n_exact": 4, "seconds": 343.6, "lr": 0.0029586465043915937, "leak": null}
+{"step": 1000, "loss": 0.7753, "ce": 0.7753, "token_acc": 0.8321931048393875, "ppl": 1.9439188736972983, "n_exact": 5, "seconds": 381.6, "lr": 0.002948990327781145, "leak": null}
+{"step": 1100, "loss": 0.6613, "ce": 0.6613, "token_acc": 0.8326301457363299, "ppl": 1.9449550323663343, "n_exact": 5, "seconds": 419.5, "lr": 0.002938341085578718, "leak": null}
+{"step": 1200, "loss": 0.6483, "ce": 0.6483, "token_acc": 0.8335042275302147, "ppl": 1.9247019355319306, "n_exact": 5, "seconds": 457.7, "lr": 0.0029267060762429757, "leak": null}
+{"step": 1300, "loss": 0.7352, "ce": 0.7352, "token_acc": 0.8332352792859424, "ppl": 1.92426391106549, "n_exact": 4, "seconds": 496.0, "lr": 0.002914093273828134, "leak": null}
+{"step": 1400, "loss": 0.6339, "ce": 0.6339, "token_acc": 0.833907649896623, "ppl": 1.9261479728489754, "n_exact": 4, "seconds": 534.1, "lr": 0.0029005113225189466, "leak": null}
+{"step": 1500, "loss": 0.8057, "ce": 0.8057, "token_acc": 0.8377569716427695, "ppl": 1.8990618851755556, "n_exact": 5, "seconds": 572.6, "lr": 0.0028859695307064063, "leak": null}
+{"step": 1600, "loss": 0.7285, "ce": 0.7285, "token_acc": 0.8337899850397539, "ppl": 1.9096780216254536, "n_exact": 5, "seconds": 611.1, "lr": 0.002870477864608242, "leak": null}
+{"step": 1700, "loss": 0.7375, "ce": 0.7375, "token_acc": 0.8376056882553664, "ppl": 1.8853395433364954, "n_exact": 5, "seconds": 649.7, "lr": 0.0028540469414385728, "leak": null}
+{"step": 1800, "loss": 0.715, "ce": 0.715, "token_acc": 0.8346808760989057, "ppl": 1.9073964214546717, "n_exact": 5, "seconds": 687.6, "lr": 0.002836688022131395, "leak": null}
+{"step": 1900, "loss": 0.696, "ce": 0.696, "token_acc": 0.8350506799347801, "ppl": 1.8993390938592136, "n_exact": 5, "seconds": 726.5, "lr": 0.002818413003622905, "leak": null}
+{"step": 2000, "loss": 0.7163, "ce": 0.7163, "token_acc": 0.8355381486275235, "ppl": 1.891079654147985, "n_exact": 4, "seconds": 764.7, "lr": 0.002799234410697931, "leak": null}
+{"step": 2100, "loss": 0.7201, "ce": 0.7201, "token_acc": 0.8358743339328638, "ppl": 1.9017275168094678, "n_exact": 5, "seconds": 803.3, "lr": 0.002779165387406071, "leak": null}
+[c:ternres_satc_T4_W_s1_c] acc 0.8359 ppl 1.902 exact 5/5 stopped converged (807.9 s)
+[c:ternres_satc_T4_W_s1_c] acc 0.8359 ppl 1.902 exact 5/5 stopped converged (807.9 s)
+[chain:ternres_satc_T4_W_s1] done: a1 acc 0.8365, c acc 0.8359

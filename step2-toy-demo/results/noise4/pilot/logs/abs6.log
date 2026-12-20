@@ -1,0 +1,49 @@
+[qat:abs6] float 0.8304 -> 直接量化 0.7573
+/data/chaoyihe/dm_snn/repo/step2-toy-demo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+{"step": 100, "loss": 1.8363, "ce": 1.8363, "token_acc": 0.7254710796591081, "ppl": 2.7742969000714828, "n_exact": 1, "seconds": 47.0, "lr": 0.002995467971823194, "leak": null}
+{"step": 200, "loss": 1.402, "ce": 1.402, "token_acc": 0.7437259417390866, "ppl": 2.619448480760525, "n_exact": 1, "seconds": 92.3, "lr": 0.0029817163489442165, "leak": null}
+{"step": 300, "loss": 1.459, "ce": 1.459, "token_acc": 0.7509034980081021, "ppl": 2.5698591901120165, "n_exact": 1, "seconds": 138.0, "lr": 0.0029588294520533132, "leak": null}
+{"step": 400, "loss": 1.2997, "ce": 1.2997, "token_acc": 0.7274209544300818, "ppl": 2.727373091955816, "n_exact": 1, "seconds": 183.0, "lr": 0.0029269483864804813, "leak": null}
+{"step": 500, "loss": 1.4398, "ce": 1.4398, "token_acc": 0.7494915197256727, "ppl": 2.5978254543285164, "n_exact": 1, "seconds": 228.6, "lr": 0.0028862697095965078, "leak": null}
+{"step": 600, "loss": 1.313, "ce": 1.313, "token_acc": 0.749777277235212, "ppl": 2.5565640404002354, "n_exact": 2, "seconds": 274.1, "lr": 0.0028370442189714147, "leak": null}
+{"step": 700, "loss": 1.2956, "ce": 1.2956, "token_acc": 0.7361785816341968, "ppl": 2.641076027001926, "n_exact": 0, "seconds": 319.7, "lr": 0.002779575406124043, "leak": null}
+{"step": 800, "loss": 1.3003, "ce": 1.3003, "token_acc": 0.7722344556319444, "ppl": 2.415474992017307, "n_exact": 4, "seconds": 365.2, "lr": 0.0027142175853959163, "leak": null}
+{"step": 900, "loss": 1.2401, "ce": 1.2401, "token_acc": 0.7533912692676203, "ppl": 2.5573940887979174, "n_exact": 1, "seconds": 410.4, "lr": 0.0026413737094855036, "leak": null}
+{"step": 1000, "loss": 1.2375, "ce": 1.2375, "token_acc": 0.7617118555747928, "ppl": 2.4688458315540363, "n_exact": 0, "seconds": 455.9, "lr": 0.00256149288511084, "leak": null}
+{"step": 1100, "loss": 1.2738, "ce": 1.2738, "token_acc": 0.7558454219966045, "ppl": 2.5088954416853144, "n_exact": 0, "seconds": 501.3, "lr": 0.002475067604117265, "leak": null}
+{"step": 1200, "loss": 1.1749, "ce": 1.1749, "token_acc": 0.7503487922542905, "ppl": 2.5647266948746954, "n_exact": 3, "seconds": 546.8, "lr": 0.002382630707101425, "leak": null}
+{"step": 1300, "loss": 1.2606, "ce": 1.2606, "token_acc": 0.7760501588475568, "ppl": 2.3601597231331892, "n_exact": 2, "seconds": 591.8, "lr": 0.002284752098271812, "leak": null}
+{"step": 1400, "loss": 1.0231, "ce": 1.0231, "token_acc": 0.7896656637138391, "ppl": 2.249407320112421, "n_exact": 2, "seconds": 636.8, "lr": 0.0021820352317997995, "leak": null}
+{"step": 1500, "loss": 1.2348, "ce": 1.2348, "token_acc": 0.7937166966431898, "ppl": 2.222027404219846, "n_exact": 3, "seconds": 682.3, "lr": 0.002075113391324012, "leak": null}
+{"step": 1600, "loss": 1.0277, "ce": 1.0277, "token_acc": 0.789514380326436, "ppl": 2.2519925914589387, "n_exact": 3, "seconds": 727.9, "lr": 0.0019646457855461027, "leak": null}
+{"step": 1700, "loss": 1.1462, "ce": 1.1462, "token_acc": 0.7824544889142896, "ppl": 2.284219830947654, "n_exact": 1, "seconds": 773.2, "lr": 0.0018513134839898992, "leak": null}
+{"step": 1800, "loss": 1.062, "ce": 1.062, "token_acc": 0.7781176984753997, "ppl": 2.3369446733787975, "n_exact": 2, "seconds": 819.1, "lr": 0.0017358152179813096, "leak": null}
+{"step": 1900, "loss": 1.1249, "ce": 1.1249, "token_acc": 0.7883041132272108, "ppl": 2.26941813392808, "n_exact": 1, "seconds": 864.6, "lr": 0.001618863072737348, "leak": null}
+{"step": 2000, "loss": 1.0841, "ce": 1.0841, "token_acc": 0.7934141298683834, "ppl": 2.2154309967719565, "n_exact": 2, "seconds": 910.0, "lr": 0.001501178097123978, "leak": null}
+{"step": 2100, "loss": 1.0653, "ce": 1.0653, "token_acc": 0.7981543426736817, "ppl": 2.174707368811337, "n_exact": 4, "seconds": 955.1, "lr": 0.0013834858581500816, "leak": null}
+{"step": 2200, "loss": 1.0847, "ce": 1.0847, "token_acc": 0.8088282261182363, "ppl": 2.1124526758288957, "n_exact": 4, "seconds": 1000.7, "lr": 0.0012665119676055741, "leak": null}
+{"step": 2300, "loss": 1.1051, "ce": 1.1051, "token_acc": 0.8032979778453884, "ppl": 2.143677095800238, "n_exact": 3, "seconds": 1046.1, "lr": 0.0011509776084234272, "leak": null}
+{"step": 2400, "loss": 0.9784, "ce": 0.9784, "token_acc": 0.8155351229597755, "ppl": 2.06283154491417, "n_exact": 4, "seconds": 1091.5, "lr": 0.001037595088347073, "leak": null}
+{"step": 2500, "loss": 0.9513, "ce": 0.9513, "token_acc": 0.8089290817098385, "ppl": 2.113351574589586, "n_exact": 0, "seconds": 1137.2, "lr": 0.0009270634483162954, "leak": null}
+{"step": 2600, "loss": 0.9522, "ce": 0.9522, "token_acc": 0.8187793111563093, "ppl": 2.0405152708634304, "n_exact": 5, "seconds": 1182.7, "lr": 0.0008200641526473843, "leak": null}
+{"step": 2700, "loss": 0.9356, "ce": 0.9356, "token_acc": 0.8148963708796289, "ppl": 2.0581218330229882, "n_exact": 5, "seconds": 1227.4, "lr": 0.0007172568875790154, "leak": null}
+{"step": 2800, "loss": 0.9537, "ce": 0.9537, "token_acc": 0.8122909347632415, "ppl": 2.0782474868160405, "n_exact": 2, "seconds": 1273.2, "lr": 0.0006192754940872197, "leak": null}
+{"step": 2900, "loss": 0.9213, "ce": 0.9213, "token_acc": 0.818375888789901, "ppl": 2.0294486435955124, "n_exact": 5, "seconds": 1318.4, "lr": 0.0005267240600449936, "leak": null}
+{"step": 3000, "loss": 0.9562, "ce": 0.9562, "token_acc": 0.8176194718528853, "ppl": 2.0354698949426706, "n_exact": 3, "seconds": 1364.1, "lr": 0.0004401731958196825, "leak": null}
+{"step": 3100, "loss": 0.8765, "ce": 0.8765, "token_acc": 0.8211326082936915, "ppl": 2.0114238906006805, "n_exact": 5, "seconds": 1409.4, "lr": 0.00036015651627031815, "leak": null}
+{"step": 3200, "loss": 0.9576, "ce": 0.9576, "token_acc": 0.8175018069960162, "ppl": 2.0409922169594403, "n_exact": 3, "seconds": 1455.2, "lr": 0.00028716735083456866, "leak": null}
+{"step": 3300, "loss": 0.9101, "ce": 0.9101, "token_acc": 0.8255366357936494, "ppl": 1.9905440753354815, "n_exact": 5, "seconds": 1500.4, "lr": 0.00022165570198870576, "leak": null}
+{"step": 3400, "loss": 0.9302, "ce": 0.9302, "token_acc": 0.8298734262325393, "ppl": 1.960009121041756, "n_exact": 4, "seconds": 1546.1, "lr": 0.0001640254708326981, "leak": null}
+{"step": 3500, "loss": 0.7848, "ce": 0.7848, "token_acc": 0.8264779546486023, "ppl": 1.976462198026854, "n_exact": 5, "seconds": 1591.8, "lr": 0.00011463196690561911, "leak": null}
+{"step": 3600, "loss": 0.93, "ce": 0.93, "token_acc": 0.8266964750970736, "ppl": 1.98264817459492, "n_exact": 5, "seconds": 1636.7, "lr": 7.377971758418566e-05, "leak": null}
+{"step": 3700, "loss": 0.858, "ce": 0.858, "token_acc": 0.8254189709367804, "ppl": 1.9895460275882073, "n_exact": 5, "seconds": 1681.9, "lr": 4.1720590570216266e-05, "leak": null}
+{"step": 3800, "loss": 0.8519, "ce": 0.8519, "token_acc": 0.8297725706409372, "ppl": 1.9570238594987248, "n_exact": 4, "seconds": 1728.0, "lr": 1.8652241042493356e-05, "leak": null}
+{"step": 3900, "loss": 0.8138, "ce": 0.8138, "token_acc": 0.8276041754214923, "ppl": 1.9666799460970652, "n_exact": 4, "seconds": 1773.3, "lr": 4.7168930468598495e-06, "leak": null}
+{"step": 4000, "loss": 0.8447, "ce": 0.8447, "token_acc": 0.8286127313375132, "ppl": 1.9643572479370977, "n_exact": 5, "seconds": 1818.2, "lr": 4.6263768249676927e-10, "leak": null}
+[c:abs6] acc 0.8286 ppl 1.964 exact 5/5 stopped max_steps (1833.1 s)
+[qat:abs6] final acc 0.8286 demo 5/5 (1833.1 s)
+abs6 N1_full: acc 0.8286 -> 0.8247 (min 0.8235, 掉 0.39) 整句 0.843 -> 0.815 (掉 2.7) demo 2/10 不过
+abs6 N1_short: acc 0.8286 -> 0.8217 (min 0.8206, 掉 0.69) 整句 0.843 -> 0.786 (掉 5.7) demo 2/10 不过
+abs6 PCM: acc 0.8286 -> 0.8163 (min 0.8122, 掉 1.23) 整句 0.843 -> 0.741 (掉 10.1) demo 7/10 不过
+abs6 RRAM_1s: acc 0.8286 -> 0.8055 (min 0.8034, 掉 2.31) 整句 0.843 -> 0.662 (掉 18.1) demo 1/10 不过

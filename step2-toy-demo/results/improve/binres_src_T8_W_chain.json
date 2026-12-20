@@ -1,0 +1,49 @@
+{
+ "name": "binres_src_T8_W",
+ "merge": "src",
+ "levels": 8,
+ "lr": 0.003,
+ "steps": 12000,
+ "seed": 0,
+ "fq": 0.9,
+ "iscan": {
+  "best": {
+   "fq": 0.9,
+   "token_acc": 0.0022,
+   "ppl": 3510.575,
+   "spikes": 2.7309
+  },
+  "seconds": 35.3,
+  "file": "results/improve/binres_src_T8_W_iscan.json"
+ },
+ "a1": {
+  "final": {
+   "token_acc": 0.8375384511942983,
+   "ppl": 1.8702177569982446,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 1343.3,
+  "dir": "results/improve/binres_src_T8_W_a1"
+ },
+ "lif_scale": 1.0,
+ "bscan": {
+  "best": {
+   "lif_scale": 1.0,
+   "token_acc": 0.3896,
+   "ppl": 15.301
+  },
+  "seconds": 52.3,
+  "file": "results/improve/binres_src_T8_W_bscan.json"
+ },
+ "c": {
+  "final": {
+   "token_acc": 0.8368324620530837,
+   "ppl": 1.878256203573431,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 1803.0,
+  "dir": "results/improve/binres_src_T8_W_c"
+ }
+}

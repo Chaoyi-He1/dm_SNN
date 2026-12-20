@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_abs4x4 --run results/stress/train/BR8_s0_abs4_x4_b64 --ref results/quant4/BR8_s0_int4 --axes rram1d --out results/stress/eval
+# gpu 4 start 2026-12-20 01:09:13
+BR8_s0_abs4_x4_b64 rram1d=0.4: acc 0.8412 整句 0.989 | 以基准计掉 0.13 / 0.2 过
+BR8_s0_abs4_x4_b64 rram1d=0.5: acc 0.8399 整句 0.979 | 以基准计掉 0.26 / 1.2 过
+BR8_s0_abs4_x4_b64 rram1d=0.6: acc 0.8375 整句 0.955 | 以基准计掉 0.49 / 3.6 不过
+BR8_s0_abs4_x4_b64 rram1d=0.75: acc 0.8307 整句 0.877 | 以基准计掉 1.18 / 11.4 不过
+BR8_s0_abs4_x4_b64 rram1d=1.0: acc 0.8039 整句 0.644 | 以基准计掉 3.86 / 34.8 不过
+# rc 0 end 2026-12-20 01:11:47

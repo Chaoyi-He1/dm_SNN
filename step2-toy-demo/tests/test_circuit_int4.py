@@ -1,0 +1,178 @@
+"""4 bit 模型的行为级电路:理想时与软件相同、器件级编程误差的统计、两种映射、失配神经元、批量生成与重排。"""
+import sys
+from dataclasses import replace
+sys.dont_write_bytecode = True
+
+import toy_demo  # noqa: E402,F401
+import pytest
+import torch
+
+from experiments.beam_eval import beam_by_length
+from snn_spec.circuit import CrossbarModel, GainCellArray, IdealLIFModel, MismatchLIFModel
+from toy_demo import circuit_int4 as ci
+from toy_demo import weight_quant as wq
+from toy_demo.binary_residual import BinaryResidualLM, TernaryClampResidualLM
+from toy_demo.data import PAD, all_sequences
+from toy_demo.model import SpikingLM, greedy_generate
+
+DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+
+
+def _model(kind, cfg, sl, levels=4, merge="src", quantise=True, dev="cpu"):
+    torch.manual_seed(0)
+    if kind == "binres":
+        m = BinaryResidualLM(cfg, sl.vocab_size, leak=0.9, merge=merge, levels=levels)
+    elif kind == "ternres":
+        m = TernaryClampResidualLM(cfg, sl.vocab_size, leak=0.9, levels=levels)
+    else:
+        m = SpikingLM(cfg, sl.vocab_size, leak=0.9)
+    with torch.no_grad():
+        for n, p in m.named_parameters():
+            if n.endswith("log_thr") and p.requires_grad:
+                p.fill_(-1.7)
+    m = m.to(dev).eval()
+    return m, (wq.export_codes(wq.ptq(m)) if quantise else None)
+
+
+@pytest.mark.parametrize("dev", DEVICES)
+@pytest.mark.parametrize("kind,merge,quantise", [("binres", "src", True), ("binres", "xor", True), ("ternres", None, True),
+                                                 ("spiking", None, True), ("binres", "src", False), ("spiking", None, False)])
+def test_ideal_circuit_equals_software(cfg, sl, dev, kind, merge, quantise):
+    m, packed = _model(kind, cfg, sl, merge=merge, quantise=quantise, dev=dev)
+    tok = all_sequences(sl)[:, :-1].to(dev)
+    with torch.no_grad():
+        a = m(tok)
+    for e in (ci.IDEAL, ci.Errors(side=True)):                         # 门、嵌入走 crossbar 但误差为 0
+        b = ci.Int4CircuitLM(m, packed, e)(tok)
+        assert torch.allclose(a, b, atol=1e-5)
+        assert torch.equal(a.argmax(-1), b.argmax(-1)) or not quantise
+    assert a.abs().sum() > 0
+
+
+@pytest.mark.parametrize("n_full,prog", [(7, "rel"), (15, "rel"), (7, "abs"), (15, "abs")])
+def test_device_level_programming_error(n_full, prog):
+    n = torch.tensor([[7.0, 3.0, 0.0, -5.0]]).repeat(40000, 1)
+    s = 0.25
+    w = CrossbarModel(n * s, sigma_g=0.02, seed=3, step=s, n_full=n_full, prog=prog).W_eff / s
+    g0 = n_full / 99
+    if prog == "rel":
+        want = 0.02 * ((n[0].abs() + g0) ** 2 + g0 ** 2) ** 0.5
+    else:
+        want = torch.full((4,), 0.02 * n_full * 2 ** 0.5)
+    got = (w - n).std(0)
+    if prog == "abs":                                                  # G_off 的器件截到 0 以上,误差比没截时小一点
+        assert (got <= want * 1.02).all() and (got >= want * 0.6).all() and (got[:2] >= want[:2] * 0.8).all()
+    else:
+        assert torch.allclose(got, want, rtol=0.03)
+    assert torch.equal(CrossbarModel(n * s, seed=3, step=s, n_full=n_full).W_eff, n * s)
+
+
+def test_redundant_pairs_average_the_programming_error(cfg, sl):
+    """pairs = k:k 对器件各自编程成同一个码再取平均,误差约降为 1/√k;pairs = 1 与不给时逐位相同。"""
+    n = torch.tensor([[7.0, 3.0, -5.0]]).repeat(40000, 1)
+    one = CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel").W_eff
+    assert torch.equal(one, CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel", pairs=1).W_eff)
+    four = CrossbarModel(n, sigma_g=0.02, seed=3, step=1.0, n_full=7, prog="rel", pairs=4).W_eff
+    assert torch.allclose((four - n).std(0), (one - n).std(0) / 2, rtol=0.03)
+    m, packed = _model("binres", cfg, sl, levels=8)
+    e = [ci.Int4CircuitLM(m, packed, replace(ci.N1, pairs=k), seed=3) for k in (1, 4)]
+    s = packed["head.weight"]["scale"]
+    r = [((c.head_xb.W_eff - m.head.weight) / s).std().item() for c in e]
+    assert 0.4 < r[1] / r[0] < 0.6
+    assert torch.equal(ci.Int4CircuitLM(m, packed, ci.N1, seed=3).head_xb.W_eff, e[0].head_xb.W_eff)
+
+
+def test_stuck_compensation_and_digital_embedding(cfg, sl):
+    """坏点补偿:没有坏点时与不补偿逐位相同,有坏点时平均误差明显变小;卡在 G_on 的不工作器件可由另一只完全抵消。
+    数字嵌入表:嵌入表没有误差,计数与理想相同,其余 crossbar 照常有误差。"""
+    from snn_spec.circuit import program_pair
+    n = torch.randint(-7, 8, (4000, 64)).float()
+    g = lambda: torch.Generator().manual_seed(5)
+    assert torch.equal(program_pair(n, 7.0, 0.02, "abs", 0.0, g(), True), program_pair(n, 7.0, 0.02, "abs", 0.0, g()))
+    plain, comp = (program_pair(n, 7.0, 0.0, "abs", 0.05, g(), c) for c in (False, True))
+    assert (comp - n).abs().mean() < 0.7 * (plain - n).abs().mean()
+    m, packed = _model("binres", cfg, sl, levels=8)
+    e = replace(ci.N1, emb_exact=True)
+    c = ci.Int4CircuitLM(m, packed, e, seed=3)
+    ideal = ci.Int4CircuitLM(m, packed, ci.IDEAL, seed=3)
+    assert torch.equal(c.emb_xb.W_eff, ideal.emb_xb.W_eff) and c.emb_xb.read_noise == 0
+    tok = torch.arange(c.emb_xb.W_eff.shape[0])
+    assert torch.equal(c._embed(tok), ideal._embed(tok))
+    assert not torch.equal(c.head_xb.W_eff, ideal.head_xb.W_eff)
+
+
+def test_low_mapping_scales_the_peripheral_errors():
+    lo = ci.CONFIGS["N1_low"]
+    assert lo.read_noise == pytest.approx(0.01 * 15 / 7) and lo.thr_sigma == pytest.approx(0.02 * 15 / 7)
+    assert (lo.sigma_g, lo.offset, lo.read_err) == (ci.N1.sigma_g, ci.N1.offset, ci.N1.read_err) and lo.mapping == "low"
+    assert lo.emb_read_noise == 0.01 and ci.CONFIGS["N1_short"].mapping == "full"
+
+
+def test_embedding_table_keeps_the_full_window(cfg, sl):
+    """嵌入表单独映射:low 映射下它的编程误差不变,突触 crossbar 的误差(以码为单位)放大 15/7。"""
+    m, packed = _model("binres", cfg, sl, levels=8)
+    full, low = (ci.Int4CircuitLM(m, packed, ci.CONFIGS[c], seed=3) for c in ("N1_full", "N1_low"))
+    assert torch.equal(full.emb_xb.W_eff, low.emb_xb.W_eff) and full.emb_xb.read_noise == low.emb_xb.read_noise == 0.01
+    s = packed["head.weight"]["scale"]
+    e = [((c.head_xb.W_eff - m.head.weight) / s).std().item() for c in (full, low)]
+    assert e[1] / e[0] == pytest.approx(15 / 7, rel=0.05) and low.head_xb.read_noise == pytest.approx(0.15 / 7)
+
+
+def test_published_curves_stuck_devices_and_adc(cfg, sl):
+    n = torch.full((200000, 1), 3.5)
+    w = CrossbarModel(n, sigma_g=1.0, seed=1, step=1.0, n_full=7, prog="pcm").W_eff
+    x = (3.5 + 7 / 99) / (7 + 7 / 99)
+    sig = lambda x: (0.26348 + 1.9650 * x - 1.1731 * x * x) / 25 * (7 + 7 / 99)
+    assert w.std().item() == pytest.approx((sig(x) ** 2 + sig(0.01) ** 2) ** 0.5, rel=0.03)
+    w = CrossbarModel(n, seed=1, step=1.0, n_full=7, stuck=0.02).W_eff
+    assert (w != 3.5).float().mean().item() == pytest.approx(0.03, rel=0.1)       # G⁺ 的 2% 加 G⁻ 卡在 G_on 的 1%
+    m, packed = _model("binres", cfg, sl)
+    tok = all_sequences(sl)[:4, :-1]
+    y = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=3))(tok)
+    assert max(len(r.unique()) for r in y.flatten(0, 1)) <= 7
+    g = ci.Int4CircuitLM(m, packed, ci.Errors(gain=0.9, side=True))
+    assert torch.allclose(g.sims[0].xb["Wq"].W_eff, 0.9 * m.blocks[0].attn.Wq.weight)
+
+
+def test_mismatch_neuron():
+    torch.manual_seed(1)
+    I = torch.randn(20, 3, 50) * 0.8
+    for ternary in (False, True):
+        a, b = IdealLIFModel(0.7, 0.9, ternary, 8), MismatchLIFModel(0.7, 0.9, ternary, 8, sigma=0.0)
+        c = MismatchLIFModel(0.7, 0.9, ternary, 8, sigma=0.05, seed=5)
+        sa, sb, sc = a.init_state((3, 50)), b.init_state((3, 50)), c.init_state((3, 50))
+        th = c.th.clone()
+        diff = 0
+        for x in I:
+            ya, sa = a.step(x, sa); yb, sb = b.step(x, sb); yc, sc = c.step(x, sc)
+            assert torch.equal(ya, yb) and torch.allclose(sa["U"], sb["U"], atol=1e-6)
+            diff += (ya != yc).sum().item()
+        c.init_state((7, 50))
+        assert torch.equal(c.th, th) and 0.02 < (c.th / 0.7).std() < 0.08 and diff > 0
+
+
+def test_a_chip_is_fixed_and_matrices_are_independent(cfg, sl):
+    m, packed = _model("binres", cfg, sl)
+    a, b, c = (ci.Int4CircuitLM(m, packed, ci.N1, seed=s) for s in (1, 1, 2))
+    W = lambda ckt, n: ckt.sims[0].xb[n].W_eff
+    assert torch.equal(W(a, "Wq"), W(b, "Wq")) and not torch.equal(W(a, "Wq"), W(c, "Wq"))
+    err = lambda n: (W(a, n) - getattr(m.blocks[0].attn, n).weight) / packed[f"blocks.0.attn.{n}.weight"]["scale"]
+    assert not torch.allclose(err("Wq"), err("Wk"), atol=1e-3)
+
+
+@pytest.mark.parametrize("kind", ["binres", "ternres", "spiking"])
+def test_batched_generation_matches_one_by_one(cfg, sl, kind):
+    """整句评估用的批量贪心(会重排状态)与逐句贪心相同;只开静态误差,免得噪声抽样不同。"""
+    m, packed = _model(kind, cfg, sl)
+    e = ci.Errors(sigma_g=0.05, prog="abs", thr_sigma=0.05, side=True, offset=0.02, eps_hold=0.99)
+    ckt = ci.Int4CircuitLM(m, packed, e, seed=4)
+    prefixes = [r[:3] for r in sl.ids if len(r) > 3][:9]
+    cut = lambda row: row[:row.index(PAD)] if PAD in row else row      # 批量解码遇到 PAD 就截断;没训练的模型会输出 PAD
+    one = [cut(greedy_generate(ckt, p, 8)) for p in prefixes]
+    assert beam_by_length(ckt, prefixes, 1, 8, 0.0, 4) == one and len({tuple(x) for x in one}) > 1
+
+
+def test_gain_cell_reindex():
+    arr = GainCellArray(3, 1, 2, 2)
+    arr.reset(torch.arange(12.0).view(3, 1, 2, 2))
+    assert torch.equal(arr.reindex(torch.tensor([2, 0])).S[:, 0, 0, 0], torch.tensor([8.0, 0.0]))

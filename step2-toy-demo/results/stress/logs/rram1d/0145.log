@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s0_abs2x4 --run results/stress/train/TC4_s0_abs2_x4_b64 --ref results/quant4/TC4_s0_int4 --axes rram1d --chips 20 --chip-seed 600 --out results/stress/recheck
+# gpu 2 start 2026-12-20 01:42:58
+TC4_s0_abs2_x4_b64 rram1d=0.05: acc 0.8428 整句 0.998 | 以基准计掉 -0.14 / -1.4 过
+TC4_s0_abs2_x4_b64 rram1d=0.1: acc 0.8427 整句 0.998 | 以基准计掉 -0.13 / -1.4 过
+TC4_s0_abs2_x4_b64 rram1d=0.15: acc 0.8427 整句 0.998 | 以基准计掉 -0.13 / -1.4 过
+TC4_s0_abs2_x4_b64 rram1d=0.2: acc 0.8426 整句 0.998 | 以基准计掉 -0.11 / -1.4 过
+TC4_s0_abs2_x4_b64 rram1d=0.3: acc 0.8420 整句 0.996 | 以基准计掉 -0.06 / -1.2 过
+TC4_s0_abs2_x4_b64 rram1d=0.4: acc 0.8418 整句 0.994 | 以基准计掉 -0.04 / -1.0 过
+TC4_s0_abs2_x4_b64 rram1d=0.5: acc 0.8411 整句 0.989 | 以基准计掉 0.03 / -0.5 过
+TC4_s0_abs2_x4_b64 rram1d=0.6: acc 0.8398 整句 0.978 | 以基准计掉 0.16 / 0.6 过
+TC4_s0_abs2_x4_b64 rram1d=0.75: acc 0.8358 整句 0.936 | 以基准计掉 0.56 / 4.9 不过
+TC4_s0_abs2_x4_b64 rram1d=1.0: acc 0.8191 整句 0.766 | 以基准计掉 2.23 / 21.9 不过
+# rc 0 end 2026-12-20 01:49:59

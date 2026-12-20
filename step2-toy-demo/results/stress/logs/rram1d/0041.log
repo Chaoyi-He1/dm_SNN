@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --variant pairs4 --axes rram1d --out results/stress/eval
+# gpu 1 start 2026-12-20 01:09:59
+BR8_s1_abs2_8k rram1d=0.4: acc 0.8420 整句 0.992 | 以基准计掉 -0.05 / 0.1 过
+BR8_s1_abs2_8k rram1d=0.5: acc 0.8411 整句 0.989 | 以基准计掉 0.04 / 0.4 过
+BR8_s1_abs2_8k rram1d=0.6: acc 0.8406 整句 0.983 | 以基准计掉 0.09 / 1.0 过
+BR8_s1_abs2_8k rram1d=0.75: acc 0.8387 整句 0.964 | 以基准计掉 0.28 / 3.0 不过
+BR8_s1_abs2_8k rram1d=1.0: acc 0.8317 整句 0.893 | 以基准计掉 0.98 / 10.0 不过
+# rc 0 end 2026-12-20 01:12:35

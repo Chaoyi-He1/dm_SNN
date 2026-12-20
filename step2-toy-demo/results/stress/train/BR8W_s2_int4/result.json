@@ -1,0 +1,608 @@
+{
+ "args": {
+  "cmd": "qat",
+  "name": "BR8W_s2_int4",
+  "init": "results/improve/binres_src_T8_W_s2_c/model.pt",
+  "out": "results/stress/train",
+  "lr": 0.003,
+  "steps": 4000,
+  "seed": 2,
+  "eval_every": 100,
+  "batch": null,
+  "qmax": 7,
+  "step_init": "mse",
+  "float_thresholds": false,
+  "noise": null,
+  "noise_sigma": 0.02,
+  "float_control": false,
+  "stage": "c",
+  "residual": "binary",
+  "merge": "src",
+  "levels": 8,
+  "fq": 0.9,
+  "d": 256,
+  "dk": 64,
+  "dv": 64,
+  "d_ff": 512,
+  "heads": 4,
+  "a0": "results/improve/W_a0_d256/model.pt"
+ },
+ "torch": "2.15.0+cu132",
+ "device": "cuda:0",
+ "start": {
+  "token_acc": 0.8340757425492932,
+  "ppl": 1.911202072428513,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "quant": {
+  "qmax": 7,
+  "init": "mse",
+  "thresholds": true
+ },
+ "noise": null,
+ "ptq": {
+  "token_acc": 0.8164596325494613,
+  "ppl": 2.0698177170947454,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "final_fake_quant_acc": 0.8445983426064446,
+ "storage_bits": {
+  "n_weights": 2966544,
+  "weights": 11866176,
+  "scales": 768,
+  "n_thresholds": 16,
+  "thresholds": 192
+ },
+ "history": [
+  {
+   "step": 100,
+   "loss": 0.7633,
+   "ce": 0.7633,
+   "token_acc": 0.8203930006219429,
+   "ppl": 2.02127502450278,
+   "n_exact": 4,
+   "seconds": 94.7,
+   "lr": 0.002995467971823194,
+   "leak": null
+  },
+  {
+   "step": 200,
+   "loss": 0.7299,
+   "ce": 0.7299,
+   "token_acc": 0.8095005967289169,
+   "ppl": 2.075253746565104,
+   "n_exact": 5,
+   "seconds": 187.3,
+   "lr": 0.0029817163489442165,
+   "leak": null
+  },
+  {
+   "step": 300,
+   "loss": 0.7609,
+   "ce": 0.7609,
+   "token_acc": 0.8249315022440369,
+   "ppl": 1.984134469809955,
+   "n_exact": 4,
+   "seconds": 279.8,
+   "lr": 0.0029588294520533132,
+   "leak": null
+  },
+  {
+   "step": 400,
+   "loss": 0.675,
+   "ce": 0.675,
+   "token_acc": 0.8213175102116287,
+   "ppl": 2.002729406211278,
+   "n_exact": 4,
+   "seconds": 372.9,
+   "lr": 0.0029269483864804813,
+   "leak": null
+  },
+  {
+   "step": 500,
+   "loss": 0.7647,
+   "ce": 0.7647,
+   "token_acc": 0.8251332134272411,
+   "ppl": 1.9797365943008935,
+   "n_exact": 4,
+   "seconds": 467.9,
+   "lr": 0.0028862697095965078,
+   "leak": null
+  },
+  {
+   "step": 600,
+   "loss": 0.7166,
+   "ce": 0.7166,
+   "token_acc": 0.8245448891428956,
+   "ppl": 1.986266867629453,
+   "n_exact": 1,
+   "seconds": 560.0,
+   "lr": 0.0028370442189714147,
+   "leak": null
+  },
+  {
+   "step": 700,
+   "loss": 0.7207,
+   "ce": 0.7207,
+   "token_acc": 0.8256543006505186,
+   "ppl": 1.9630277642325755,
+   "n_exact": 5,
+   "seconds": 652.2,
+   "lr": 0.002779575406124043,
+   "leak": null
+  },
+  {
+   "step": 800,
+   "loss": 0.6689,
+   "ce": 0.6689,
+   "token_acc": 0.8304113227210839,
+   "ppl": 1.9235519175042421,
+   "n_exact": 4,
+   "seconds": 746.2,
+   "lr": 0.0027142175853959163,
+   "leak": null
+  },
+  {
+   "step": 900,
+   "loss": 0.6826,
+   "ce": 0.6826,
+   "token_acc": 0.8320754399825183,
+   "ppl": 1.9057161335920905,
+   "n_exact": 5,
+   "seconds": 839.3,
+   "lr": 0.0026413737094855036,
+   "leak": null
+  },
+  {
+   "step": 1000,
+   "loss": 0.6863,
+   "ce": 0.6863,
+   "token_acc": 0.8339244591618901,
+   "ppl": 1.8966180834826323,
+   "n_exact": 5,
+   "seconds": 933.1,
+   "lr": 0.00256149288511084,
+   "leak": null
+  },
+  {
+   "step": 1100,
+   "loss": 0.6524,
+   "ce": 0.6524,
+   "token_acc": 0.8360256173202669,
+   "ppl": 1.8792723085449465,
+   "n_exact": 5,
+   "seconds": 1027.1,
+   "lr": 0.002475067604117265,
+   "leak": null
+  },
+  {
+   "step": 1200,
+   "loss": 0.5919,
+   "ce": 0.5919,
+   "token_acc": 0.8351515355263821,
+   "ppl": 1.8779920331453548,
+   "n_exact": 5,
+   "seconds": 1120.6,
+   "lr": 0.002382630707101425,
+   "leak": null
+  },
+  {
+   "step": 1300,
+   "loss": 0.653,
+   "ce": 0.653,
+   "token_acc": 0.837151838093157,
+   "ppl": 1.8705567330737076,
+   "n_exact": 5,
+   "seconds": 1214.7,
+   "lr": 0.002284752098271812,
+   "leak": null
+  },
+  {
+   "step": 1400,
+   "loss": 0.6202,
+   "ce": 0.6202,
+   "token_acc": 0.8370005547057539,
+   "ppl": 1.8712156792822583,
+   "n_exact": 3,
+   "seconds": 1308.6,
+   "lr": 0.0021820352317997995,
+   "leak": null
+  },
+  {
+   "step": 1500,
+   "loss": 0.6417,
+   "ce": 0.6417,
+   "token_acc": 0.8380931569481098,
+   "ppl": 1.8539454200385066,
+   "n_exact": 5,
+   "seconds": 1402.7,
+   "lr": 0.002075113391324012,
+   "leak": null
+  },
+  {
+   "step": 1600,
+   "loss": 0.6282,
+   "ce": 0.6282,
+   "token_acc": 0.8390512850683297,
+   "ppl": 1.8503274351698038,
+   "n_exact": 5,
+   "seconds": 1498.5,
+   "lr": 0.0019646457855461027,
+   "leak": null
+  },
+  {
+   "step": 1700,
+   "loss": 0.7114,
+   "ce": 0.7114,
+   "token_acc": 0.8408834949824343,
+   "ppl": 1.8299069428911234,
+   "n_exact": 5,
+   "seconds": 1594.9,
+   "lr": 0.0018513134839898992,
+   "leak": null
+  },
+  {
+   "step": 1800,
+   "loss": 0.6393,
+   "ce": 0.6393,
+   "token_acc": 0.8406985930644971,
+   "ppl": 1.832325983741999,
+   "n_exact": 5,
+   "seconds": 1690.0,
+   "lr": 0.0017358152179813096,
+   "leak": null
+  },
+  {
+   "step": 1900,
+   "loss": 0.6736,
+   "ce": 0.6736,
+   "token_acc": 0.8413037266141097,
+   "ppl": 1.822900442101901,
+   "n_exact": 5,
+   "seconds": 1785.5,
+   "lr": 0.001618863072737348,
+   "leak": null
+  },
+  {
+   "step": 2000,
+   "loss": 0.5897,
+   "ce": 0.5897,
+   "token_acc": 0.841589484123649,
+   "ppl": 1.8111762688427664,
+   "n_exact": 5,
+   "seconds": 1881.6,
+   "lr": 0.001501178097123978,
+   "leak": null
+  },
+  {
+   "step": 2100,
+   "loss": 0.6124,
+   "ce": 0.6124,
+   "token_acc": 0.8414213914709788,
+   "ppl": 1.816011997034016,
+   "n_exact": 5,
+   "seconds": 1976.9,
+   "lr": 0.0013834858581500816,
+   "leak": null
+  },
+  {
+   "step": 2200,
+   "loss": 0.6198,
+   "ce": 0.6198,
+   "token_acc": 0.8427829419576071,
+   "ppl": 1.8050980209814478,
+   "n_exact": 5,
+   "seconds": 2070.2,
+   "lr": 0.0012665119676055741,
+   "leak": null
+  },
+  {
+   "step": 2300,
+   "loss": 0.6658,
+   "ce": 0.6658,
+   "token_acc": 0.8423795195911987,
+   "ppl": 1.8066133677152023,
+   "n_exact": 5,
+   "seconds": 2145.5,
+   "lr": 0.0011509776084234272,
+   "leak": null
+  },
+  {
+   "step": 2400,
+   "loss": 0.5545,
+   "ce": 0.5545,
+   "token_acc": 0.8424299473869997,
+   "ppl": 1.7969766303660848,
+   "n_exact": 5,
+   "seconds": 2214.3,
+   "lr": 0.001037595088347073,
+   "leak": null
+  },
+  {
+   "step": 2500,
+   "loss": 0.6029,
+   "ce": 0.6029,
+   "token_acc": 0.8425980400396699,
+   "ppl": 1.7982199287811025,
+   "n_exact": 5,
+   "seconds": 2272.2,
+   "lr": 0.0009270634483162954,
+   "leak": null
+  },
+  {
+   "step": 2600,
+   "loss": 0.5026,
+   "ce": 0.5026,
+   "token_acc": 0.8430686994671462,
+   "ppl": 1.79140177347675,
+   "n_exact": 5,
+   "seconds": 2330.5,
+   "lr": 0.0008200641526473843,
+   "leak": null
+  },
+  {
+   "step": 2700,
+   "loss": 0.6109,
+   "ce": 0.6109,
+   "token_acc": 0.8429174160797431,
+   "ppl": 1.788225599561149,
+   "n_exact": 5,
+   "seconds": 2388.4,
+   "lr": 0.0007172568875790154,
+   "leak": null
+  },
+  {
+   "step": 2800,
+   "loss": 0.6047,
+   "ce": 0.6047,
+   "token_acc": 0.8435729774251568,
+   "ppl": 1.7872531080696,
+   "n_exact": 5,
+   "seconds": 2445.8,
+   "lr": 0.0006192754940872197,
+   "leak": null
+  },
+  {
+   "step": 2900,
+   "loss": 0.5467,
+   "ce": 0.5467,
+   "token_acc": 0.8432536013850834,
+   "ppl": 1.7808278383569651,
+   "n_exact": 5,
+   "seconds": 2503.7,
+   "lr": 0.0005267240600449936,
+   "leak": null
+  },
+  {
+   "step": 3000,
+   "loss": 0.5862,
+   "ce": 0.5862,
+   "token_acc": 0.8436738330167588,
+   "ppl": 1.7777530692130576,
+   "n_exact": 5,
+   "seconds": 2561.4,
+   "lr": 0.0004401731958196825,
+   "leak": null
+  },
+  {
+   "step": 3100,
+   "loss": 0.6132,
+   "ce": 0.6132,
+   "token_acc": 0.843825116404162,
+   "ppl": 1.7758891710326008,
+   "n_exact": 5,
+   "seconds": 2619.6,
+   "lr": 0.00036015651627031815,
+   "leak": null
+  },
+  {
+   "step": 3200,
+   "loss": 0.6355,
+   "ce": 0.6355,
+   "token_acc": 0.843741070077827,
+   "ppl": 1.7716084155847442,
+   "n_exact": 5,
+   "seconds": 2677.6,
+   "lr": 0.00028716735083456866,
+   "leak": null
+  },
+  {
+   "step": 3300,
+   "loss": 0.5523,
+   "ce": 0.5523,
+   "token_acc": 0.8431359365282144,
+   "ppl": 1.7715887420725718,
+   "n_exact": 5,
+   "seconds": 2735.8,
+   "lr": 0.00022165570198870576,
+   "leak": null
+  },
+  {
+   "step": 3400,
+   "loss": 0.5861,
+   "ce": 0.5861,
+   "token_acc": 0.8442621573011043,
+   "ppl": 1.768491920381008,
+   "n_exact": 5,
+   "seconds": 2793.7,
+   "lr": 0.0001640254708326981,
+   "leak": null
+  },
+  {
+   "step": 3500,
+   "loss": 0.554,
+   "ce": 0.554,
+   "token_acc": 0.8442285387705704,
+   "ppl": 1.7688782037396173,
+   "n_exact": 5,
+   "seconds": 2852.9,
+   "lr": 0.00011463196690561911,
+   "leak": null
+  },
+  {
+   "step": 3600,
+   "loss": 0.6046,
+   "ce": 0.6046,
+   "token_acc": 0.8445311055453766,
+   "ppl": 1.7661075016834387,
+   "n_exact": 5,
+   "seconds": 2911.3,
+   "lr": 7.377971758418566e-05,
+   "leak": null
+  },
+  {
+   "step": 3700,
+   "loss": 0.6221,
+   "ce": 0.6221,
+   "token_acc": 0.8444470592190415,
+   "ppl": 1.7668662333649776,
+   "n_exact": 5,
+   "seconds": 2968.7,
+   "lr": 4.1720590570216266e-05,
+   "leak": null
+  },
+  {
+   "step": 3800,
+   "loss": 0.5692,
+   "ce": 0.5692,
+   "token_acc": 0.8445311055453766,
+   "ppl": 1.7645821881752,
+   "n_exact": 5,
+   "seconds": 3026.6,
+   "lr": 1.8652241042493356e-05,
+   "leak": null
+  },
+  {
+   "step": 3900,
+   "loss": 0.5776,
+   "ce": 0.5776,
+   "token_acc": 0.844917718646518,
+   "ppl": 1.7649271869311798,
+   "n_exact": 5,
+   "seconds": 3084.5,
+   "lr": 4.7168930468598495e-06,
+   "leak": null
+  },
+  {
+   "step": 4000,
+   "loss": 0.5395,
+   "ce": 0.5395,
+   "token_acc": 0.8445983426064446,
+   "ppl": 1.7649071132053098,
+   "n_exact": 5,
+   "seconds": 3143.0,
+   "lr": 4.6263768249676927e-10,
+   "leak": null
+  }
+ ],
+ "final": {
+  "token_acc": 0.8445983426064446,
+  "ppl": 1.7649071132053098,
+  "n_tokens": 59491,
+  "completions": [
+   {
+    "prefix": "He put his wet and",
+    "target": " dirty shirt into the dryer and watched it spin.",
+    "output": " dirty shirt into the dryer and watched it spin.",
+    "exact": true
+   },
+   {
+    "prefix": "He couldn't wait any",
+    "target": " longer and ran to meet them.",
+    "output": " longer and ran to meet them.",
+    "exact": true
+   },
+   {
+    "prefix": "She ran around the whole",
+    "target": " park, but she could not find him anywhere.",
+    "output": " park, but she could not find him anywhere.",
+    "exact": true
+   },
+   {
+    "prefix": "They showed her how to",
+    "target": " use a wet cloth to wipe the gum away.",
+    "output": " use a wet cloth to wipe the gum away.",
+    "exact": true
+   },
+   {
+    "prefix": "They all looked at the",
+    "target": " gum and talked about how amazing it was.",
+    "output": " gum and talked about how amazing it was.",
+    "exact": true
+   }
+  ],
+  "n_exact": 5,
+  "n_demo": 5
+ },
+ "stopped": "max_steps",
+ "seed": 2,
+ "seconds": 3231.1
+}

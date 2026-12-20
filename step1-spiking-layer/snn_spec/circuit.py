@@ -7,6 +7,7 @@ import math
 import torch
 
 from .gdn import ExternalGates
+from .neurons import BinaryLIF
 
 
 def alpha_from_tgap(t_gap, tau_leak):
@@ -48,6 +49,34 @@ class IdealLIFModel:
         U = self.leak * st["U"] + I
         S = _fire(U, self.thr, self.ternary, self.levels)
         return S, dict(U=U - self.thr * S)
+
+
+class MismatchLIFModel:
+    """IdealLIFModel 加静态的阈值失配:每个神经元(三值时正、负支路各自)的阈值是 thr·(1 + sigma·ε),发放与复位用同一个值。
+    第一次 init_state 时按神经元个数抽样,之后固定(同一块芯片)。sigma = 0 时与 IdealLIFModel 相同。"""
+
+    def __init__(self, thr, leak, ternary=False, levels=1, sigma=0.0, seed=0):
+        self.thr, self.leak, self.ternary, self.levels = float(thr), float(leak), bool(ternary), int(levels)
+        self.sigma, self.seed, self.th = float(sigma), int(seed), None
+
+    def init_state(self, shape, device="cpu"):
+        if self.th is None:
+            gen = torch.Generator(device=device).manual_seed(self.seed)
+            eps = torch.randn((2, shape[-1]), generator=gen, device=device)
+            self.th = self.thr * (1.0 + self.sigma * eps).clamp(min=0.05)
+        return dict(U=torch.zeros(shape, device=device))
+
+    def _count(self, U, th):
+        j = torch.arange(1, self.levels + 1, device=U.device, dtype=U.dtype) / self.levels
+        return (U.unsqueeze(-1) - th.unsqueeze(-1) * j >= 0).to(U.dtype).mean(-1)
+
+    def step(self, I, st):
+        U = self.leak * st["U"] + I
+        pos = self._count(U, self.th[0])
+        if not self.ternary:
+            return pos, dict(U=U - self.th[0] * pos)
+        neg = self._count(-U, self.th[1])
+        return pos - neg, dict(U=U - self.th[0] * pos + self.th[1] * neg)
 
 
 class DMNeuronModel:
@@ -157,9 +186,14 @@ class GainCellArray:
         self.f_pre = float(leak_before_retrieve)
         self.retrieve_before_decay = bool(retrieve_before_decay)
         self.write_err, self.read_err, self.eps_hold = float(write_err), float(read_err), float(eps_hold)
-        self.gen = torch.Generator().manual_seed(seed)
+        self.gen = torch.Generator(device=device).manual_seed(seed)
         self.device = device
         self.reset()
+
+    def reindex(self, idx):
+        """batch 维按 idx 重排(束搜索、批量生成用);噪声生成器沿用。"""
+        self.S = self.S.index_select(0, idx)
+        return self
 
     def reset(self, S0=None):
         self.S = torch.zeros(self.shape, device=self.device) if S0 is None else S0.detach().clone().to(self.device)
@@ -167,7 +201,7 @@ class GainCellArray:
     def _noise(self, x, sigma):
         if sigma == 0.0:
             return x
-        return x * (1.0 + sigma * torch.randn(x.shape, generator=self.gen).to(x.device))
+        return x * (1.0 + sigma * torch.randn(x.shape, generator=self.gen, device=self.gen.device).to(x.device))
 
     def phi1_decay(self, alpha):
         self.S = self.S * alpha[..., None, None] ** self.f_pre
@@ -200,25 +234,94 @@ class GainCellArray:
 
 # ----------------------------------------------------------------------------- crossbar、比较器、锁存
 
-class CrossbarModel:
-    """1T1R 差分 crossbar 承载一个权重矩阵 W: [out, in]。电导量化到 n_levels 级、编程误差 sigma_g(相对)、
-    读噪声 read_noise(相对)。输入为脉冲(单位幅度),输出为 bitline 电流 x @ W_eff^T。"""
+G_OFF_RATIO = 1.0 / 99.0            # G_off / (G_on − G_off),G_on = 100 µS、G_off = 1 µS
+# 文献器件的编程误差标准差:多项式(自变量 g/g_max,常数项在前,单位 µS)与拟合用的 g_max。抄自 IBM AIHWKit 源码
+# inference/noise/{pcm,reram}.py(注明出处为 Nandakumar et al. ICECS 2019;Wan et al. Nature 2022),原论文没有核对。
+PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
+               "rram_1s": ((0.348, 16.030, -43.853, 45.393, -16.815), 40.0),
+               "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0)}
 
-    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0):
+
+def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None, stuck_comp=False):
+    """一对差分器件编程成码 n 之后实际的码(以一级 ΔG 为单位,浮点)。参数含义见 CrossbarModel 的"按器件建模"。
+    电路评估(CrossbarModel)与带误差的微调(toy_demo.weight_quant)共用这一个函数。
+    stuck_comp:编程前已知坏点(写-校验时读出),一只器件卡住时把另一只的目标改成"卡住的电导 ∓ n"(截在电导窗内),
+    再照常加编程误差;两只都卡住时没法补。随机数的抽法与不补偿时不同(只在坏点不为 0 时生效)。"""
+    g_off = n_full * G_OFF_RATIO
+    g_on = n_full + g_off
+
+    def write(g, e):
+        if prog == "rel":
+            g = g * (1.0 + e)
+        elif prog == "abs":
+            g = g + n_full * e
+        else:
+            coeff, g_ref = PROG_CURVES[prog]
+            x = (g / g_on).clamp(max=1.0)
+            g = g + e * g_on * sum(c * x ** i for i, c in enumerate(coeff)) / g_ref
+        return g.clamp(min=0.0)
+
+    def cell(level):
+        g = write(level + g_off, torch.randn(level.shape, generator=gen, device=level.device) * sigma)
+        if stuck:
+            u = torch.rand(g.shape, generator=gen, device=g.device)
+            g = torch.where(u < stuck / 2, torch.full_like(g, g_on), torch.where(u < stuck, torch.full_like(g, g_off), g))
+        return g
+
+    if not (stuck and stuck_comp):
+        return cell(n.clamp(min=0)) - cell((-n).clamp(min=0))
+    draw = lambda f: f(n.shape, generator=gen, device=n.device)
+    e_p, e_n, u_p, u_n = draw(torch.randn) * sigma, draw(torch.randn) * sigma, draw(torch.rand), draw(torch.rand)
+    at = lambda u: torch.where(u < stuck / 2, torch.full_like(n, g_on), torch.full_like(n, g_off))
+    s_p, s_n, k_p, k_n = at(u_p), at(u_n), u_p < stuck, u_n < stuck
+    t_p, t_n = n.clamp(min=0) + g_off, (-n).clamp(min=0) + g_off
+    t_n = torch.where(k_p & ~k_n, (s_p - n).clamp(g_off, g_on), t_n)
+    t_p = torch.where(k_n & ~k_p, (n + s_n).clamp(g_off, g_on), t_p)
+    return torch.where(k_p, s_p, write(t_p, e_p)) - torch.where(k_n, s_n, write(t_n, e_n))
+
+
+class CrossbarModel:
+    """1T1R 差分 crossbar 承载一个权重矩阵 W: [out, in]。输入为脉冲(单位幅度),输出为 bitline 电流 x @ W_eff^T。
+
+    按权重建模(默认):电导量化到 n_levels 级(满量程 max|W|)、编程误差 sigma_g(相对权重)、读噪声 read_noise(相对输出)。
+    按器件建模(给出 step):W = n·step,n 是码;一对器件的电导(以一级 ΔG 为单位)是 max(±n, 0) + g0,
+    g0 = G_off/ΔG = n_full/99,n_full 是整个电导窗分成几级(码 7 编程到 G_on 时 n_full = 7,只用 16 级的低 7 级时 15)。
+    编程误差 prog = "rel":每个器件相对自身电导 sigma_g;"abs":每个器件相对整个电导窗 sigma_g,即 sigma_g·n_full 级;
+    PROG_CURVES 的键:标准差随电导变化的文献曲线,sigma_g 是倍数(1 = 原曲线)。误差是独立高斯,电导截到 0 以上
+    ("abs"、2% 时约 31% 的 G_off 器件被截,它们的实际标准差约为窗口的 1.5%)。
+    stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。
+    pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。
+    stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。"""
+
+    def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
+                 pairs=1, stuck_comp=False):
         W = W.detach().clone().float()
-        self.gen = torch.Generator().manual_seed(seed)
+        self.gen = torch.Generator(device=W.device).manual_seed(seed)
+        if step is not None:
+            if n_levels or not n_full:
+                raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
+            if prog not in ("rel", "abs") and prog not in PROG_CURVES:
+                raise ValueError(prog)
+            if sigma_g or stuck:                             # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
+                n, k = W / step, int(pairs)
+                W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)
+                        for _ in range(k)) / k * step
+            self.W_eff, self.read_noise = W, float(read_noise)
+            return
         if n_levels:
             step = W.abs().max() / n_levels
             W = torch.round(W / step) * step
         if sigma_g:
-            W = W * (1.0 + sigma_g * torch.randn(W.shape, generator=self.gen))
+            W = W * (1.0 + sigma_g * torch.randn(W.shape, generator=self.gen, device=W.device))
         self.W_eff, self.read_noise = W, float(read_noise)
 
-    def __call__(self, x):
-        y = x @ self.W_eff.T
+    def noisy(self, y):
         if self.read_noise:
-            y = y * (1.0 + self.read_noise * torch.randn(y.shape, generator=self.gen))
+            y = y * (1.0 + self.read_noise * torch.randn(y.shape, generator=self.gen, device=y.device))
         return y
+
+    def __call__(self, x):
+        return self.noisy(x @ self.W_eff.T)
 
 
 class ComparatorModel:
@@ -263,10 +366,15 @@ class BehavioralBlock:
     neuron_factory(thr, leak, ternary) 返回神经元模型;默认 IdealLIFModel。脉冲点的 levels(每 token 最多几个脉冲)
     从软件模块读出:levels > 1 的点以 neuron_factory(thr, leak, ternary, levels=T) 调用,比较器相应变为 2T 个。
     crossbar_kw:一个字典(7 个矩阵共用),或按矩阵名给出的字典 {"Wq": {...}, ..., "W2": {...}}(未列出的矩阵为理想),
-    用于把非理想性只加在某个子块上做误差隔离。"""
+    用于把非理想性只加在某个子块上做误差隔离。
+    残差流量化的块(BinaryResidualBlock、TernaryResidualBlock,有合并 m1、m2)也支持:残差流 h 是数字的脉冲计数,
+    没有块入口比较器和累加器,两处合并直接用软件块的 m1、m2(饱和计数,精确)。
+    gates:替换软件门函数的可调用对象 x → (alpha, beta),用于给门的 crossbar 加误差;默认用 block.attn.gates。"""
 
-    def __init__(self, block, neuron_factory=None, crossbar_kw=None, gain_cell_kw=None, comparator_kw=None):
+    def __init__(self, block, neuron_factory=None, crossbar_kw=None, gain_cell_kw=None, comparator_kw=None, gates=None):
         self.block = block
+        self.digital_residual = hasattr(block, "m1")
+        self.gates = gates if gates is not None else block.attn.gates
         nf = neuron_factory or (lambda thr, leak, ternary, levels=1: IdealLIFModel(thr, leak, ternary, levels))
         ck, gk = crossbar_kw or {}, comparator_kw or {}
         per_matrix = any(k in MATRICES for k in ck)
@@ -286,13 +394,19 @@ class BehavioralBlock:
                         ("W1", ffn.W1), ("W3", ffn.W3), ("W2", ffn.W2)]}
             self.neu = {
                 "q": make(attn.sn_q, False), "k": make(attn.sn_k, True), "v": make(attn.sn_v, True),
-                "pre": make(attn.sn_pre, True), "out": make(attn.sn_out, True),
-                "g": make(ffn.sn_1, False), "u": make(ffn.sn_3, True), "y2": make(ffn.sn_2, True),
+                "pre": make(attn.sn_pre, True), "out": make(attn.sn_out, not isinstance(attn.sn_out, BinaryLIF)),
+                "g": make(ffn.sn_1, False), "u": make(ffn.sn_3, True),
+                "y2": make(ffn.sn_2, not isinstance(ffn.sn_2, BinaryLIF)),
             }
+            in1, in2 = (("m1", block.m1), ("m2", block.m2)) if self.digital_residual else (("q_in1", block.q_in1), ("q_in2", block.q_in2))
             self.levels = {n: _levels_of(m) for n, m in
-                           [("q_in1", block.q_in1), ("q", attn.sn_q), ("k", attn.sn_k), ("v", attn.sn_v),
-                            ("pre", attn.sn_pre), ("out", attn.sn_out), ("q_in2", block.q_in2),
+                           [in1, ("q", attn.sn_q), ("k", attn.sn_k), ("v", attn.sn_v),
+                            ("pre", attn.sn_pre), ("out", attn.sn_out), in2,
                             ("g", ffn.sn_1), ("u", ffn.sn_3), ("y2", ffn.sn_2)]}
+            if self.digital_residual:
+                if gk:
+                    raise ValueError("残差流量化的块没有块入口比较器,comparator_kw 不适用")
+                return
             self.cmp1 = ComparatorModel(block.q_in1.thr.item(), levels=self.levels["q_in1"], **gk)
             self.cmp2 = ComparatorModel(block.q_in2.thr.item(), levels=self.levels["q_in2"], **gk)
 
@@ -319,14 +433,14 @@ class BehavioralBlock:
         a = self.block.attn
         B = h.shape[0]
         sa, sf = st["attn"], st["ffn"]
-        # φ0:比较器读累加器;门值(外部给定或门电路/门函数)
-        x = self.cmp1(h)
+        # φ0:比较器读累加器(残差流量化时 h 已是数字计数,直接用);门值(外部给定或门电路/门函数)
+        x = h if self.digital_residual else self.cmp1(h)
         if ext_gates is not None:
             alpha, beta = ext_gates
         elif isinstance(a.gates, ExternalGates):
             raise ValueError("该层的门为 ExternalGates,需提供 ext_gates")
         else:
-            alpha, beta = a.gates(x)
+            alpha, beta = self.gates(x)
         # φ2:投影 crossbar → (FIR) → 神经元,锁存 q, k, v
         zq, zk, zv = self.xb["Wq"](x), self.xb["Wk"](x), self.xb["Wv"](x)
         if a.fir_taps > 1:
@@ -346,15 +460,15 @@ class BehavioralBlock:
         o_spk, sa["npre"] = self.neu["pre"].step(o.reshape(B, a.Hv * a.dv), sa["npre"])
         # φ6:W_O、输出神经元、累加器、第二个比较器
         y, sa["nout"] = self.neu["out"].step(self.xb["Wo"](o_spk), sa["nout"])
-        h_mid = h + y
-        x2 = self.cmp2(h_mid)
+        h_mid = self.block.m1(h, y) if self.digital_residual else h + y
+        x2 = h_mid if self.digital_residual else self.cmp2(h_mid)
         # φ7:W_1、W_3、两路神经元、锁存 AND
         g, sf["ng"] = self.neu["g"].step(self.xb["W1"](x2), sf["ng"])
         u, sf["nu"] = self.neu["u"].step(self.xb["W3"](x2), sf["nu"])
         p = latch_and(g, u)
         # φ8:W_2、输出神经元、累加器
         y2, sf["ny2"] = self.neu["y2"].step(self.xb["W2"](p), sf["ny2"])
-        h_out = h_mid + y2
+        h_out = self.block.m2(h_mid, y2) if self.digital_residual else h_mid + y2
         rec = None
         if record:
             rec = dict(h_in=h, x_attn=x, alpha=alpha, beta=beta, q=q, k=k, v=v, S=S, o=o, o_spk=o_spk,
