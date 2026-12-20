@@ -236,8 +236,8 @@ def main(argv=None):
     pq.add_argument("--noise", default=None, choices=["abs", "rel", *PROG_CURVES], help="微调时注入器件误差:编程误差的形式")
     pq.add_argument("--noise-sigma", type=float, default=0.02, help="编程误差大小:abs 是电导窗的比例,文献曲线是倍数")
     pq.add_argument("--noise-read", type=float, default=0.01,
-                    help="读噪声:乘在每个线性层输出和嵌入表读出上,每次读独立(默认 1% = 以前所有注入运行用的值)")
-    pq.add_argument("--noise-offset", type=float, default=0.02, help="嵌入表比较器失调占满幅阈值的比例(默认同以前)")
+                    help="读噪声:乘在每个线性层的整个输出(含偏置)上,残差量化模型(二值、三值)还乘在嵌入表读出上,每次读独立(默认 1%% = 以前所有注入运行用的值)")
+    pq.add_argument("--noise-offset", type=float, default=0.02, help="比较器失调占满幅阈值的比例:残差量化模型加在嵌入表比较器上,实值模型加在块入口和输出头的比较器上(默认同以前)")
     pq.add_argument("--float-control", action="store_true", help="同样的微调但不量化(对照)")
     pq.set_defaults(fn=cmd_qat)
     pc = sub.add_parser("check")
