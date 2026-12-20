@@ -62,7 +62,7 @@ AXES = {
     "adc": ([8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v), lambda v: replace(IDEAL, adc_bits=v)),
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
-    "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
+    "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
 
