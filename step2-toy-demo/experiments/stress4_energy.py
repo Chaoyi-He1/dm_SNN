@@ -27,21 +27,35 @@ os.chdir(STEP2)
 sys.path.insert(0, str(STEP2))
 
 T = "results/stress/train"
-LINES = [  # (线名, 说明, 运行目录模板, 种子)
+LINES = [  # (线名, 说明, 运行目录模板或逐种子的目录, 种子)
     ("BR8_8k_abs2", "现在最好的:二值 T = 8,8000 步,注入 2%", "results/noise4/BR8_s{}_abs2_8k", (0, 1, 2)),
+    ("BR8_4k_none", "二值 T = 8,4000 步不注入(基准)", "results/quant4/BR8_s{}_int4", (0, 1, 2)),
+    ("BR8_nonex2", "二值 T = 8,训练 2 倍,不注入", T + "/BR8_s{}_none_x2_b64", (0, 1, 2)),
+    ("BR8_abs2x2", "二值 T = 8,训练 2 倍,注入 2%", T + "/BR8_s{}_abs2_x2_b64", (0, 1, 2)),
+    ("BR8_nonex4", "二值 T = 8,训练 4 倍,不注入", T + "/BR8_s{}_none_x4_b64", (0, 1, 2)),
     ("BR8_abs2x4", "二值 T = 8,训练 4 倍,注入 2%", T + "/BR8_s{}_abs2_x4_b64", (0, 1, 2)),
     ("BR8_abs3x4", "二值 T = 8,训练 4 倍,注入 3%", T + "/BR8_s{}_abs3_x4_b64", (0, 1, 2)),
     ("BR8_abs4x4", "二值 T = 8,训练 4 倍,注入 4%", T + "/BR8_s{}_abs4_x4_b64", (0, 1, 2)),
     ("BR8_rram1sx4", "二值 T = 8,训练 4 倍,按 RRAM 1 秒曲线注入", T + "/BR8_s{}_rram1s_x4_b64", (0, 1, 2)),
+    ("BR8W_4k_none", "二值 T = 8 加宽到 d = 256,4000 步不注入", T + "/BR8W_s{}_int4", (0, 1, 2)),
     ("BR8W_abs2x4", "二值 T = 8 加宽到 d = 256,训练 4 倍,注入 2%", T + "/BR8W_s{}_abs2_x4_b64", (0, 1, 2)),
+    ("BR15_4k_none", "二值 T = 15,4000 步不注入", T + "/BR15_s{}_int4", (0, 1, 2)),
     ("BR15_abs2x4", "二值 T = 15,训练 4 倍,注入 2%", T + "/BR15_s{}_abs2_x4_b64", (0, 1, 2)),
+    ("TC4_4k_none", "三值 T = 4,4000 步不注入",
+     ("results/quant4/TC4_s0_int4", T + "/TC4_s1_int4", T + "/TC4_s2_int4"), (0, 1, 2)),
     ("TC4_abs2x4", "三值 T = 4,训练 4 倍,注入 2%", T + "/TC4_s{}_abs2_x4_b64", (0, 1, 2)),
+    ("TC4W_4k_none", "三值 T = 4 加宽到 d = 256,4000 步不注入", T + "/TC4W_s{}_int4", (0, 1, 2)),
     ("TC4W_abs2x4", "三值 T = 4 加宽到 d = 256,训练 4 倍,注入 2%", T + "/TC4W_s{}_abs2_x4_b64", (0, 1, 2)),
     ("TC4_abs2r5x4", "三值 T = 4,训练 4 倍,注入 2% + 读噪声 5%", T + "/TC4_s{}_abs2r5_x4_b64", (0, 1, 2)),
     ("TC4W_abs2r5x4", "三值加宽,训练 4 倍,注入 2% + 读噪声 5%", T + "/TC4W_s{}_abs2r5_x4_b64", (0, 1, 2)),
 ]
 REF = "BR8_8k_abs2"
 OUT_JSON, OUT_MD = "results/stress/energy.json", "results/stress/energy.md"
+
+
+def runs(tmpl, seeds):
+    """线的各个种子的运行目录:模板按种子填,或者直接给逐种子的目录。"""
+    return [tmpl.format(sd) for sd in seeds] if isinstance(tmpl, str) else list(tmpl)
 
 
 def with_pairs(by_component, n, half_window):
@@ -84,7 +98,7 @@ def rng(xs, fmt="{:.0f}"):
 
 
 def table(res):
-    ref = [res[LINES[0][2].format(s)]["nJ"] for s in LINES[0][3] if LINES[0][2].format(s) in res]
+    ref = [res[r]["nJ"] for r in runs(LINES[0][2], LINES[0][3]) if r in res]
     ref_mean = float(np.mean(ref)) if ref else None
     out = ["# 压力测试各条线每 token 的能量(experiments/stress4_energy.py 生成)", "",
            "65 nm 主列,输出头 crossbar + ADC,\"full\" 映射(码 7 → G_on,压力测试的映射),读窗 100 ns;脉冲数按软件理想模型在 4003 句上数。"
@@ -98,7 +112,7 @@ def table(res):
            "| 线 | 种子 | nJ / token | 倍 | 2 对器件,读窗不变 | 2 对器件,读窗减半 | 4 bit 权重 | LIF 脉冲 / token | crossbar 行驱动 / token | 导通 | 输出头 |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for key, desc, tmpl, seeds in LINES:
-        rows = [res[tmpl.format(s)] for s in seeds if tmpl.format(s) in res]
+        rows = [res[r] for r in runs(tmpl, seeds) if r in res]
         if not rows:
             continue
         nj = [r["nJ"] for r in rows]
@@ -113,7 +127,7 @@ def table(res):
     out += ["", "## 分项(nJ / token,种子平均)", "",
             "| 线 | " + " | ".join(comp_keys) + " |", "|---|" + "---|" * len(comp_keys)]
     for key, desc, tmpl, seeds in LINES:
-        rows = [res[tmpl.format(s)] for s in seeds if tmpl.format(s) in res]
+        rows = [res[r] for r in runs(tmpl, seeds) if r in res]
         if rows:
             out.append(f"| `{key}` | " + " | ".join(f"{np.mean([r['components_nJ'][k] for r in rows]):.1f}" for k in comp_keys) + " |")
     return "\n".join(out) + "\n"
@@ -133,8 +147,7 @@ def main(argv=None):
         sl = load_slice(ToyConfig().slice_dir)
         tokens = all_sequences(sl)
         for key, _, tmpl, seeds in LINES:
-            for s in seeds:
-                run = Path(tmpl.format(s))
+            for run in map(Path, runs(tmpl, seeds)):
                 if (str(run) in res and not args.force) or not (run / "check.json").exists():
                     continue
                 res[str(run)] = measure(run, sl, tokens, dev)
