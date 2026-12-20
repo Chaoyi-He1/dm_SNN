@@ -1,0 +1,49 @@
+{
+ "name": "ternres_satc_T4_W_s2",
+ "merge": "satc",
+ "levels": 4,
+ "lr": 0.003,
+ "steps": 12000,
+ "seed": 2,
+ "fq": 0.9,
+ "iscan": {
+  "best": {
+   "fq": 0.9,
+   "token_acc": 0.3768,
+   "ppl": 49.175,
+   "spikes": 1.271
+  },
+  "seconds": 17.1,
+  "file": "results/improve/ternres_satc_T4_W_s2_iscan.json"
+ },
+ "a1": {
+  "final": {
+   "token_acc": 0.838378914457649,
+   "ppl": 1.8647539834938436,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 899.9,
+  "dir": "results/improve/ternres_satc_T4_W_s2_a1"
+ },
+ "lif_scale": 1.0,
+ "bscan": {
+  "best": {
+   "lif_scale": 1.0,
+   "token_acc": 0.3527,
+   "ppl": 29.542
+  },
+  "seconds": 14.6,
+  "file": "results/improve/ternres_satc_T4_W_s2_bscan.json"
+ },
+ "c": {
+  "final": {
+   "token_acc": 0.8336218923870837,
+   "ppl": 1.8984508783025504,
+   "n_exact": 5,
+   "n_demo": 5
+  },
+  "seconds": 776.5,
+  "dir": "results/improve/ternres_satc_T4_W_s2_c"
+ }
+}

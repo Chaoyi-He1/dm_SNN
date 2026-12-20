@@ -1,0 +1,32 @@
+{
+ "merge": "satc",
+ "levels": 4,
+ "sizes": {
+  "d": 256,
+  "dk": 64,
+  "dv": 64,
+  "d_ff": 512,
+  "n_heads": 4
+ },
+ "a0": "results/improve/W_a0_d256/model.pt",
+ "rows": [
+  {
+   "fq": 0.5,
+   "token_acc": 0.0706,
+   "ppl": 647.404,
+   "spikes": 2.3895
+  },
+  {
+   "fq": 0.75,
+   "token_acc": 0.2366,
+   "ppl": 125.95,
+   "spikes": 1.8076
+  },
+  {
+   "fq": 0.9,
+   "token_acc": 0.3768,
+   "ppl": 49.175,
+   "spikes": 1.271
+  }
+ ]
+}
