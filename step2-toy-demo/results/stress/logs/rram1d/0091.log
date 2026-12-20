@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s0_4k_none --run results/stress/train/BR8W_s0_int4 --ref results/stress/train/BR8W_s0_int4 --axes rram1d --chips 20 --chip-seed 600 --out results/stress/recheck
+# gpu 3 start 2026-12-20 01:16:48
+BR8W_s0_int4 rram1d=0.05: acc 0.8443 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+BR8W_s0_int4 rram1d=0.1: acc 0.8443 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+BR8W_s0_int4 rram1d=0.15: acc 0.8441 整句 1.000 | 以基准计掉 0.06 / 0.0 过
+BR8W_s0_int4 rram1d=0.2: acc 0.8436 整句 1.000 | 以基准计掉 0.11 / 0.0 过
+BR8W_s0_int4 rram1d=0.3: acc 0.8434 整句 1.000 | 以基准计掉 0.13 / 0.0 过
+BR8W_s0_int4 rram1d=0.4: acc 0.8427 整句 0.998 | 以基准计掉 0.20 / 0.2 过
+BR8W_s0_int4 rram1d=0.5: acc 0.8418 整句 0.994 | 以基准计掉 0.29 / 0.6 过
+BR8W_s0_int4 rram1d=0.6: acc 0.8404 整句 0.982 | 以基准计掉 0.43 / 1.8 过
+BR8W_s0_int4 rram1d=0.75: acc 0.8362 整句 0.937 | 以基准计掉 0.85 / 6.3 不过
+BR8W_s0_int4 rram1d=1.0: acc 0.8171 整句 0.746 | 以基准计掉 2.76 / 25.4 不过
+# rc 0 end 2026-12-20 01:32:47

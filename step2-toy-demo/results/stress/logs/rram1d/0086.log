@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s2_abs2x4 --run results/stress/train/TC4_s2_abs2_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes rram1d --out results/stress/eval
+# gpu 0 start 2026-12-20 01:15:17
+TC4_s2_abs2_x4_b64 rram1d=0.4: acc 0.8421 整句 0.994 | 以基准计掉 -0.06 / -1.1 过
+TC4_s2_abs2_x4_b64 rram1d=0.5: acc 0.8412 整句 0.989 | 以基准计掉 0.03 / -0.5 过
+TC4_s2_abs2_x4_b64 rram1d=0.6: acc 0.8398 整句 0.978 | 以基准计掉 0.17 / 0.6 过
+TC4_s2_abs2_x4_b64 rram1d=0.75: acc 0.8366 整句 0.940 | 以基准计掉 0.48 / 4.3 不过
+TC4_s2_abs2_x4_b64 rram1d=1.0: acc 0.8205 整句 0.773 | 以基准计掉 2.09 / 21.1 不过
+# rc 0 end 2026-12-20 01:17:37

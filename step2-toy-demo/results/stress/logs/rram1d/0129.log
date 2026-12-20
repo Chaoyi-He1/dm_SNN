@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s1_rram1sx4 --run results/stress/train/BR8_s1_rram1s_x4_b64 --ref results/quant4/BR8_s1_int4 --axes rram1d --chips 20 --chip-seed 600 --out results/stress/recheck
+# gpu 3 start 2026-12-20 01:36:05
+BR8_s1_rram1s_x4_b64 rram1d=0.05: acc 0.8431 整句 0.999 | 以基准计掉 -0.16 / -0.6 过
+BR8_s1_rram1s_x4_b64 rram1d=0.1: acc 0.8431 整句 0.999 | 以基准计掉 -0.16 / -0.6 过
+BR8_s1_rram1s_x4_b64 rram1d=0.15: acc 0.8431 整句 0.999 | 以基准计掉 -0.16 / -0.5 过
+BR8_s1_rram1s_x4_b64 rram1d=0.2: acc 0.8429 整句 0.999 | 以基准计掉 -0.14 / -0.5 过
+BR8_s1_rram1s_x4_b64 rram1d=0.3: acc 0.8422 整句 0.997 | 以基准计掉 -0.07 / -0.4 过
+BR8_s1_rram1s_x4_b64 rram1d=0.4: acc 0.8415 整句 0.994 | 以基准计掉 0.00 / -0.0 过
+BR8_s1_rram1s_x4_b64 rram1d=0.5: acc 0.8402 整句 0.984 | 以基准计掉 0.14 / 1.0 过
+BR8_s1_rram1s_x4_b64 rram1d=0.6: acc 0.8378 整句 0.960 | 以基准计掉 0.38 / 3.3 不过
+BR8_s1_rram1s_x4_b64 rram1d=0.75: acc 0.8309 整句 0.890 | 以基准计掉 1.06 / 10.4 不过
+BR8_s1_rram1s_x4_b64 rram1d=1.0: acc 0.8029 整句 0.642 | 以基准计掉 3.87 / 35.2 不过
+# rc 0 end 2026-12-20 01:45:44

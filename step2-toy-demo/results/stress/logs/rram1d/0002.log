@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name BR15_s1_4k_none --run results/stress/train/BR15_s1_int4 --ref results/stress/train/BR15_s1_int4 --axes rram1d --out results/stress/eval
+# gpu 2 start 2026-12-20 01:05:01
+BR15_s1_int4 rram1d=0.4: acc 0.8370 整句 0.941 | 以基准计掉 0.71 / 5.8 不过
+BR15_s1_int4 rram1d=0.5: acc 0.8290 整句 0.857 | 以基准计掉 1.51 / 14.3 不过
+BR15_s1_int4 rram1d=0.6: acc 0.8139 整句 0.721 | 以基准计掉 3.02 / 27.8 不过
+BR15_s1_int4 rram1d=0.75: acc 0.7756 整句 0.478 | 以基准计掉 6.85 / 52.2 不过
+BR15_s1_int4 rram1d=1.0: acc 0.6761 整句 0.198 | 以基准计掉 16.79 / 80.2 不过
+# rc 0 end 2026-12-20 01:07:25

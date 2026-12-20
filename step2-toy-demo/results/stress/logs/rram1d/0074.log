@@ -1,0 +1,8 @@
+# .venv/bin/python experiments/stress4.py --name T4_s1_4k_abs2 --run results/noise4/T4_s1_abs2 --ref results/quant4/T4_s1_int4 --axes rram1d --out results/stress/eval
+# gpu 0 start 2026-12-20 01:14:35
+T4_s1_abs2 rram1d=0.4: acc 0.8333 整句 0.904 | 以基准计掉 0.80 / 7.0 不过
+T4_s1_abs2 rram1d=0.5: acc 0.8276 整句 0.854 | 以基准计掉 1.37 / 12.0 不过
+T4_s1_abs2 rram1d=0.6: acc 0.8205 整句 0.786 | 以基准计掉 2.08 / 18.8 不过
+T4_s1_abs2 rram1d=0.75: acc 0.8025 整句 0.651 | 以基准计掉 3.88 / 32.3 不过
+T4_s1_abs2 rram1d=1.0: acc 0.7544 整句 0.403 | 以基准计掉 8.69 / 57.1 不过
+# rc 0 end 2026-12-20 01:17:06
