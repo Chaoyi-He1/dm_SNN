@@ -19,9 +19,10 @@ from experiments.stress4_tables import PCT, axis_values, crossing, limit, limit_
 
 REF = "BR8_8k_abs2"
 LINES = [("BR8W_abs2x4", "加宽 d = 256,训练 4 倍,注入 2%"), ("BR8_abs3x4", "二值 T = 8,训练 4 倍,注入 3%"),
-         ("BR8_abs4x4", "二值 T = 8,训练 4 倍,注入 4%"), ("TC4_abs2x4", "三值 T = 4,训练 4 倍,注入 2%")]
+         ("BR8_abs4x4", "二值 T = 8,训练 4 倍,注入 4%"), ("TC4_abs2x4", "三值 T = 4,训练 4 倍,注入 2%"),
+         ("TC4W_abs2x4", "三值 T = 4 加宽 d = 256,训练 4 倍,注入 2%")]          # 三值加宽:2026-12-19 17:04 PT 补充
 SETS = [("results/stress/eval", "报告用芯片 100–109", ["prog", "prog_alone", "all", "pcm", "rram1s", "rram1d", "stuck", "stuck_alone"]),
-        ("results/stress/recheck", "复核芯片 600–619", ["prog", "prog_alone", "all"])]
+        ("results/stress/recheck", "复核芯片 600–619", ["prog", "prog_alone", "all", "rram1d"])]
 VERDICT = ["prog", "prog_alone", "all"]          # 设计里判"叠加"的三列
 
 
@@ -74,7 +75,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     parts = ["# 组合:4 倍训练 / 加宽 / 三值 + 每个权重 2 对器件(experiments/combo4_tables.py 生成)", "",
              "每格是三个种子都过判据(以基准计)的最后一档,之前的档也都过;\"→\" 左边不加器件,右边每个权重 2 对器件;\"≥\" = 网格最高一档也过;"
-             "\"<x\" = 第一档就不过;\"—\" = 没跑。所有误差一起放大的网格到 3 倍,编程误差到 10%。", ""]
+             "\"<x\" = 第一档就不过;\"—\" = 没跑。所有误差一起放大的网格到 3 倍,编程误差到 10%,RRAM 1 天曲线到 1 倍(曲线本身)。", ""]
     for d, title, axes in SETS:
         lines = load(d)
         missing = [k for k, _ in LINES + [(REF, "")] if k not in lines or f"{k}.pairs2" not in lines]
