@@ -62,6 +62,12 @@ def q(x, p):
     return torch.quantile(x, p).item() if x.numel() <= 16_000_000 else torch.quantile(x[torch.randperm(x.numel())[:1_000_000]], p).item()
 
 
+def rand_tie_acc(y, t):
+    """并列最大时随机取一个的期望 token 准确率(目标在并列里时记 1/并列数)。"""
+    top = y == y.amax(-1, keepdim=True)
+    return (top.gather(1, t[:, None])[:, 0].float() / top.sum(-1).float()).mean().item()
+
+
 def stats(y, t, bias):
     top2 = y.topk(2, -1)
     top1v, top2v = top2.values[:, 0], top2.values[:, 1]
@@ -77,6 +83,14 @@ def stats(y, t, bias):
                top1_over_amax_med=q(top1v / amax, 0.5),
                rel_margin_med_correct=q(rel[ok], 0.5), rel_margin_p10_correct=q(rel[ok], 0.1),
                n_pos_mean=(y > 0).float().sum(-1).mean().item(),
+               top2_mean=top2v.mean().item(), gap12_mean=(top1v - top2v).mean().item(),
+               row_mean_mean=y.mean(-1).mean().item(), row_median_mean=y.median(-1).values.mean().item(),   # 整排 logit 的平均水平
+               row_std_mean=y.std(-1).mean().item(), range_mean=(top1v - minv).mean().item(),
+               top1_le0=(top1v <= 0).float().mean().item(),                        # 全排都不正:pos/uns 退回现在的 ADC
+               top1_below_half_fs=(top1v < 0.5 * amax).float().mean().item(),
+               log2_fs_over_top1_mean=torch.log2(amax[top1v > 0] / top1v[top1v > 0]).mean().item(),
+               ideal_ties=((y == y.amax(-1, keepdim=True)).sum(-1) > 1).float().mean().item(),
+               acc_randtie=rand_tie_acc(y, t),
                bias_absmax=bias.abs().max().item() if bias is not None else None,
                bias_min=bias.min().item() if bias is not None else None, bias_max=bias.max().item() if bias is not None else None)
     for b in BITS:
@@ -94,9 +108,12 @@ def stats(y, t, bias):
             margin_lt_1lsb_correct=((top1v - top2v)[ok] < lsb[ok]).float().mean().item(),
             top1_lt_half_lsb=(top1v.abs() < 0.5 * lsb).float().mean().item(),     # 最大的 logit 被量化成 0
             tgt_q_zero_correct=(tq[ok] == 0).float().mean().item())
+        out[f"b{b}"]["randtie_drop_pt"] = 100 * (out["acc_randtie"] - rand_tie_acc(yq, t))
         for kind in ("pos", "uns"):                              # 换一种满量程的 ADC(只看 token 准确率)
-            okk = quant(y, b, kind).argmax(-1) == t
+            yk = quant(y, b, kind)
+            okk = yk.argmax(-1) == t
             out[f"b{b}"][f"{kind}_drop_pt"] = 100 * (ok.float().mean() - okk.float().mean()).item()
+            out[f"b{b}"][f"{kind}_randtie_drop_pt"] = 100 * (out["acc_randtie"] - rand_tie_acc(yk, t))
     return out
 
 
