@@ -120,7 +120,7 @@ def cmd_qat(args):
     t0 = time.time()
     start = evaluate(m, sl, demo, cfg, tokens)
     quant = None if args.float_control else dict(qmax=args.qmax, init=args.step_init, thresholds=not args.float_thresholds)
-    noise = wq.TrainNoise(prog=args.noise, sigma=args.noise_sigma) if args.noise else None
+    noise = wq.TrainNoise(prog=args.noise, sigma=args.noise_sigma, read=args.noise_read, offset=args.noise_offset) if args.noise else None
     if noise and not quant:
         raise ValueError("--noise 只用于量化微调")
     extra = dict(start=start, quant=quant, noise=None if noise is None else asdict(noise))
@@ -235,6 +235,9 @@ def main(argv=None):
     pq.add_argument("--float-thresholds", action="store_true", help="阈值不量化(消融)")
     pq.add_argument("--noise", default=None, choices=["abs", "rel", *PROG_CURVES], help="微调时注入器件误差:编程误差的形式")
     pq.add_argument("--noise-sigma", type=float, default=0.02, help="编程误差大小:abs 是电导窗的比例,文献曲线是倍数")
+    pq.add_argument("--noise-read", type=float, default=0.01,
+                    help="读噪声:乘在每个线性层输出和嵌入表读出上,每次读独立(默认 1% = 以前所有注入运行用的值)")
+    pq.add_argument("--noise-offset", type=float, default=0.02, help="嵌入表比较器失调占满幅阈值的比例(默认同以前)")
     pq.add_argument("--float-control", action="store_true", help="同样的微调但不量化(对照)")
     pq.set_defaults(fn=cmd_qat)
     pc = sub.add_parser("check")
