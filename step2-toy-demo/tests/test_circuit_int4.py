@@ -176,3 +176,38 @@ def test_gain_cell_reindex():
     arr = GainCellArray(3, 1, 2, 2)
     arr.reset(torch.arange(12.0).view(3, 1, 2, 2))
     assert torch.equal(arr.reindex(torch.tensor([2, 0])).S[:, 0, 0, 0], torch.tensor([8.0, 0.0]))
+
+
+def test_adc_full_scale_rules_and_winner_take_all_head(cfg, sl):
+    """2026-12-21:原来的 ADC 逐位不变;满量程取最大的 logit;赢者通吃输出头(静态失调、one-hot、不动其余误差的随机数)。"""
+    m, packed = _model("binres", cfg, sl)
+    tok = all_sequences(sl)[:6, :-1]
+    y0 = ci.Int4CircuitLM(m, packed, ci.IDEAL)(tok)
+    for b in (3, 5, 8):                                                 # 原来的公式
+        lsb = y0.abs().amax(-1, keepdim=True).clamp(min=1e-12) / (2 ** (b - 1) - 1)
+        assert torch.equal(ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=b))(tok), torch.round(y0 / lsb) * lsb)
+    yt = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=4, adc_fs="top"))(tok)
+    ya = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=4))(tok)
+    top = y0.amax(-1)
+    pos = top > 0
+    assert pos.any()
+    assert torch.allclose(yt.amax(-1)[pos], top[pos]) and (yt[pos] >= -top[pos][:, None] - 1e-6).all()
+    assert max(len(r.unique()) for r in yt[pos]) <= 15 and torch.equal(yt[~pos], ya[~pos])
+    with pytest.raises(ValueError):
+        ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.01, adc_bits=5), wta_ref=1.0)
+    with pytest.raises(ValueError):
+        ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.01))
+    w0 = ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.0), wta_ref=5.0)(tok)          # 失调为 0:就是理想电路的 argmax
+    assert torch.equal(w0.sum(-1), torch.ones_like(w0.sum(-1))) and torch.equal(w0.argmax(-1), y0.argmax(-1))
+    e = replace(ci.N1, wta=0.02)
+    a, b, c, d = (ci.Int4CircuitLM(m, packed, x, seed=s, wta_ref=5.0) for x, s in ((e, 3), (e, 3), (e, 4), (ci.N1, 3)))
+    assert torch.equal(a.wta_offset, b.wta_offset) and not torch.equal(a.wta_offset, c.wta_offset)
+    assert a.wta_offset.shape == (m.vocab,) and 0.05 < a.wta_offset.std().item() < 0.2           # 0.02 × 5 = 0.1
+    for n in ("Wq", "W2"):                                                 # 其余误差和同一块芯片不用赢者通吃时完全一样
+        assert torch.equal(a.sims[0].xb[n].W_eff, d.sims[0].xb[n].W_eff)
+    assert torch.equal(a.head_xb.W_eff, d.head_xb.W_eff) and torch.equal(a.emb_xb.W_eff, d.emb_xb.W_eff)
+    s = replace(e, read_noise=0.0, write_err=0.0, read_err=0.0)            # 只留静态误差,批量和逐句一样
+    ckt = ci.Int4CircuitLM(m, packed, s, seed=4, wta_ref=5.0)
+    prefixes = [r[:3] for r in sl.ids if len(r) > 3][:9]
+    cut = lambda row: row[:row.index(PAD)] if PAD in row else row
+    assert beam_by_length(ckt, prefixes, 1, 8, 0.0, 4) == [cut(greedy_generate(ckt, p, 8)) for p in prefixes]

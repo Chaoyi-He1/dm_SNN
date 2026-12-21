@@ -9,6 +9,8 @@
   <轴>_alone 其余误差全关(理想),只开这一项。
 掉幅同时以两个理想为准:模型自己的理想电路,和 --ref 的理想电路(基准,与 noise4 相同:同一种子、4000 步、不注入误差的 4 bit 模型)。
 判据仍是 token 准确率掉 ≤ 0.5、整句背对率掉 ≤ 2 个百分点(10 块芯片平均),以基准计。结果写 --out/<运行名>.json,每做完一个点就写一次。
+wta 轴(2026-12-21):输出头不用 ADC,改成赢者通吃,每一列一个静态失调,大小以该模型理想电路上 ADC 的平均满量程为单位(结果里的 wta_ref);
+adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_int4.py 的 Errors)。
 """
 import argparse
 import json
@@ -28,6 +30,7 @@ from experiments.beam_eval import eval_sets, load_model                       # 
 from experiments.circuit_int4 import evaluate_chip, summarise                 # noqa: E402
 from experiments.convert_lab import get_device, load_env                      # noqa: E402
 from toy_demo.circuit_int4 import CONFIGS, IDEAL, Int4CircuitLM               # noqa: E402
+from toy_demo.data import split_inputs_targets                                 # noqa: E402
 from toy_demo.train import teacher_forced_metrics                             # noqa: E402
 
 N1 = CONFIGS["N1_full"]
@@ -60,6 +63,9 @@ AXES = {
     "gain_hi": ([1.01, 1.02, 1.03, 1.04, 1.05, 1.07],
                 lambda v: replace(N1, gain=v), lambda v: replace(IDEAL, gain=v, side=True)),
     "adc": ([8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v), lambda v: replace(IDEAL, adc_bits=v)),
+    "adct": ([8, 7, 6, 5, 4, 3], lambda v: replace(N1, adc_bits=v, adc_fs="top"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="top")),
+    "wta": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
+            lambda v: replace(N1, wta=v), lambda v: replace(IDEAL, wta=v)),
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
@@ -89,6 +95,20 @@ def variant_fields(spec):
     for v in (spec.split("+") if spec else []):
         out.update(VARIANTS[v])
     return out
+
+
+@torch.no_grad()
+def head_scale(ckt, tokens, chunk=1024):
+    """理想电路上输出头读数的尺度(有目标的位置):每次读出最大绝对值的平均(ADC 的平均满量程)和最大的 logit 的平均。"""
+    s_abs = s_top = 0.0
+    n = 0
+    for i in range(0, tokens.shape[0], chunk):
+        inputs, targets, mask = split_inputs_targets(tokens[i:i + chunk].to(ckt.device))
+        y = ckt(inputs)[mask].double()
+        s_abs += y.abs().amax(-1).sum().item()
+        s_top += y.amax(-1).sum().item()
+        n += y.shape[0]
+    return dict(fs_mean=s_abs / n, top1_mean=s_top / n, n=n)
 
 
 def with_ref(summary, ref):
@@ -123,7 +143,14 @@ def main(argv=None):
 
     m, cfg, info, packed = build(args.run)
     sets = eval_sets(sl, cfg)
-    go = lambda model, pk, e, seed: evaluate_chip(Int4CircuitLM(model, pk, e, seed), sl, cfg, demo, sets, tokens)
+    wta_ref = {}
+
+    def go(model, pk, e, seed):
+        if e.wta is None:
+            return evaluate_chip(Int4CircuitLM(model, pk, e, seed), sl, cfg, demo, sets, tokens)
+        r = evaluate_chip(Int4CircuitLM(model, pk, e, seed, wta_ref=wta_ref["fs_mean"]), sl, cfg, demo, sets, tokens)
+        return dict(r, ppl=None)                            # 赢者通吃只给出 one-hot,困惑度没有意义
+
     ideal = go(m, packed, IDEAL, 0)
     soft = teacher_forced_metrics(m, tokens, chunk=1024)["token_acc"]
     if abs(soft - ideal["token_acc"]) > 1e-4:
@@ -143,7 +170,14 @@ def main(argv=None):
     axes = sorted(set(prev) | set(args.axes.split(","))) if args.axes and prev is not None else None
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
-    for name, (axis, v, e) in stress_jobs(args.axes.split(",") if args.axes else None).items():
+    jobs = stress_jobs(args.axes.split(",") if args.axes else None)
+    if any(e.wta is not None for _, _, e in jobs.values()):
+        wta_ref.update(head_scale(Int4CircuitLM(m, packed, IDEAL, 0), tokens))
+        old = res.get("wta_ref")
+        if old and abs(old["fs_mean"] - wta_ref["fs_mean"]) > 1e-6 * wta_ref["fs_mean"]:
+            raise RuntimeError(f"{out} 里的 wta_ref {old} 和现在算的 {wta_ref} 不一样,不能续跑")
+        res["wta_ref"] = dict(wta_ref)
+    for name, (axis, v, e) in jobs.items():
         e = replace(e, **extra)
         if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
             have = res["rows"][name]["errors"]

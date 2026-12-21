@@ -25,8 +25,10 @@ ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", 
          "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
-PCT = {"prog", "read", "thr", "state", "offset", "stuck"}
-DECREASING = {"gain_lo", "adc"}                 # 数值越小误差越大的轴
+# 2026-12-21 加的两条输出头的轴,只在 --show 点名时列出(默认的表不变)
+EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"], ["adct_alone", "wta_alone"]
+PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta"}
+DECREASING = {"gain_lo", "adc", "adct"}         # 数值越小误差越大的轴
 
 
 def load(eval_dir):
@@ -123,7 +125,7 @@ def fmt(axis, v):
     base = axis.removesuffix("_alone")
     if base in PCT:
         return f"{100 * v:g}%"
-    if base == "adc":
+    if base in ("adc", "adct"):
         return f"{v:g} 位"
     return f"{v:g}"
 
@@ -206,9 +208,10 @@ def main(argv=None):
     lines = load(args.eval)
     keys = sorted(lines)
     pick = args.show.split(",") if args.show else None
-    show = [a for a in SHOW if not pick or a in pick]
-    alone = [a for a in ALONE if not pick or a in pick]
-    per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "rram1d", "stuck"] if not pick or a in pick]
+    show = [a for a in SHOW if not pick or a in pick] + [a for a in EXTRA_SHOW if pick and a in pick]
+    alone = [a for a in ALONE if not pick or a in pick] + [a for a in EXTRA_ALONE if pick and a in pick]
+    per_axis = [a for a in ["all", "prog", "prog_alone", "pcm", "rram1s", "rram1d", "stuck"] if not pick or a in pick] + \
+        [a for a in EXTRA_SHOW + EXTRA_ALONE if pick and a in pick]
     parts = [f"# {args.title}(experiments/stress4_tables.py 生成)", "",
              "上限 = 所有种子都过判据(以基准计)的最后一档,且之前的档都过;\"<x\" = 第一档就不过;\"≥x\" = 网格最高一档也过,真上限更高;\"不起作用\" = 这条轴的每一档逐芯片结果完全一样(这项误差在这条线上不存在,或整个网格都没到它起作用的大小,例如 T = 4 只开比较器失调时取整阈值 0.5/4 = 12.5% 在 8% 之上);\"…\" = 还没跑完;\"—\" = 这条线没跑这条轴;逐档的表里 \"·\" = 前面已经不过,这一档没跑(报告用芯片上编程误差 6% 以上的档是后加的,只给 prog 或 prog_alone 在 5% 还过的文件跑,所以有的线只有部分种子有这几档,格子里注明;复核时 4 倍训练和新模型的文件跑了整个网格)。", "",
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]

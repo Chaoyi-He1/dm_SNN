@@ -28,7 +28,11 @@ class Errors:
     thr_sigma 是神经元阈值的静态失配;side = True 时嵌入表与门的 crossbar 也加误差。
     嵌入表单独映射:总是铺满电导窗、用完整读窗,所以 mapping 不影响它,它的读噪声是 emb_read_noise(None = 同 read_noise)。
     stuck 是坏点比例(突触、输出头,side 时含嵌入表与门);gain 是突触、门 crossbar 共同的增益(整体漂移);
-    adc_bits 是输出头 ADC 的位数(满量程取该次读出的最大绝对值,None = 理想)。
+    adc_bits 是输出头 ADC 的位数(None = 理想);adc_fs 是它的满量程:"abs" = 该次读出的最大绝对值,
+    "top" = 该次读出最大的 logit(更负的截到 -满量程;最大的 logit ≤ 0 时退回 "abs")。
+    wta:输出头不用 ADC,改成模拟的赢者通吃电路,直接给出最大的那一列(one-hot);每一列一个静态失调(每块芯片固定,高斯),
+    标准差 = wta × wta_ref(Int4CircuitLM 的参数,压力测试里取该模型理想电路上每次读出最大绝对值的平均,即 ADC 的平均满量程)。
+    None = 不用。不能和 adc_bits 同时用;输出是 one-hot,困惑度没有意义。
     pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
@@ -45,6 +49,8 @@ class Errors:
     stuck: float = 0.0
     gain: float = 1.0
     adc_bits: int | None = None
+    adc_fs: str = "abs"
+    wta: float | None = None
     pairs: int = 1
     stuck_comp: bool = False
     emb_exact: bool = False
@@ -104,8 +110,12 @@ class NoisyGates:
 
 
 class Int4CircuitLM:
-    def __init__(self, model, packed=None, errors=IDEAL, seed=0):
+    def __init__(self, model, packed=None, errors=IDEAL, seed=0, wta_ref=None):
         e, self.errors, self.seed = errors, errors, seed
+        if e.adc_fs not in ("abs", "top"):
+            raise ValueError(e.adc_fs)
+        if e.wta is not None and (e.adc_bits is not None or wta_ref is None):
+            raise ValueError("wta 不能和 adc_bits 同时用,而且要给 wta_ref")
         self.device, self.vocab = model.device, model.vocab
         steps = code_steps(model, packed)
         counter = [seed * 1_000_003]
@@ -161,6 +171,10 @@ class Int4CircuitLM:
                 table = torch.round(self.q_emb(table) * self.T)
                 steps["emb.weight"] = (1.0, self.T)
             self.emb_xb = CrossbarModel(table, **xkw("emb.weight", on=e.side and not e.emb_exact))
+            self.wta_offset = None
+            if e.wta is not None:                               # 最后取种子:同一块芯片的其余误差和不用赢者通吃时完全一样
+                g = torch.Generator(device=self.device).manual_seed(next_seed())
+                self.wta_offset = torch.randn(self.vocab, generator=g, device=self.device) * (e.wta * float(wta_ref))
 
     def _embed(self, tok):
         e = self.emb_xb.noisy(self.emb_xb.W_eff[tok])
@@ -172,8 +186,18 @@ class Int4CircuitLM:
     def _adc(self, y):
         if self.errors.adc_bits is None:
             return y
-        lsb = y.abs().amax(-1, keepdim=True).clamp(min=1e-12) / (2 ** (self.errors.adc_bits - 1) - 1)
-        return torch.round(y / lsb) * lsb
+        n = 2 ** (self.errors.adc_bits - 1) - 1
+        fs = y.abs().amax(-1, keepdim=True)
+        if self.errors.adc_fs == "top":
+            top = y.amax(-1, keepdim=True)
+            fs = torch.where(top > 0, top, fs)
+        lsb = fs.clamp(min=1e-12) / n
+        return torch.clamp(torch.round(y / lsb), -n, n) * lsb
+
+    def _wta(self, y):
+        """赢者通吃:加上每一列的静态失调后最大的那一列为 1,其余为 0。"""
+        win = (y + self.wta_offset).argmax(-1)
+        return torch.nn.functional.one_hot(win, y.shape[-1]).to(y.dtype)
 
     def init_state(self, B, device=None):
         return [sim.init_state(B, self.device) for sim in self.sims]
@@ -185,7 +209,8 @@ class Int4CircuitLM:
         for i, sim in enumerate(self.sims):
             h, st[i], rec = sim.step(h, st[i], record=record)
             recs.append(rec)
-        return self._adc(self.head_xb(h if self.head_cmp is None else self.head_cmp(h))), st, recs
+        y = self.head_xb(h if self.head_cmp is None else self.head_cmp(h))
+        return (self._adc(y) if self.wta_offset is None else self._wta(y)), st, recs
 
     @torch.no_grad()
     def forward(self, tokens):
