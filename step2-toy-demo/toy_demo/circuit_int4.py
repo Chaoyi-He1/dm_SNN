@@ -36,6 +36,7 @@ class Errors:
     pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
     r_wire:行线和位线每过一个单元的线电阻(Ω,配 G_on = 100 µS;0 = 理想导线);tile:每个矩阵切成 tile × tile 个单元的小块(0 = 不切);
     tile_cal:每块的每个输出校准一次增益。突触和输出头都加,side 时嵌入表和门也加;见 snn_spec.circuit.wired_codes。
+    不输入的行默认接 0 V;emb_open:嵌入表一次只选一行,其余行断开(只影响线电阻)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -59,6 +60,7 @@ class Errors:
     r_wire: float = 0.0
     tile: int = 0
     tile_cal: bool = False
+    emb_open: bool = False
 
 
 IDEAL = Errors()
@@ -142,7 +144,7 @@ class Int4CircuitLM:
             if e.stuck_comp:
                 kw["stuck_comp"] = True
             if e.r_wire or e.tile_cal:
-                kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb)
+                kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb, one_row=emb and e.emb_open)
             return kw
 
         def neuron(thr, leak, ternary, levels=1):

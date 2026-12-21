@@ -11,7 +11,8 @@
 判据仍是 token 准确率掉 ≤ 0.5、整句背对率掉 ≤ 2 个百分点(10 块芯片平均),以基准计。结果写 --out/<运行名>.json,每做完一个点就写一次。
 wta 轴(2026-12-21):输出头不用 ADC,改成赢者通吃,每一列一个静态失调,大小以该模型理想电路上 ADC 的平均满量程为单位(结果里的 wta_ref);
 adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_int4.py 的 Errors)。
-w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照)。
+w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
+ 末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 """
 import argparse
 import json
@@ -69,15 +70,16 @@ AXES = {
             lambda v: replace(N1, wta=v), lambda v: replace(IDEAL, wta=v)),
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
-    **{f"w{n}{'c' if cal else ''}": (([0.0] if cal else []) + [0.1, 0.2, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0],
-                                     lambda v, n=n, cal=cal: replace(N1, r_wire=v, tile=n, tile_cal=cal),
-                                     lambda v, n=n, cal=cal: replace(IDEAL, side=True, r_wire=v, tile=n, tile_cal=cal))
-       for cal in (False, True) for n in (32, 64, 128, 256)},
+    **{f"w{n}{'c' if cal else ''}{'o' if op else ''}": (
+        ([0.0] if cal else []) + [0.1, 0.2, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0],
+        lambda v, n=n, cal=cal, op=op: replace(N1, r_wire=v, tile=n, tile_cal=cal, emb_open=op),
+        lambda v, n=n, cal=cal, op=op: replace(IDEAL, side=True, r_wire=v, tile=n, tile_cal=cal, emb_open=op))
+       for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
 
-def stress_jobs(axes=None):
+def stress_jobs(axes=None, alone_too=True):
     """{点的名字: (轴, 大小, Errors)};点的名字是 "<轴>=<大小>" 或 "<轴>_alone=<大小>"。"""
     out = {}
     for axis, (values, in_n1, alone) in AXES.items():
@@ -85,7 +87,7 @@ def stress_jobs(axes=None):
             continue
         for v in values:
             out[f"{axis}={v}"] = (axis, v, in_n1(v))
-            if alone is not None:
+            if alone is not None and alone_too:
                 out[f"{axis}_alone={v}"] = (f"{axis}_alone", v, alone(v))
     return out
 
@@ -140,6 +142,7 @@ def main(argv=None):
     ap.add_argument("--out", default="results/stress/eval")
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
     ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
+    ap.add_argument("--no-alone", action="store_true", help="不跑只开这一项的点(复核用)")
     args = ap.parse_args(argv)
     torch.set_num_threads(1)
     dev = get_device()
@@ -180,7 +183,7 @@ def main(argv=None):
     axes = sorted(set(prev) | set(args.axes.split(","))) if args.axes and prev is not None else None
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
-    jobs = stress_jobs(args.axes.split(",") if args.axes else None)
+    jobs = stress_jobs(args.axes.split(",") if args.axes else None, not args.no_alone)
     if any(e.wta is not None for _, _, e in jobs.values()):
         wta_ref.update(head_scale(Int4CircuitLM(m, packed, IDEAL, 0), tokens))
         old = res.get("wta_ref")

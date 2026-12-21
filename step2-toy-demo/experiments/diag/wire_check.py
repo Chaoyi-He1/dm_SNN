@@ -5,7 +5,8 @@
 spice:用另写的稠密节点方程(numpy)按 SPICE 测试台的接法(每个权重两条行线 ±V、共用一条位线)重算 16 × 16 阵列的线电阻扫描,
        和仓库里 ngspice 的结果(step1-spiking-layer/results/spice-crossbar.json)比。权重和输入用同一个随机种子重新生成。
 gated:芯片评估里不输入的行保持 0 V、仍接着(网络是线性的)。这里换成不输入的行断开(选通管关断),用理想电路上的真实输入抽样,
-       每个读窗单独精确解,比两种接法的列输出差多少(以理想输出的均方根为 1)。
+       每个读窗单独精确解,比两种接法的列输出差多少(以理想输出的均方根为 1)。只看每个矩阵离钳位和驱动最近的那一块。
+       嵌入表一次只有一行有输入:按抽样位置的 token 取行,断开的接法用 solve_wires_one_row 精确解。
 """
 import json
 import os
@@ -21,7 +22,7 @@ sys.path.insert(0, str(STEP2))
 
 from experiments.beam_eval import load_model                      # noqa: E402
 from experiments.convert_lab import get_device, load_env           # noqa: E402
-from snn_spec.circuit import G_OFF_RATIO, G_WINDOW, CrossbarModel, solve_wires   # noqa: E402
+from snn_spec.circuit import G_OFF_RATIO, G_WINDOW, CrossbarModel, solve_wires, wired_codes   # noqa: E402
 from toy_demo.circuit_int4 import IDEAL, Int4CircuitLM, code_steps             # noqa: E402
 from toy_demo.data import split_inputs_targets                     # noqa: E402
 
@@ -115,7 +116,11 @@ def gated(run, sizes=(64, 128), rs=(1.0, 3.0), n_pos=48):
             g0 = 7 * G_OFF_RATIO
             G = torch.stack((c.clamp(min=0) + g0, (-c).clamp(min=0) + g0), -1).flatten(1)
             xx = x[:, :rows].flip(1)
-            cnt = torch.round(xx.abs() * T)                        # 每行这个 token 的脉冲数;第 t 个读窗里脉冲数 > t 的行有输入
+            # 每行这个 token 的脉冲数(W2 的输入是两个脉冲数的乘积,单位 1/T²);第 t 个读窗里脉冲数 > t 的行有输入
+            q = xx.abs() * (T * T if name.endswith("W2") else T)
+            cnt = torch.round(q)
+            if (q - cnt).abs().max() > 1e-3:
+                raise RuntimeError(f"{name}: 输入不是整数个脉冲")
             win = torch.stack([(cnt > t).double() * xx.sign() for t in range(int(cnt.max()))], 1).flatten(0, 1)
             win = win[win.abs().sum(1) > 0]
             for r in rs:
@@ -128,6 +133,20 @@ def gated(run, sizes=(64, 128), rs=(1.0, 3.0), n_pos=48):
                 rms = lambda a: a.pow(2).mean().sqrt().item()
                 out[f"{name} S={S} r={r}"] = dict(windows=len(win), active_rows=on.sum(1).mean().item(), ir_drop=rms(lin - ideal) / rms(ideal),
                                                   gated_minus_linear=rms(gate - lin) / rms(ideal), gated_drop=rms(gate - ideal) / rms(ideal))
+    # 嵌入表:码用它自己的级数(n_full),行 = token
+    ideal, full = ckt.emb_xb.W_eff.double(), int(info["levels"])
+    codes = torch.round(ideal / table["emb.weight"][0])
+    if codes.abs().max() > full or (ideal - codes * table["emb.weight"][0]).abs().max() > 1e-5 * ideal.abs().max():
+        raise RuntimeError("emb")
+    tok = inputs[mask]
+    g0 = full * G_OFF_RATIO
+    for S in sizes:
+        for r in rs:
+            sim = {o: wired_codes((codes.T.clamp(min=0) + g0), ((-codes).T.clamp(min=0) + g0), r, full, S, None, o).T[tok] for o in (False, True)}
+            c = codes[tok]
+            rms = lambda a: a.pow(2).mean().sqrt().item()
+            out[f"emb S={S} r={r}"] = dict(windows=len(tok), active_rows=1.0, ir_drop=rms(sim[False] - c) / rms(c),
+                                           gated_minus_linear=rms(sim[True] - sim[False]) / rms(c), gated_drop=rms(sim[True] - c) / rms(c))
     return out
 
 

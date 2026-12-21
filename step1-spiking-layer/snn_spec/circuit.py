@@ -311,10 +311,27 @@ def solve_wires(K):
     return out
 
 
-def wired_codes(g_p, g_n, r, n_full, tile, codes=None):
+def solve_wires_one_row(K):
+    """同 solve_wires,但一次只有一行有输入、其余行断开(选通管关断)。每行各是一条电阻梯子:行线上每过一个单元一段 r,
+    每个单元串上它到钳位点的那段位线(最后一行 1 段,第 0 行 M 段)再接 0 V。逐列递推,精确。"""
+    K = K.double()
+    M, N = K.shape[-2:]
+    b = K / (1.0 + K * torch.arange(M, 0, -1, dtype=K.dtype, device=K.device)[:, None])      # 单元 + 位线的导纳
+    Y = [None] * N                                           # 从第 j 列的行节点往右看(含本列)的导纳
+    for j in range(N - 1, -1, -1):
+        Y[j] = b[..., j] if j == N - 1 else b[..., j] + Y[j + 1] / (1.0 + Y[j + 1])
+    out, u = torch.empty_like(K), 1.0
+    for j in range(N):
+        u = u / (1.0 + Y[j])
+        out[..., j] = b[..., j] * u
+    return out
+
+
+def wired_codes(g_p, g_n, r, n_full, tile, codes=None, one_row=False):
     """线电阻下的等效码(以一级 ΔG 为单位)。g_p、g_n: [输出, 输入] 两只器件的电导(ΔG 为单位);r:每个单元的线电阻(Ω)。
     一个权重占行线上相邻的两列(正、负各一条位线)。切成 tile × tile 个单元的小块(0 = 不切),各块独立,按行切开的几块电流相加。
-    codes(名义码)给出时做增益校准:每块的每个输出除以"实际对名义"的回归斜率(输入各行等方差、不相关)。"""
+    codes(名义码)给出时做增益校准:每块的每个输出除以"实际对名义"的回归斜率(输入各行等方差、不相关)。
+    one_row:一次只有一行有输入、其余行断开(见 solve_wires_one_row);默认其余行接 0 V。"""
     n_out, n_in = g_p.shape
     if tile and tile % 2:
         raise ValueError("tile 要是偶数(一个权重占两列)")
@@ -327,7 +344,7 @@ def wired_codes(g_p, g_n, r, n_full, tile, codes=None):
     k = float(r) * G_WINDOW / float(n_full)
     if k > 0:
         phys = torch.stack((gp, gn), -1).flatten(-2).flatten(0, 1)          # [块, 行, 2 × 输出]
-        w = (solve_wires(phys * k) / k).reshape(chunks_i, chunks_o, rows, cols, 2)
+        w = ((solve_wires_one_row if one_row else solve_wires)(phys * k) / k).reshape(chunks_i, chunks_o, rows, cols, 2)
         w = w[..., 0] - w[..., 1]
     else:
         w = gp - gn
@@ -353,10 +370,11 @@ class CrossbarModel:
     pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。
     stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。
     r_wire(Ω / 单元)、tile、tile_cal:导线电阻、切块和增益校准,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
-    by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。"""
+    by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。
+    one_row = True:一次只有一行有输入、其余行断开(只影响线电阻)。"""
 
     def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
-                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False):
+                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
@@ -374,7 +392,7 @@ class CrossbarModel:
                     g0 = n_full * G_OFF_RATIO
                     g_p, g_n = n.clamp(min=0) + g0, (-n).clamp(min=0) + g0
                 t = (lambda a: a.T) if by_input else (lambda a: a)
-                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None)) * step
+                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row)) * step
             elif sigma_g or stuck:                           # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
                 n, k = W / step, int(pairs)
                 W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)

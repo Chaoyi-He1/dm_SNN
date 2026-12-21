@@ -25,8 +25,8 @@ ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", 
          "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
-# 2026-12-21 加的两条输出头的轴和导线电阻的轴(w<S>、w<S>c,单位 Ω / 单元),只在 --show 点名时列出(默认的表不变)
-WIRE = [f"w{n}{c}" for c in ("", "c") for n in (32, 64, 128, 256)]
+# 2026-12-21 加的两条输出头的轴和导线电阻的轴(w<S>、w<S>c、末尾再带 o 的,单位 Ω / 单元),只在 --show 点名时列出(默认的表不变)
+WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)]
 EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + WIRE, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in WIRE]
 PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta"}
 DECREASING = {"gain_lo", "adc", "adct"}         # 数值越小误差越大的轴

@@ -260,6 +260,17 @@ def test_wire_resistance_matches_nodal_equations():
             ref = _nodal((a.T.numpy() * dg)[::-1], (b.T.numpy() * dg)[::-1], 50.0)[::-1].T / dg
             assert np.abs(w[o0:o0 + 2, i0:i0 + 4].numpy() - ref).max() < 1e-9 * np.abs(ref).max()
     assert torch.allclose(wired_codes(g_p, g_n, 0.0, 7, 4), g_p - g_n, atol=1e-14)
+    # 一次只有一行有输入、其余行断开:独立方程里把其余行的器件去掉,逐行解
+    for r, tile, blocks in ((1.0, 0, [(slice(0, 6), slice(0, 5))]), (300.0, 0, [(slice(0, 6), slice(0, 5))]),
+                            (50.0, 4, [(slice(i, i + 4), slice(o, o + 2)) for i in (0, 4) for o in (0, 2, 4)])):
+        w = wired_codes(g_p, g_n, r, 7, tile, one_row=True)
+        for si, so in blocks:
+            a, b = g_p[so, si].T.numpy() * dg, g_n[so, si].T.numpy() * dg
+            for i in range(len(a)):
+                keep = np.zeros((len(a), 1)); keep[i] = 1.0
+                ref = _nodal((a * keep)[::-1], (b * keep)[::-1], r)[::-1][i] / dg
+                assert np.abs(w[so, si][:, i].numpy() - ref).max() < 1e-9 * np.abs(ref).max()
+    assert torch.allclose(wired_codes(g_p, g_n, 0.0, 7, 4, one_row=True), g_p - g_n, atol=1e-14)
 
 
 def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
@@ -277,6 +288,11 @@ def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
     e0, e1 = ideal.emb_xb.W_eff, big.emb_xb.W_eff
     on = e0 != 0
     assert e1.shape == e0.shape and (e1[on] / e0[on]).max() < 1.0
+    # 嵌入表没有输入的行断开:只有嵌入表变,而且压降更小
+    opened = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=100.0, tile=16, emb_open=True), seed=3)
+    assert all(torch.equal(a.W_eff, get(opened)[n].W_eff) == (n != "emb") for n, a in get(big).items())
+    on = e0 != 0
+    assert (e0 - opened.emb_xb.W_eff)[on].pow(2).mean() < (e0 - e1)[on].pow(2).mean()
     # 校准后的回归斜率是 1
     cal = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=100.0, tile=0, tile_cal=True), seed=3)
     a, b = ideal.head_xb.W_eff.double(), cal.head_xb.W_eff.double()
