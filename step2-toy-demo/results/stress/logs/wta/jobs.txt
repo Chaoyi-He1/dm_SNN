@@ -1,0 +1,75 @@
+.venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_8k_abs2 --run results/noise4/BR8_s2_abs2_8k --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_nonex4 --run results/stress/train/BR8_s0_none_x4_b64 --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_nonex4 --run results/stress/train/BR8_s1_none_x4_b64 --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_nonex4 --run results/stress/train/BR8_s2_none_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_abs2x4 --run results/stress/train/BR8_s0_abs2_x4_b64 --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_abs2x4 --run results/stress/train/BR8_s1_abs2_x4_b64 --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_abs2x4 --run results/stress/train/BR8_s2_abs2_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_abs3x4 --run results/stress/train/BR8_s0_abs3_x4_b64 --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_abs3x4 --run results/stress/train/BR8_s1_abs3_x4_b64 --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_abs3x4 --run results/stress/train/BR8_s2_abs3_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_abs4x4 --run results/stress/train/BR8_s0_abs4_x4_b64 --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_abs4x4 --run results/stress/train/BR8_s1_abs4_x4_b64 --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_abs4x4 --run results/stress/train/BR8_s2_abs4_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_rram1sx4 --run results/stress/train/BR8_s0_rram1s_x4_b64 --ref results/quant4/BR8_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_rram1sx4 --run results/stress/train/BR8_s1_rram1s_x4_b64 --ref results/quant4/BR8_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_rram1sx4 --run results/stress/train/BR8_s2_rram1s_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s0_4k_none --run results/stress/train/BR8W_s0_int4 --ref results/stress/train/BR8W_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s1_4k_none --run results/stress/train/BR8W_s1_int4 --ref results/stress/train/BR8W_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s2_4k_none --run results/stress/train/BR8W_s2_int4 --ref results/stress/train/BR8W_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s0_abs2x4 --run results/stress/train/BR8W_s0_abs2_x4_b64 --ref results/stress/train/BR8W_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s2_abs2x4 --run results/stress/train/BR8W_s2_abs2_x4_b64 --ref results/stress/train/BR8W_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR15_s0_abs2x4 --run results/stress/train/BR15_s0_abs2_x4_b64 --ref results/stress/train/BR15_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR15_s1_abs2x4 --run results/stress/train/BR15_s1_abs2_x4_b64 --ref results/stress/train/BR15_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR15_s2_abs2x4 --run results/stress/train/BR15_s2_abs2_x4_b64 --ref results/stress/train/BR15_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s0_4k_none --run results/quant4/TC4_s0_int4 --ref results/quant4/TC4_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s1_4k_none --run results/stress/train/TC4_s1_int4 --ref results/stress/train/TC4_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s2_4k_none --run results/stress/train/TC4_s2_int4 --ref results/stress/train/TC4_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s0_abs2x4 --run results/stress/train/TC4_s0_abs2_x4_b64 --ref results/quant4/TC4_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s2_abs2x4 --run results/stress/train/TC4_s2_abs2_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s0_4k_none --run results/stress/train/TC4W_s0_int4 --ref results/stress/train/TC4W_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s1_4k_none --run results/stress/train/TC4W_s1_int4 --ref results/stress/train/TC4W_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s2_4k_none --run results/stress/train/TC4W_s2_int4 --ref results/stress/train/TC4W_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs2x4 --run results/stress/train/TC4W_s1_abs2_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s0_abs2r5x4 --run results/stress/train/TC4_s0_abs2r5_x4_b64 --ref results/quant4/TC4_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s1_abs2r5x4 --run results/stress/train/TC4_s1_abs2r5_x4_b64 --ref results/stress/train/TC4_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s2_abs2r5x4 --run results/stress/train/TC4_s2_abs2r5_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs2r5x4 --run results/stress/train/TC4W_s0_abs2r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs2r5x4 --run results/stress/train/TC4W_s1_abs2r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs2r5x4 --run results/stress/train/TC4W_s2_abs2r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s2_8k_abs2 --run results/noise4/BR8_s2_abs2_8k --ref results/quant4/BR8_s2_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s0_abs2x4 --run results/stress/train/TC4_s0_abs2_x4_b64 --ref results/quant4/TC4_s0_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4_s2_abs2x4 --run results/stress/train/TC4_s2_abs2_x4_b64 --ref results/stress/train/TC4_s2_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s0_abs2x4 --run results/stress/train/BR8W_s0_abs2_x4_b64 --ref results/stress/train/BR8W_s0_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8W_s2_abs2x4 --run results/stress/train/BR8W_s2_abs2_x4_b64 --ref results/stress/train/BR8W_s2_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs2x4 --run results/stress/train/TC4W_s1_abs2_x4_b64 --ref results/stress/train/TC4W_s1_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+.venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name BR8_s2_8k_abs2 --run results/noise4/BR8_s2_abs2_8k --ref results/quant4/BR8_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s0_abs2x4 --run results/stress/train/TC4_s0_abs2_x4_b64 --ref results/quant4/TC4_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s2_abs2x4 --run results/stress/train/TC4_s2_abs2_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs2x4 --run results/stress/train/TC4W_s1_abs2_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name BR8W_s0_abs2x4 --run results/stress/train/BR8W_s0_abs2_x4_b64 --ref results/stress/train/BR8W_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name BR8W_s2_abs2x4 --run results/stress/train/BR8W_s2_abs2_x4_b64 --ref results/stress/train/BR8W_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s0_abs2r5x4 --run results/stress/train/TC4_s0_abs2r5_x4_b64 --ref results/quant4/TC4_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s1_abs2r5x4 --run results/stress/train/TC4_s1_abs2r5_x4_b64 --ref results/stress/train/TC4_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4_s2_abs2r5x4 --run results/stress/train/TC4_s2_abs2r5_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs2r5x4 --run results/stress/train/TC4W_s0_abs2r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs2r5x4 --run results/stress/train/TC4W_s1_abs2r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs2r5x4 --run results/stress/train/TC4W_s2_abs2r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck

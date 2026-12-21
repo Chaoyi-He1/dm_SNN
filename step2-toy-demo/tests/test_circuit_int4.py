@@ -176,3 +176,111 @@ def test_gain_cell_reindex():
     arr = GainCellArray(3, 1, 2, 2)
     arr.reset(torch.arange(12.0).view(3, 1, 2, 2))
     assert torch.equal(arr.reindex(torch.tensor([2, 0])).S[:, 0, 0, 0], torch.tensor([8.0, 0.0]))
+
+
+def test_adc_full_scale_rules_and_winner_take_all_head(cfg, sl):
+    """2026-12-21:原来的 ADC 逐位不变;满量程取最大的 logit;赢者通吃输出头(静态失调、one-hot、不动其余误差的随机数)。"""
+    m, packed = _model("binres", cfg, sl)
+    tok = all_sequences(sl)[:6, :-1]
+    y0 = ci.Int4CircuitLM(m, packed, ci.IDEAL)(tok)
+    for b in (3, 5, 8):                                                 # 原来的公式
+        lsb = y0.abs().amax(-1, keepdim=True).clamp(min=1e-12) / (2 ** (b - 1) - 1)
+        assert torch.equal(ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=b))(tok), torch.round(y0 / lsb) * lsb)
+    yt = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=4, adc_fs="top"))(tok)
+    ya = ci.Int4CircuitLM(m, packed, ci.Errors(adc_bits=4))(tok)
+    top = y0.amax(-1)
+    pos = top > 0
+    assert pos.any()
+    assert torch.allclose(yt.amax(-1)[pos], top[pos]) and (yt[pos] >= -top[pos][:, None] - 1e-6).all()
+    assert max(len(r.unique()) for r in yt[pos]) <= 15 and torch.equal(yt[~pos], ya[~pos])
+    with pytest.raises(ValueError):
+        ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.01, adc_bits=5), wta_ref=1.0)
+    with pytest.raises(ValueError):
+        ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.01))
+    w0 = ci.Int4CircuitLM(m, packed, ci.Errors(wta=0.0), wta_ref=5.0)(tok)          # 失调为 0:就是理想电路的 argmax
+    assert torch.equal(w0.sum(-1), torch.ones_like(w0.sum(-1))) and torch.equal(w0.argmax(-1), y0.argmax(-1))
+    e = replace(ci.N1, wta=0.02)
+    a, b, c, d = (ci.Int4CircuitLM(m, packed, x, seed=s, wta_ref=5.0) for x, s in ((e, 3), (e, 3), (e, 4), (ci.N1, 3)))
+    assert torch.equal(a.wta_offset, b.wta_offset) and not torch.equal(a.wta_offset, c.wta_offset)
+    assert a.wta_offset.shape == (m.vocab,) and 0.05 < a.wta_offset.std().item() < 0.2           # 0.02 × 5 = 0.1
+    for n in ("Wq", "W2"):                                                 # 其余误差和同一块芯片不用赢者通吃时完全一样
+        assert torch.equal(a.sims[0].xb[n].W_eff, d.sims[0].xb[n].W_eff)
+    assert torch.equal(a.head_xb.W_eff, d.head_xb.W_eff) and torch.equal(a.emb_xb.W_eff, d.emb_xb.W_eff)
+    s = replace(e, read_noise=0.0, write_err=0.0, read_err=0.0)            # 只留静态误差,批量和逐句一样
+    ckt = ci.Int4CircuitLM(m, packed, s, seed=4, wta_ref=5.0)
+    prefixes = [r[:3] for r in sl.ids if len(r) > 3][:9]
+    cut = lambda row: row[:row.index(PAD)] if PAD in row else row
+    assert beam_by_length(ckt, prefixes, 1, 8, 0.0, 4) == [cut(greedy_generate(ckt, p, 8)) for p in prefixes]
+
+
+def _nodal(Gp, Gn, r):
+    """独立写的稠密节点方程(numpy):Gp、Gn [行, 权重] 是电导(S)。每行一条行线,单元依次是 +、−、+、−…;
+    行线左端驱动、位线在最后一行之后钳在 0 V。返回 [行, 权重]:该行加 1 V 时正位线减负位线的钳位电流(A)。"""
+    import numpy as np
+    M, K = Gp.shape
+    N = 2 * K
+    G = np.zeros((M, N))
+    G[:, 0::2], G[:, 1::2] = Gp, Gn
+    g, row, bit = 1.0 / r, lambda i, j: i * N + j, lambda i, j: M * N + i * N + j
+    A, rhs = np.zeros((2 * M * N, 2 * M * N)), np.zeros((2 * M * N, M))
+    for i in range(M):
+        for j in range(N):
+            a, b = row(i, j), bit(i, j)
+            A[a, a] += G[i, j]; A[a, b] -= G[i, j]; A[b, b] += G[i, j]; A[b, a] -= G[i, j]
+            A[a, a] += g                                       # 左边一段
+            if j == 0:
+                rhs[a, i] += g
+            else:
+                A[a, row(i, j - 1)] -= g; A[row(i, j - 1), a] -= g; A[row(i, j - 1), row(i, j - 1)] += g
+            A[b, b] += g                                       # 下边一段
+            if i < M - 1:
+                A[b, bit(i + 1, j)] -= g; A[bit(i + 1, j), b] -= g; A[bit(i + 1, j), bit(i + 1, j)] += g
+    v = np.linalg.solve(A, rhs)
+    I = np.stack([v[bit(M - 1, j)] * g for j in range(N)], 1)  # 钳位电流 = 最后一行的位线节点 / r
+    return I[:, 0::2] - I[:, 1::2]
+
+
+def test_wire_resistance_matches_nodal_equations():
+    import numpy as np
+    from snn_spec.circuit import G_WINDOW, wired_codes
+    rng = np.random.default_rng(0)
+    g_p, g_n = torch.tensor(rng.uniform(0, 7.07, (5, 6))), torch.tensor(rng.uniform(0, 7.07, (5, 6)))   # [输出, 输入]
+    dg = G_WINDOW / 7
+    for r in (1.0, 300.0):                                     # 300 Ω 时导线压降很大,检查的不是一阶近似
+        w = wired_codes(g_p, g_n, r, 7, 0)
+        # 行 0 离钳位最近:独立方程里把行倒过来
+        ref = _nodal((g_p.T.numpy() * dg)[::-1], (g_n.T.numpy() * dg)[::-1], r)[::-1].T / dg
+        assert np.abs(w.numpy() - ref).max() < 1e-9 * np.abs(ref).max()
+        assert np.abs(ref - (g_p - g_n).numpy()).max() > 1e-4  # 线电阻确实起作用
+    # 切块:4 × 4 个单元 = 4 行 × 2 个权重,每块各自解,末尾不满的块也对
+    w = wired_codes(g_p, g_n, 50.0, 7, 4)
+    for i0 in (0, 4):
+        for o0 in (0, 2, 4):
+            a, b = g_p[o0:o0 + 2, i0:i0 + 4], g_n[o0:o0 + 2, i0:i0 + 4]
+            ref = _nodal((a.T.numpy() * dg)[::-1], (b.T.numpy() * dg)[::-1], 50.0)[::-1].T / dg
+            assert np.abs(w[o0:o0 + 2, i0:i0 + 4].numpy() - ref).max() < 1e-9 * np.abs(ref).max()
+    assert torch.allclose(wired_codes(g_p, g_n, 0.0, 7, 4), g_p - g_n, atol=1e-14)
+
+
+def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
+    m, packed = _model("binres", cfg, sl)
+    base = ci.Int4CircuitLM(m, packed, ci.N1, seed=3)
+    get = lambda c: {"head": c.head_xb, "emb": c.emb_xb, "gate": c.sims[0].gates.xb["Wa"][0], **c.sims[0].xb}
+    tiny = ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, r_wire=1e-9, tile=16), seed=3)
+    for n, a in get(base).items():                             # 线电阻趋于 0:同一块芯片(编程误差的随机数没有变)
+        assert torch.allclose(a.W_eff, get(tiny)[n].W_eff, atol=1e-5 * a.W_eff.abs().max().item()), n
+        assert torch.equal(a.noisy(torch.ones(3, 5)), get(tiny)[n].noisy(torch.ones(3, 5))), n      # 读噪声的随机数也没变
+    big = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=100.0, tile=16), seed=3)
+    ideal = ci.Int4CircuitLM(m, packed, ci.Errors(side=True), seed=3)
+    assert all(not torch.equal(a.W_eff, get(big)[n].W_eff) for n, a in get(ideal).items() if n != "gate")
+    # 嵌入表:行线是 token。只有一行加电压时电流只会变小,而且沿行线越远掉得越多
+    e0, e1 = ideal.emb_xb.W_eff, big.emb_xb.W_eff
+    on = e0 != 0
+    assert e1.shape == e0.shape and (e1[on] / e0[on]).max() < 1.0
+    # 校准后的回归斜率是 1
+    cal = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=100.0, tile=0, tile_cal=True), seed=3)
+    a, b = ideal.head_xb.W_eff.double(), cal.head_xb.W_eff.double()
+    on = (a ** 2).sum(1) > 0
+    assert torch.allclose(((a * b).sum(1) / (a ** 2).sum(1))[on], torch.ones(int(on.sum()), dtype=torch.float64), atol=1e-5)
+    with pytest.raises(ValueError):
+        ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, r_wire=1.0, tile=16, pairs=2), seed=3)

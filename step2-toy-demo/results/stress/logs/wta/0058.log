@@ -1,0 +1,29 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --axes wta --chips 20 --chip-seed 800 --out results/stress/wta_recheck
+# gpu 0 start 2026-12-21 11:28:12
+BR8_s1_abs2_8k wta=0.001: acc 0.8405 整句 0.983 | 以基准计掉 0.10 / 1.0 过
+BR8_s1_abs2_8k wta_alone=0.001: acc 0.8430 整句 0.998 | 以基准计掉 -0.14 / -0.4 过
+BR8_s1_abs2_8k wta=0.002: acc 0.8404 整句 0.983 | 以基准计掉 0.12 / 1.1 过
+BR8_s1_abs2_8k wta_alone=0.002: acc 0.8426 整句 0.998 | 以基准计掉 -0.11 / -0.4 过
+BR8_s1_abs2_8k wta=0.003: acc 0.8401 整句 0.982 | 以基准计掉 0.14 / 1.1 过
+BR8_s1_abs2_8k wta_alone=0.003: acc 0.8425 整句 0.997 | 以基准计掉 -0.09 / -0.4 过
+BR8_s1_abs2_8k wta=0.005: acc 0.8396 整句 0.982 | 以基准计掉 0.19 / 1.2 过
+BR8_s1_abs2_8k wta_alone=0.005: acc 0.8422 整句 0.997 | 以基准计掉 -0.06 / -0.4 过
+BR8_s1_abs2_8k wta=0.0075: acc 0.8385 整句 0.979 | 以基准计掉 0.31 / 1.4 过
+BR8_s1_abs2_8k wta_alone=0.0075: acc 0.8411 整句 0.997 | 以基准计掉 0.04 / -0.3 过
+BR8_s1_abs2_8k wta=0.01: acc 0.8371 整句 0.975 | 以基准计掉 0.44 / 1.9 过
+BR8_s1_abs2_8k wta_alone=0.01: acc 0.8400 整句 0.996 | 以基准计掉 0.16 / -0.2 过
+BR8_s1_abs2_8k wta=0.015: acc 0.8333 整句 0.962 | 以基准计掉 0.82 / 3.2 不过
+BR8_s1_abs2_8k wta_alone=0.015: acc 0.8364 整句 0.991 | 以基准计掉 0.51 / 0.2 不过
+BR8_s1_abs2_8k wta=0.02: acc 0.8273 整句 0.938 | 以基准计掉 1.43 / 5.5 不过
+BR8_s1_abs2_8k wta_alone=0.02: acc 0.8313 整句 0.981 | 以基准计掉 1.02 / 1.2 不过
+BR8_s1_abs2_8k wta=0.025: acc 0.8200 整句 0.898 | 以基准计掉 2.15 / 9.6 不过
+BR8_s1_abs2_8k wta_alone=0.025: acc 0.8261 整句 0.959 | 以基准计掉 1.54 / 3.5 不过
+BR8_s1_abs2_8k wta=0.03: acc 0.8099 整句 0.837 | 以基准计掉 3.17 / 15.7 不过
+BR8_s1_abs2_8k wta_alone=0.03: acc 0.8186 整句 0.919 | 以基准计掉 2.30 / 7.4 不过
+BR8_s1_abs2_8k wta=0.04: acc 0.7815 整句 0.655 | 以基准计掉 6.01 / 33.9 不过
+BR8_s1_abs2_8k wta_alone=0.04: acc 0.7980 整句 0.773 | 以基准计掉 4.35 / 22.0 不过
+BR8_s1_abs2_8k wta=0.05: acc 0.7399 整句 0.451 | 以基准计掉 10.16 / 54.3 不过
+BR8_s1_abs2_8k wta_alone=0.05: acc 0.7640 整句 0.567 | 以基准计掉 7.75 / 42.7 不过
+BR8_s1_abs2_8k wta=0.06: acc 0.6865 整句 0.287 | 以基准计掉 15.51 / 70.6 不过
+BR8_s1_abs2_8k wta_alone=0.06: acc 0.7182 整句 0.376 | 以基准计掉 12.34 / 61.7 不过
+# rc 0 end 2026-12-21 11:45:39

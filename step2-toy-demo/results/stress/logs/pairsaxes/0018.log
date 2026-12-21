@@ -1,0 +1,21 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes read --chips 20 --chip-seed 600 --out results/stress/recheck
+# gpu 1 start 2026-12-20 11:26:48
+TC4W_s0_abs2_x4_b64 read=0.01: acc 0.8440 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 read_alone=0.01: acc 0.8441 整句 1.000 | 以基准计掉 0.02 / -0.0 过
+TC4W_s0_abs2_x4_b64 read=0.02: acc 0.8433 整句 1.000 | 以基准计掉 0.09 / -0.0 过
+TC4W_s0_abs2_x4_b64 read_alone=0.02: acc 0.8436 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s0_abs2_x4_b64 read=0.03: acc 0.8424 整句 1.000 | 以基准计掉 0.18 / -0.0 过
+TC4W_s0_abs2_x4_b64 read_alone=0.03: acc 0.8424 整句 1.000 | 以基准计掉 0.18 / -0.0 过
+TC4W_s0_abs2_x4_b64 read=0.04: acc 0.8413 整句 1.000 | 以基准计掉 0.30 / -0.0 过
+TC4W_s0_abs2_x4_b64 read_alone=0.04: acc 0.8414 整句 1.000 | 以基准计掉 0.29 / -0.0 过
+TC4W_s0_abs2_x4_b64 read=0.05: acc 0.8396 整句 0.999 | 以基准计掉 0.46 / 0.0 过
+TC4W_s0_abs2_x4_b64 read_alone=0.05: acc 0.8400 整句 1.000 | 以基准计掉 0.42 / 0.0 过
+TC4W_s0_abs2_x4_b64 read=0.06: acc 0.8379 整句 0.999 | 以基准计掉 0.63 / 0.1 不过
+TC4W_s0_abs2_x4_b64 read_alone=0.06: acc 0.8381 整句 0.999 | 以基准计掉 0.62 / 0.1 不过
+TC4W_s0_abs2_x4_b64 read=0.07: acc 0.8363 整句 0.996 | 以基准计掉 0.80 / 0.4 不过
+TC4W_s0_abs2_x4_b64 read_alone=0.07: acc 0.8365 整句 0.997 | 以基准计掉 0.78 / 0.2 不过
+TC4W_s0_abs2_x4_b64 read=0.08: acc 0.8342 整句 0.991 | 以基准计掉 1.00 / 0.8 不过
+TC4W_s0_abs2_x4_b64 read_alone=0.08: acc 0.8346 整句 0.994 | 以基准计掉 0.97 / 0.6 不过
+TC4W_s0_abs2_x4_b64 read=0.1: acc 0.8286 整句 0.962 | 以基准计掉 1.56 / 3.7 不过
+TC4W_s0_abs2_x4_b64 read_alone=0.1: acc 0.8294 整句 0.969 | 以基准计掉 1.49 / 3.0 不过
+# rc 0 end 2026-12-20 11:50:34

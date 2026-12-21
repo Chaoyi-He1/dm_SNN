@@ -1,0 +1,143 @@
+"""线电阻模型的两项核对(设计 docs/superpowers/specs/2026-12-18-stress-4bit-design.md,2026-12-21 13:20 PT 补充)。
+
+    .venv/bin/python experiments/diag/wire_check.py          写 results/stress/wire/check.json
+
+spice:用另写的稠密节点方程(numpy)按 SPICE 测试台的接法(每个权重两条行线 ±V、共用一条位线)重算 16 × 16 阵列的线电阻扫描,
+       和仓库里 ngspice 的结果(step1-spiking-layer/results/spice-crossbar.json)比。权重和输入用同一个随机种子重新生成。
+gated:芯片评估里不输入的行保持 0 V、仍接着(网络是线性的)。这里换成不输入的行断开(选通管关断),用理想电路上的真实输入抽样,
+       每个读窗单独精确解,比两种接法的列输出差多少(以理想输出的均方根为 1)。
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+STEP2 = Path(__file__).resolve().parents[2]
+os.chdir(STEP2)
+sys.path.insert(0, str(STEP2))
+
+from experiments.beam_eval import load_model                      # noqa: E402
+from experiments.convert_lab import get_device, load_env           # noqa: E402
+from snn_spec.circuit import G_OFF_RATIO, G_WINDOW, CrossbarModel, solve_wires   # noqa: E402
+from toy_demo.circuit_int4 import IDEAL, Int4CircuitLM, code_steps             # noqa: E402
+from toy_demo.data import split_inputs_targets                     # noqa: E402
+
+RUNS = {"BR8_8k_abs2": "results/noise4/BR8_s0_abs2_8k", "TC4_abs2x4": "results/stress/train/TC4_s0_abs2_x4_b64"}
+
+
+def nodal_shared_bitline(Gp, Gn, V, r):
+    """SPICE 测试台的接法:Gp、Gn [列, 行];行 i 有 +V_i 和 −V_i 两条行线(各从左端驱动),第 j 列的两只器件接同一条位线,
+    位线从行 0 往下、在最后一行之后钳在 0 V。V [窗, 行]。返回 [窗, 列] 的钳位电流。"""
+    N, M = Gp.shape
+    p, m, b = (lambda i, j: i * N + j), (lambda i, j: M * N + i * N + j), (lambda i, j: 2 * M * N + i * N + j)
+    A, rhs, g = np.zeros((3 * M * N, 3 * M * N)), np.zeros((3 * M * N, len(V))), 1.0 / r
+
+    def link(a, c, y):
+        A[a, a] += y; A[c, c] += y; A[a, c] -= y; A[c, a] -= y
+
+    for i in range(M):
+        for j in range(N):
+            for node, G, s in ((p, Gp, 1.0), (m, Gn, -1.0)):
+                link(node(i, j), b(i, j), G[j, i])
+                if j == 0:
+                    A[node(i, 0), node(i, 0)] += g; rhs[node(i, 0)] += g * s * V[:, i]
+                else:
+                    link(node(i, j), node(i, j - 1), g)
+            if i < M - 1:
+                link(b(i, j), b(i + 1, j), g)
+            else:
+                A[b(i, j), b(i, j)] += g
+    x = np.linalg.solve(A, rhs)
+    return np.stack([x[b(M - 1, j)] * g for j in range(N)], 1)
+
+
+def spice():
+    ref = json.loads((STEP2.parent / "step1-spiking-layer/results/spice-crossbar.json").read_text(encoding="utf-8"))
+    d, L, v = ref["d"], ref["levels"], ref["v_read"]
+    rng = np.random.default_rng(0)                                 # 和 experiments/spice/crossbar.py 的 main 一样的顺序
+    W = rng.normal(0, 0.5, (d, d))
+    xs = np.array([list(rng.integers(-1, 2, d).astype(float)) for _ in range(16)] + [[1.0] * d])
+    w_max = np.abs(W).max()
+    n = np.rint(np.abs(W) / w_max * (L - 1)) * np.sign(W)
+    dG = (ref["g_on"] - ref["g_off"]) / (L - 1)
+    Gp, Gn = ref["g_off"] + np.maximum(n, 0) * dG, ref["g_off"] + np.maximum(-n, 0) * dG
+    I0 = xs @ (Gp - Gn).T * v
+    to_u = ref["t_int"] / 1e-11                                    # 积分电容 10 pF
+    out = {}
+    for rl, s in ref["r_line_sweep_R_mode"].items():
+        if float(rl) == 0:
+            continue
+        I = nodal_shared_bitline(Gp, Gn, xs * v, float(rl))
+        out[rl] = dict(nodal=float(np.abs(I - I0).max() * to_u), ngspice=s["u_max_abs_err"])
+    return dict(what="积分电压的最大绝对误差(V)", ngspice_numerical_floor=ref["r_line_sweep_R_mode"]["0.0"]["u_max_abs_err"], rows=out)
+
+
+@torch.no_grad()
+def gated(run, sizes=(64, 128), rs=(1.0, 3.0), n_pos=48):
+    dev = get_device()
+    _, sl, _, tokens = load_env()
+    m, _, info = load_model(Path(run) / "model.pt", sl, dev)
+    packed = torch.load(Path(run) / "int4.pt", map_location="cpu")
+    ckt = Int4CircuitLM(m, packed, IDEAL, 0)
+    T, seen = int(info["levels"]), {}
+    call = CrossbarModel.__call__
+    names = {id(x): f"blocks.{i}.{n}" for i, s in enumerate(ckt.sims) for n, x in s.xb.items()} | {id(ckt.head_xb): "head"}
+
+    def spy(self, x):
+        if id(self) in names:
+            seen.setdefault(names[id(self)], []).append(x.clone())
+        return call(self, x)
+
+    inputs, _, mask = split_inputs_targets(tokens[:256].to(dev))
+    CrossbarModel.__call__ = spy
+    try:
+        ckt(inputs)
+    finally:
+        CrossbarModel.__call__ = call
+    table = code_steps(m, packed)
+    steps = {f"blocks.{i}.{n}": table[f"blocks.{i}.{'attn' if n in ('Wq', 'Wo') else 'ffn'}.{n}.weight"][0] for i in range(2)
+             for n in ("Wq", "Wo", "W1", "W2")} | {"head": table["head.weight"][0]}
+    pick = torch.Generator().manual_seed(0)
+    out = {}
+    for name in steps:
+        x = torch.stack(seen[name], 1)[mask]                       # [位置, 行]
+        x = x[torch.randperm(len(x), generator=pick)[:n_pos].to(dev)].double()
+        W = (ckt.head_xb if name == "head" else ckt.sims[int(name[7])].xb[name[9:]]).W_eff.double()
+        codes = torch.round(W / steps[name])                       # 理想电路:W = 码 × step
+        if codes.abs().max() > 7 or (W - codes * steps[name]).abs().max() > 1e-5 * W.abs().max():
+            raise RuntimeError(name)
+        for S in sizes:
+            rows, outs = min(S, x.shape[1]), min(S // 2, W.shape[0])
+            c = codes[:outs, :rows].T.flip(0)                      # 第 0 行离钳位最近,放到最后
+            g0 = 7 * G_OFF_RATIO
+            G = torch.stack((c.clamp(min=0) + g0, (-c).clamp(min=0) + g0), -1).flatten(1)
+            xx = x[:, :rows].flip(1)
+            cnt = torch.round(xx.abs() * T)                        # 每行这个 token 的脉冲数;第 t 个读窗里脉冲数 > t 的行有输入
+            win = torch.stack([(cnt > t).double() * xx.sign() for t in range(int(cnt.max()))], 1).flatten(0, 1)
+            win = win[win.abs().sum(1) > 0]
+            for r in rs:
+                k = r * G_WINDOW / 7
+                sg = lambda y: y[..., 0::2] - y[..., 1::2]
+                lin = win @ sg(solve_wires((G * k)[None])[0] / k)
+                on = win.abs()
+                gate = torch.cat([sg(torch.einsum("bm,bmn->bn", w, solve_wires(G * k * o[..., None]) / k)) for w, o in zip(win.split(256), on.split(256))])
+                ideal = win @ sg(G)
+                rms = lambda a: a.pow(2).mean().sqrt().item()
+                out[f"{name} S={S} r={r}"] = dict(windows=len(win), active_rows=on.sum(1).mean().item(), ir_drop=rms(lin - ideal) / rms(ideal),
+                                                  gated_minus_linear=rms(gate - lin) / rms(ideal), gated_drop=rms(gate - ideal) / rms(ideal))
+    return out
+
+
+if __name__ == "__main__":
+    res = dict(spice=spice())
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    res["gated"] = {k: gated(v) for k, v in RUNS.items()}
+    for k, v in res["gated"].items():
+        for n, s in v.items():
+            print(k, n, {a: round(b, 4) for a, b in s.items()})
+    p = Path("results/stress/wire/check.json")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
