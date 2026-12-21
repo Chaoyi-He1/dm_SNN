@@ -25,8 +25,9 @@ ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", 
          "stuck", "stuck_alone", "gain_lo", "gain_lo_alone", "gain_hi", "gain_hi_alone", "adc", "adc_alone", "pcm", "rram1s", "rram1d"]
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
-# 2026-12-21 加的两条输出头的轴,只在 --show 点名时列出(默认的表不变)
-EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"], ["adct_alone", "wta_alone"]
+# 2026-12-21 加的两条输出头的轴和导线电阻的轴(w<S>、w<S>c,单位 Ω / 单元),只在 --show 点名时列出(默认的表不变)
+WIRE = [f"w{n}{c}" for c in ("", "c") for n in (32, 64, 128, 256)]
+EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + WIRE, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in WIRE]
 PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta"}
 DECREASING = {"gain_lo", "adc", "adct"}         # 数值越小误差越大的轴
 
@@ -127,6 +128,8 @@ def fmt(axis, v):
         return f"{100 * v:g}%"
     if base in ("adc", "adct"):
         return f"{v:g} 位"
+    if base in WIRE:
+        return f"{v:g} Ω"
     return f"{v:g}"
 
 
@@ -217,7 +220,7 @@ def main(argv=None):
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if [a for a in alone if a not in show]:                  # 只开一项的轴都已在上一张表里(例如复核的 prog_alone)就不重复
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
-    own = [a for a in ["all", "prog", "prog_alone", "adct", "wta"] if a in show or a in alone]
+    own = [a for a in ["all", "prog", "prog_alone", "adct", "wta"] + WIRE if a in show or a in alone]
     parts += ["## 基准和理想电路(种子间范围)", "", table_refs(lines, keys), ""]
     if own:
         parts += ["## 以自己的理想电路计的上限(只作参考;判据的数字不变,只是掉幅从这条线自己在理想电路上的结果算起)", "",

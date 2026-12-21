@@ -34,6 +34,8 @@ class Errors:
     标准差 = wta × wta_ref(Int4CircuitLM 的参数,压力测试里取该模型理想电路上每次读出最大绝对值的平均,即 ADC 的平均满量程)。
     None = 不用。不能和 adc_bits 同时用;输出是 one-hot,困惑度没有意义。
     pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
+    r_wire:行线和位线每过一个单元的线电阻(Ω,配 G_on = 100 µS;0 = 理想导线);tile:每个矩阵切成 tile × tile 个单元的小块(0 = 不切);
+    tile_cal:每块的每个输出校准一次增益。突触和输出头都加,side 时嵌入表和门也加;见 snn_spec.circuit.wired_codes。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -54,6 +56,9 @@ class Errors:
     pairs: int = 1
     stuck_comp: bool = False
     emb_exact: bool = False
+    r_wire: float = 0.0
+    tile: int = 0
+    tile_cal: bool = False
 
 
 IDEAL = Errors()
@@ -136,6 +141,8 @@ class Int4CircuitLM:
                 kw["pairs"] = e.pairs
             if e.stuck_comp:
                 kw["stuck_comp"] = True
+            if e.r_wire or e.tile_cal:
+                kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb)
             return kw
 
         def neuron(thr, leak, ternary, levels=1):
