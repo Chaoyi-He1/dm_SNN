@@ -1,0 +1,41 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s0_4k_none --run results/stress/train/BR8W_s0_int4 --ref results/stress/train/BR8W_s0_int4 --axes wta,adct --out results/stress/wta
+# gpu 2 start 2026-12-21 11:02:15
+BR8W_s0_int4 adct=8: acc 0.8438 整句 1.000 | 以基准计掉 0.09 / 0.0 过
+BR8W_s0_int4 adct_alone=8: acc 0.8447 整句 1.000 | 以基准计掉 -0.00 / 0.0 过
+BR8W_s0_int4 adct=7: acc 0.8437 整句 0.999 | 以基准计掉 0.10 / 0.1 过
+BR8W_s0_int4 adct_alone=7: acc 0.8447 整句 1.000 | 以基准计掉 0.00 / 0.0 过
+BR8W_s0_int4 adct=6: acc 0.8437 整句 0.998 | 以基准计掉 0.10 / 0.2 过
+BR8W_s0_int4 adct_alone=6: acc 0.8442 整句 1.000 | 以基准计掉 0.05 / 0.0 过
+BR8W_s0_int4 adct=5: acc 0.8423 整句 0.983 | 以基准计掉 0.24 / 1.7 过
+BR8W_s0_int4 adct_alone=5: acc 0.8431 整句 0.993 | 以基准计掉 0.16 / 0.7 过
+BR8W_s0_int4 adct=4: acc 0.8312 整句 0.847 | 以基准计掉 1.35 / 15.3 不过
+BR8W_s0_int4 adct_alone=4: acc 0.8360 整句 0.897 | 以基准计掉 0.87 / 10.3 不过
+BR8W_s0_int4 adct=3: acc 0.7010 整句 0.211 | 以基准计掉 14.37 / 78.9 不过
+BR8W_s0_int4 adct_alone=3: acc 0.7126 整句 0.244 | 以基准计掉 13.21 / 75.6 不过
+BR8W_s0_int4 wta=0.001: acc 0.8438 整句 1.000 | 以基准计掉 0.09 / 0.0 过
+BR8W_s0_int4 wta_alone=0.001: acc 0.8447 整句 1.000 | 以基准计掉 0.00 / 0.0 过
+BR8W_s0_int4 wta=0.002: acc 0.8437 整句 1.000 | 以基准计掉 0.10 / 0.0 过
+BR8W_s0_int4 wta_alone=0.002: acc 0.8445 整句 1.000 | 以基准计掉 0.02 / 0.0 过
+BR8W_s0_int4 wta=0.003: acc 0.8434 整句 1.000 | 以基准计掉 0.13 / 0.0 过
+BR8W_s0_int4 wta_alone=0.003: acc 0.8443 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+BR8W_s0_int4 wta=0.005: acc 0.8429 整句 0.999 | 以基准计掉 0.18 / 0.1 过
+BR8W_s0_int4 wta_alone=0.005: acc 0.8437 整句 1.000 | 以基准计掉 0.10 / 0.0 过
+BR8W_s0_int4 wta=0.0075: acc 0.8418 整句 0.999 | 以基准计掉 0.29 / 0.1 过
+BR8W_s0_int4 wta_alone=0.0075: acc 0.8428 整句 1.000 | 以基准计掉 0.19 / 0.0 过
+BR8W_s0_int4 wta=0.01: acc 0.8403 整句 0.999 | 以基准计掉 0.44 / 0.1 过
+BR8W_s0_int4 wta_alone=0.01: acc 0.8411 整句 1.000 | 以基准计掉 0.36 / 0.0 过
+BR8W_s0_int4 wta=0.015: acc 0.8367 整句 0.998 | 以基准计掉 0.80 / 0.2 不过
+BR8W_s0_int4 wta_alone=0.015: acc 0.8364 整句 0.999 | 以基准计掉 0.83 / 0.1 不过
+BR8W_s0_int4 wta=0.02: acc 0.8322 整句 0.994 | 以基准计掉 1.25 / 0.6 不过
+BR8W_s0_int4 wta_alone=0.02: acc 0.8321 整句 0.998 | 以基准计掉 1.26 / 0.2 不过
+BR8W_s0_int4 wta=0.025: acc 0.8267 整句 0.983 | 以基准计掉 1.80 / 1.7 不过
+BR8W_s0_int4 wta_alone=0.025: acc 0.8281 整句 0.993 | 以基准计掉 1.66 / 0.7 不过
+BR8W_s0_int4 wta=0.03: acc 0.8207 整句 0.957 | 以基准计掉 2.40 / 4.3 不过
+BR8W_s0_int4 wta_alone=0.03: acc 0.8232 整句 0.980 | 以基准计掉 2.15 / 2.0 不过
+BR8W_s0_int4 wta=0.04: acc 0.8005 整句 0.838 | 以基准计掉 4.42 / 16.2 不过
+BR8W_s0_int4 wta_alone=0.04: acc 0.8076 整句 0.898 | 以基准计掉 3.70 / 10.2 不过
+BR8W_s0_int4 wta=0.05: acc 0.7663 整句 0.631 | 以基准计掉 7.84 / 36.9 不过
+BR8W_s0_int4 wta_alone=0.05: acc 0.7831 整句 0.723 | 以基准计掉 6.16 / 27.7 不过
+BR8W_s0_int4 wta=0.06: acc 0.7175 整句 0.409 | 以基准计掉 12.72 / 59.1 不过
+BR8W_s0_int4 wta_alone=0.06: acc 0.7417 整句 0.499 | 以基准计掉 10.30 / 50.1 不过
+# rc 0 end 2026-12-21 11:22:02

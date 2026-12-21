@@ -1,0 +1,41 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s2_rram1sx4 --run results/stress/train/BR8_s2_rram1s_x4_b64 --ref results/quant4/BR8_s2_int4 --axes wta,adct --out results/stress/wta
+# gpu 1 start 2026-12-21 11:02:13
+BR8_s2_rram1s_x4_b64 adct=8: acc 0.8427 整句 0.997 | 以基准计掉 -0.03 / -0.6 过
+BR8_s2_rram1s_x4_b64 adct_alone=8: acc 0.8429 整句 1.000 | 以基准计掉 -0.05 / -0.9 过
+BR8_s2_rram1s_x4_b64 adct=7: acc 0.8427 整句 0.997 | 以基准计掉 -0.03 / -0.6 过
+BR8_s2_rram1s_x4_b64 adct_alone=7: acc 0.8430 整句 1.000 | 以基准计掉 -0.05 / -0.9 过
+BR8_s2_rram1s_x4_b64 adct=6: acc 0.8427 整句 0.997 | 以基准计掉 -0.03 / -0.6 过
+BR8_s2_rram1s_x4_b64 adct_alone=6: acc 0.8430 整句 1.000 | 以基准计掉 -0.05 / -0.9 过
+BR8_s2_rram1s_x4_b64 adct=5: acc 0.8424 整句 0.997 | 以基准计掉 0.01 / -0.6 过
+BR8_s2_rram1s_x4_b64 adct_alone=5: acc 0.8422 整句 0.999 | 以基准计掉 0.02 / -0.8 过
+BR8_s2_rram1s_x4_b64 adct=4: acc 0.8418 整句 0.995 | 以基准计掉 0.06 / -0.5 过
+BR8_s2_rram1s_x4_b64 adct_alone=4: acc 0.8421 整句 0.999 | 以基准计掉 0.03 / -0.8 过
+BR8_s2_rram1s_x4_b64 adct=3: acc 0.8365 整句 0.989 | 以基准计掉 0.59 / 0.2 不过
+BR8_s2_rram1s_x4_b64 adct_alone=3: acc 0.8374 整句 0.997 | 以基准计掉 0.50 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta=0.001: acc 0.8427 整句 0.997 | 以基准计掉 -0.03 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.001: acc 0.8432 整句 1.000 | 以基准计掉 -0.08 / -0.9 过
+BR8_s2_rram1s_x4_b64 wta=0.002: acc 0.8427 整句 0.997 | 以基准计掉 -0.02 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.002: acc 0.8431 整句 1.000 | 以基准计掉 -0.07 / -0.9 过
+BR8_s2_rram1s_x4_b64 wta=0.003: acc 0.8426 整句 0.997 | 以基准计掉 -0.02 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.003: acc 0.8431 整句 1.000 | 以基准计掉 -0.07 / -0.9 过
+BR8_s2_rram1s_x4_b64 wta=0.005: acc 0.8424 整句 0.997 | 以基准计掉 0.01 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.005: acc 0.8429 整句 1.000 | 以基准计掉 -0.04 / -0.9 过
+BR8_s2_rram1s_x4_b64 wta=0.0075: acc 0.8418 整句 0.997 | 以基准计掉 0.06 / -0.6 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.0075: acc 0.8424 整句 1.000 | 以基准计掉 -0.00 / -0.9 过
+BR8_s2_rram1s_x4_b64 wta=0.01: acc 0.8411 整句 0.996 | 以基准计掉 0.13 / -0.5 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.01: acc 0.8414 整句 0.999 | 以基准计掉 0.10 / -0.8 过
+BR8_s2_rram1s_x4_b64 wta=0.015: acc 0.8387 整句 0.994 | 以基准计掉 0.37 / -0.3 过
+BR8_s2_rram1s_x4_b64 wta_alone=0.015: acc 0.8389 整句 0.998 | 以基准计掉 0.35 / -0.8 过
+BR8_s2_rram1s_x4_b64 wta=0.02: acc 0.8360 整句 0.991 | 以基准计掉 0.65 / 0.0 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.02: acc 0.8352 整句 0.997 | 以基准计掉 0.73 / -0.6 不过
+BR8_s2_rram1s_x4_b64 wta=0.025: acc 0.8316 整句 0.983 | 以基准计掉 1.08 / 0.8 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.025: acc 0.8320 整句 0.993 | 以基准计掉 1.05 / -0.2 不过
+BR8_s2_rram1s_x4_b64 wta=0.03: acc 0.8267 整句 0.968 | 以基准计掉 1.57 / 2.2 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.03: acc 0.8283 整句 0.986 | 以基准计掉 1.42 / 0.5 不过
+BR8_s2_rram1s_x4_b64 wta=0.04: acc 0.8147 整句 0.903 | 以基准计掉 2.77 / 8.7 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.04: acc 0.8181 整句 0.943 | 以基准计掉 2.44 / 4.8 不过
+BR8_s2_rram1s_x4_b64 wta=0.05: acc 0.7934 整句 0.779 | 以基准计掉 4.90 / 21.2 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.05: acc 0.8035 整句 0.841 | 以基准计掉 3.89 / 14.9 不过
+BR8_s2_rram1s_x4_b64 wta=0.06: acc 0.7639 整句 0.603 | 以基准计掉 7.85 / 38.8 不过
+BR8_s2_rram1s_x4_b64 wta_alone=0.06: acc 0.7789 整句 0.685 | 以基准计掉 6.35 / 30.6 不过
+# rc 0 end 2026-12-21 11:14:45

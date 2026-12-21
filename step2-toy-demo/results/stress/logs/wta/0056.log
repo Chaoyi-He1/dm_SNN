@@ -1,0 +1,41 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --variant pairs2 --axes wta,adct --out results/stress/wta
+# gpu 6 start 2026-12-21 11:27:37
+TC4W_s2_abs2_x4_b64 adct=8: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct_alone=8: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct=7: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct_alone=7: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct=6: acc 0.8438 整句 1.000 | 以基准计掉 -0.00 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct_alone=6: acc 0.8438 整句 1.000 | 以基准计掉 0.00 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct=5: acc 0.8428 整句 1.000 | 以基准计掉 0.10 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct_alone=5: acc 0.8432 整句 1.000 | 以基准计掉 0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct=4: acc 0.8409 整句 1.000 | 以基准计掉 0.30 / -0.0 过
+TC4W_s2_abs2_x4_b64 adct_alone=4: acc 0.8414 整句 1.000 | 以基准计掉 0.24 / -0.1 过
+TC4W_s2_abs2_x4_b64 adct=3: acc 0.8317 整句 0.997 | 以基准计掉 1.21 / 0.3 不过
+TC4W_s2_abs2_x4_b64 adct_alone=3: acc 0.8312 整句 0.998 | 以基准计掉 1.26 / 0.2 不过
+TC4W_s2_abs2_x4_b64 wta=0.001: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.001: acc 0.8446 整句 1.000 | 以基准计掉 -0.08 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.002: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.002: acc 0.8446 整句 1.000 | 以基准计掉 -0.08 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.003: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.003: acc 0.8446 整句 1.000 | 以基准计掉 -0.08 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.005: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.005: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.0075: acc 0.8438 整句 1.000 | 以基准计掉 -0.00 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.0075: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.01: acc 0.8436 整句 1.000 | 以基准计掉 0.02 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.01: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.015: acc 0.8432 整句 1.000 | 以基准计掉 0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.015: acc 0.8434 整句 1.000 | 以基准计掉 0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.02: acc 0.8424 整句 1.000 | 以基准计掉 0.14 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.02: acc 0.8425 整句 1.000 | 以基准计掉 0.13 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.025: acc 0.8411 整句 1.000 | 以基准计掉 0.27 / -0.0 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.025: acc 0.8404 整句 1.000 | 以基准计掉 0.34 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.03: acc 0.8394 整句 1.000 | 以基准计掉 0.44 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta_alone=0.03: acc 0.8391 整句 1.000 | 以基准计掉 0.47 / -0.1 过
+TC4W_s2_abs2_x4_b64 wta=0.04: acc 0.8363 整句 1.000 | 以基准计掉 0.75 / -0.0 不过
+TC4W_s2_abs2_x4_b64 wta_alone=0.04: acc 0.8346 整句 1.000 | 以基准计掉 0.92 / -0.1 不过
+TC4W_s2_abs2_x4_b64 wta=0.05: acc 0.8328 整句 1.000 | 以基准计掉 1.10 / -0.0 不过
+TC4W_s2_abs2_x4_b64 wta_alone=0.05: acc 0.8323 整句 1.000 | 以基准计掉 1.15 / -0.0 不过
+TC4W_s2_abs2_x4_b64 wta=0.06: acc 0.8297 整句 0.999 | 以基准计掉 1.41 / 0.1 不过
+TC4W_s2_abs2_x4_b64 wta_alone=0.06: acc 0.8289 整句 0.999 | 以基准计掉 1.49 / 0.0 不过
+# rc 0 end 2026-12-21 11:46:41
