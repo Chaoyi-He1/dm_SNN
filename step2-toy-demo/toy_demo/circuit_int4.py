@@ -30,7 +30,8 @@ class Errors:
     stuck 是坏点比例(突触、输出头,side 时含嵌入表与门);gain 是突触、门 crossbar 共同的增益(整体漂移);
     adc_bits 是输出头 ADC 的位数(None = 理想);adc_fs 是它的满量程:"abs" = 该次读出的最大绝对值,
     "top" = 该次读出最大的 logit(更负的截到 -满量程;最大的 logit ≤ 0 时退回 "abs");
-    "fixed" = 固定参考,每个模型一个量程 [lo, hi](Int4CircuitLM 的参数 adc_range),量程外截断,量程内均匀 2^位数 级。
+    "fixed" = 固定参考,每个模型一个量程 [lo, hi](Int4CircuitLM 的参数 adc_range),量程外截断,量程内均匀 2^位数 级;
+    "topu" = 下端同 "fixed",上端取该次读出最大的 logit(最大的 logit 不高于下端时上端退回固定的那个),同样均匀 2^位数 级。
     wta:输出头不用 ADC,改成模拟的赢者通吃电路,直接给出最大的那一列(one-hot);每一列一个静态失调(每块芯片固定,高斯),
     标准差 = wta × wta_ref(Int4CircuitLM 的参数,压力测试里取该模型理想电路上每次读出最大绝对值的平均,即 ADC 的平均满量程)。
     None = 不用。不能和 adc_bits 同时用;输出是 one-hot,困惑度没有意义。
@@ -126,9 +127,9 @@ class NoisyGates:
 class Int4CircuitLM:
     def __init__(self, model, packed=None, errors=IDEAL, seed=0, wta_ref=None, adc_range=None):
         e, self.errors, self.seed = errors, errors, seed
-        if e.adc_fs not in ("abs", "top", "fixed"):
+        if e.adc_fs not in ("abs", "top", "fixed", "topu"):
             raise ValueError(e.adc_fs)
-        if e.adc_fs == "fixed" and e.adc_bits is not None and not (adc_range and adc_range[1] > adc_range[0]):
+        if e.adc_fs in ("fixed", "topu") and e.adc_bits is not None and not (adc_range and adc_range[1] > adc_range[0]):
             raise ValueError("固定参考的 ADC 要给 adc_range = (下端, 上端)")
         self.adc_range, tree = adc_range, e.tree is not None or e.tree_noise is not None
         if tree and (e.wta is not None or e.adc_bits is not None or wta_ref is None):
@@ -220,8 +221,11 @@ class Int4CircuitLM:
     def _adc(self, y):
         if self.errors.adc_bits is None:
             return y
-        if self.errors.adc_fs == "fixed":
+        if self.errors.adc_fs in ("fixed", "topu"):
             lo, hi = self.adc_range
+            if self.errors.adc_fs == "topu":
+                m = y.amax(-1, keepdim=True)
+                hi = torch.where(m > lo, m, torch.full_like(m, hi))
             top = 2 ** self.errors.adc_bits - 1
             lsb = (hi - lo) / top
             return lo + lsb * torch.clamp(torch.round((y - lo) / lsb), 0, top)

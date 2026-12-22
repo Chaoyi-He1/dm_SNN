@@ -330,6 +330,12 @@ def test_head_readout_options(cfg, sl):
     v = torch.tensor([[-5.0, -1.0, 0.3, 1.99, 7.0]])
     q = f._adc(v)
     assert q[0, 0] == -1.0 and q[0, 4] == 2.0 and (q - v)[0, 1:4].abs().max() <= 0.1 + 1e-6 and len(f._adc(torch.linspace(-3, 3, 999)).unique()) == 16
+    # 上端取每次最大的 logit:最大的不截断;下端是 0 时和有符号、多 1 位的 "top" 只差码的个数(2^b − 1 级对 2^b − 1 级,逐位相同)
+    u = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, adc_bits=4, adc_fs="topu"), seed=3, adc_range=(0.0, 2.0))
+    t5 = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, adc_bits=5, adc_fs="top"), seed=3)
+    r = torch.randn(50, sl.vocab_size) * 3
+    assert torch.allclose(u._adc(r), t5._adc(r).clamp(min=0), atol=1e-5) and torch.allclose(u._adc(r).amax(-1), r.amax(-1), atol=1e-5)
+    assert (u._adc(-r.abs() - 0.1) == 0).all()                  # 整排都不高于下端时全部截到下端
     # 每一列的增益:其余误差逐位不变
     a, b = (ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, read_noise=0.0, head_gain=g), seed=3) for g in (0.0, 0.1))
     ya, yb = a.step(tok[:, 0], a.init_state(3))[0], b.step(tok[:, 0], b.init_state(3))[0]

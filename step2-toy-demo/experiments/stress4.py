@@ -12,7 +12,7 @@
 wta 轴(2026-12-21):输出头不用 ADC,改成赢者通吃,每一列一个静态失调,大小以该模型理想电路上 ADC 的平均满量程为单位(结果里的 wta_ref);
 adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_int4.py 的 Errors)。
  输出头读出(2026-12-21 17:25 PT 补充):read_a6 / read_a5 / read_t5 / read_t4 / read_w = 读噪声轴,读出换成 6、5 位 ADC(满量程取最大绝对值)、
- 5、4 位 ADC(满量程取最大 logit)、赢者通吃(每一列静态失调 0.5%);hgain = 输出头每一列增益不同;adcf = 固定参考的 ADC(量程存在结果的 adc_range);
+ 5、4 位 ADC(满量程取最大 logit)、赢者通吃(每一列静态失调 0.5%),read_a8 / read_a7 / read_t7 只给现在最好的模型;hgain = 输出头每一列增益不同;adcf = 固定参考的 ADC(量程存在结果的 adc_range),adcu = 上端换成每次最大的 logit、其余同 adcf;
  tree / treen = 比较器树的静态失调 / 动态噪声(单位同 wta)。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
@@ -72,10 +72,12 @@ AXES = {
     "wta": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
             lambda v: replace(N1, wta=v), lambda v: replace(IDEAL, wta=v)),
     **{f"read_{n}": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10], lambda v, kw=kw: replace(N1, read_noise=v, **kw), None)
-       for n, kw in (("a6", dict(adc_bits=6)), ("a5", dict(adc_bits=5)), ("t5", dict(adc_bits=5, adc_fs="top")),
+       for n, kw in (("a8", dict(adc_bits=8)), ("a7", dict(adc_bits=7)), ("t7", dict(adc_bits=7, adc_fs="top")),
+                     ("a6", dict(adc_bits=6)), ("a5", dict(adc_bits=5)), ("t5", dict(adc_bits=5, adc_fs="top")),
                      ("t4", dict(adc_bits=4, adc_fs="top")), ("w", dict(wta=0.005)))},
     "hgain": ([0.0025, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.07, 0.10], lambda v: replace(N1, head_gain=v), lambda v: replace(IDEAL, head_gain=v)),
-    "adcf": ([10, 9, 8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v, adc_fs="fixed"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="fixed")),
+    "adcf": ([10, 9, 8, 7, 6, 5, 4, 3], lambda v: replace(N1, adc_bits=v, adc_fs="fixed"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="fixed")),
+    "adcu": ([8, 7, 6, 5, 4, 3, 2], lambda v: replace(N1, adc_bits=v, adc_fs="topu"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="topu")),
     **{f"tree{s}": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
                     lambda v, k=k: replace(N1, **{k: v}), lambda v, k=k: replace(IDEAL, **{k: v})) for s, k in (("", "tree"), ("n", "tree_noise"))},
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
@@ -183,7 +185,7 @@ def main(argv=None):
 
     def go(model, pk, e, seed):
         if not one_hot(e):
-            rg = (adc_range["lo"], adc_range["hi"]) if e.adc_fs == "fixed" else None
+            rg = (adc_range["lo"], adc_range["hi"]) if e.adc_fs in ("fixed", "topu") else None
             return evaluate_chip(Int4CircuitLM(model, pk, e, seed, adc_range=rg), sl, cfg, demo, sets, tokens)
         r = evaluate_chip(Int4CircuitLM(model, pk, e, seed, wta_ref=wta_ref["fs_mean"]), sl, cfg, demo, sets, tokens)
         return dict(r, ppl=None)                            # 赢者通吃只给出 one-hot,困惑度没有意义
@@ -208,7 +210,7 @@ def main(argv=None):
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     jobs = stress_jobs(args.axes.split(",") if args.axes else None, not args.no_alone)
-    if any(e.adc_fs == "fixed" for _, _, e in jobs.values()):
+    if any(e.adc_fs in ("fixed", "topu") for _, _, e in jobs.values()):
         adc_range.update(fixed_range(Int4CircuitLM(m, packed, IDEAL, 0), tokens))
         old = res.get("adc_range")
         if old and any(abs(old[k] - adc_range[k]) > 1e-6 * adc_range["hi"] for k in ("lo", "hi")):

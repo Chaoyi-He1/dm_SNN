@@ -26,11 +26,11 @@ ORDER = ["all", "prog", "prog_alone", "read", "read_alone", "thr", "thr_alone", 
 SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", "gain_lo", "gain_hi", "adc", "pcm", "rram1s", "rram1d"]
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
 # 2026-12-21 加的两条输出头的轴和导线电阻的轴(w<S>、w<S>c、末尾再带 o 的,单位 Ω / 单元),只在 --show 点名时列出(默认的表不变)
-READOUT = ["read_a6", "read_a5", "read_t5", "read_t4", "read_w", "hgain", "adcf", "tree", "treen"]      # 输出头读出(2026-12-21 17:25 PT 补充)
+READOUT = ["read_a8", "read_a7", "read_a6", "read_a5", "read_t7", "read_t5", "read_t4", "read_w", "hgain", "adcf", "adcu", "tree", "treen"]      # 输出头读出(2026-12-21 17:25 PT 补充)
 WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)]
-EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + WIRE, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[5:] + WIRE]
-PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen"} | {f"read_{x}" for x in ("a6", "a5", "t5", "t4", "w")}
-DECREASING = {"gain_lo", "adc", "adct", "adcf"}         # 数值越小误差越大的轴
+EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + WIRE, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + WIRE]
+PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen"} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w")}
+DECREASING = {"gain_lo", "adc", "adct", "adcf", "adcu"}         # 数值越小误差越大的轴
 
 
 def load(eval_dir):
@@ -127,7 +127,7 @@ def fmt(axis, v):
     base = axis.removesuffix("_alone")
     if base in PCT:
         return f"{100 * v:g}%"
-    if base in ("adc", "adct", "adcf"):
+    if base in ("adc", "adct", "adcf", "adcu"):
         return f"{v:g} 位"
     if base in WIRE:
         return f"{v:g} Ω"
