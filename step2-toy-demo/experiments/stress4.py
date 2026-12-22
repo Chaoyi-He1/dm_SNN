@@ -35,6 +35,7 @@ from experiments.beam_eval import eval_sets, load_model                       # 
 from experiments.circuit_int4 import evaluate_chip, summarise                 # noqa: E402
 from experiments.convert_lab import get_device, load_env                      # noqa: E402
 from toy_demo.circuit_int4 import CONFIGS, IDEAL, Int4CircuitLM               # noqa: E402
+from snn_spec.aging import STATIC                                             # noqa: E402
 from toy_demo.data import split_inputs_targets                                 # noqa: E402
 from toy_demo.train import teacher_forced_metrics                             # noqa: E402
 
@@ -47,6 +48,42 @@ def scaled(k, base=N1):
                    read_err=base.read_err * k, eps_hold=1.0 - (1.0 - base.eps_hold) * k, offset=base.offset * k,
                    thr_sigma=base.thr_sigma * k)
 
+
+AGE_T = [100.0, 1000.0, 3600.0, 86400.0, 604800.0, 2592000.0, 31536000.0]      # 100 s、1000 s、1 小时、1 天、1 周、30 天、1 年
+AGE_K = [5.0, 10.0, 20.0, 30.0, 40.0, 60.0]
+AGE_KR = AGE_K + [80.0, 100.0]                                                  # RRAM 的数据到 400 K
+
+
+def age(kind, comp=None, **kw):
+    """编程之后电导的变化;comp = "mean" / "fit" 每个矩阵一个增益,"out" 64 × 64 小块的每个输出一个增益。"""
+    if comp == "out":
+        kw.update(tile=64, tile_cal=True)
+    elif comp:
+        kw.update(age_comp=comp)
+    return lambda base, v: replace(base, age=kind, age_x=v, **kw)
+
+
+def louder(base, v):
+    """PCM 漂移补偿时信号放大多少,读噪声和阈值失配也放大多少。"""
+    k = ((v + 20.0) / 20.0) ** 0.05
+    return age("pcm", "mean")(replace(base, read_noise=base.read_noise * k, thr_sigma=base.thr_sigma * k), v)
+
+
+# 编程之后随时间漂移(秒)和温度(比校准时高多少 K),设计 2026-12-21 21:10 和 23:30 PT 两次补充:{轴: (大小, (底子, 大小) → 误差)}
+AGING = {
+    "pcmt": (AGE_T, age("pcm")), "pcmtg": (AGE_T, age("pcm", "mean")), "pcmtc": ([0.0] + AGE_T, age("pcm", "out")),
+    "pcmtm": (AGE_T, age("pcm_mean", "mean")),
+    "pcmi": (AGE_T[1:], lambda base, v: replace(age("pcm", "mean")(base, 2 * v), age_cal=v)),           # 在 v 时测的增益用到 2v
+    "pcmf": ([0.0] + AGE_T, age("pcm_full", "mean", prog="pcm", sigma_g=1.0)), "pcms": (AGE_T, louder),
+    "hermr": (AGE_T, age("hermes", "fit")), "hermg": (AGE_T, age("hermes", "mean")), "hermc": ([0.0] + AGE_T, age("hermes", "out")),
+    "hermm": (AGE_T, age("hermes_mean", "fit")), "hermf": ([0.0] + AGE_T, age("hermes_full", "fit", prog="hermes", sigma_g=1.0)),
+    "cmo": (AGE_T + [315360000.0], age("cmo")), "cmoz": (AGE_T + [315360000.0], age("cmo_off")),
+    "cmop": (AGE_T + [315360000.0], age("cmo", prog="cmo", sigma_g=1.0)),
+    "rtmp": (AGE_KR, age("rram_t")), "rtmpg": (AGE_KR, age("rram_t", "mean")), "rtmpb": (AGE_KR, age("rram_t_b")), "rtmpx": (AGE_KR, age("rram_t_x")),
+    "ptmp": (AGE_K, age("pcm_t")), "ptmpg": (AGE_K, age("pcm_t", "mean")),
+    "hold": ([0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.10, 0.20], lambda base, v: replace(base, eps_hold=1.0 - v)),
+}
+AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
 # 轴:(大小,按加大误差的方向排;把一个大小变成 N1 里的误差;把它变成单独一项的误差,None = 没有单独口径)
 AXES = {
@@ -87,6 +124,7 @@ AXES = {
         lambda v, n=n, cal=cal, op=op: replace(N1, r_wire=v, tile=n, tile_cal=cal, emb_open=op),
         lambda v, n=n, cal=cal, op=op: replace(IDEAL, side=True, r_wire=v, tile=n, tile_cal=cal, emb_open=op))
        for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
+    **{a: (vals, lambda v, f=f: f(N1, v), (lambda v, f=f: f(replace(IDEAL, side=True), v)) if a in AGE_ALONE else None) for a, (vals, f) in AGING.items()},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
@@ -119,7 +157,8 @@ def variant_fields(spec):
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
     return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
-                or e.tree or e.tree_noise or e.head_gain)
+                or e.tree or e.tree_noise or e.head_gain
+                or (e.age and (e.age.endswith("_full") or (e.age_x and e.age not in STATIC))))
 
 
 @torch.no_grad()
@@ -230,7 +269,7 @@ def main(argv=None):
                 raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
             continue                                        # 断点续跑
         t0 = time.time()
-        chips = [go(m, packed, e, args.chip_seed)] * args.chips if axis.startswith("w") and axis != "wta" and no_randomness(e) \
+        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING) and no_randomness(e) \
             else [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
         s = with_ref(summarise(chips, ideal), ref)
         res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))

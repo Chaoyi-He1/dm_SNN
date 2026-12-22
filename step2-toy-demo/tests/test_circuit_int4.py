@@ -343,3 +343,66 @@ def test_head_readout_options(cfg, sl):
     for bad in (dict(tree=0.1), dict(tree=0.1, wta=0.1), dict(adc_bits=4, adc_fs="fixed")):
         with pytest.raises(ValueError):
             ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, **bad), seed=3)
+
+
+def test_aging_model():
+    from snn_spec.aging import KINDS, aged, drift_exponent, flicker, interp
+    T = lambda *v: torch.tensor(v, dtype=torch.float64)
+    g = T(0.01, 0.15, 0.5, 1.0)
+    z = torch.zeros_like(g)
+    # 漂移指数和 1/f 噪声系数:和 AIHWKit 的公式逐点对(手算)
+    for chip, mu, sd, q in (("pcm", (0.0957801, 0.0538054, 0.049, 0.049), (0.045, 0.0178140, 0.008, 0.008), (0.0088 / 0.01 ** 0.65, 0.0088 / 0.15 ** 0.65, 0.0088 / 0.5 ** 0.65, 0.0088)),
+                            ("hermes", (0.13, 0.070729, 0.0564, 0.0174), (0.04, 0.0204654, 0.012075, 0.0055), (0.0397203, 0.0185976, 0.0217, 0.0168))):
+        assert all(torch.allclose(a, T(*b), atol=1e-6) for a, b in zip((*drift_exponent(chip, g), flicker(chip, g)), (mu, sd, q)))
+    # G(t) = G0·((t + t0)/t0)^(-ν);x = 0 不变(带 1/f 噪声的除外);ν 翻负时取绝对值
+    assert torch.allclose(aged(g, g, "pcm", 1980.0, z)[-1], T(100.0 ** -0.049)[0])
+    for k in KINDS:
+        assert torch.equal(aged(g, g, k, 0.0, z + 1, z), g)
+    assert (aged(g, g, "pcm", 1e6, z - 50) <= g).all()
+    assert torch.equal(aged(g, g, "pcm_mean", 1e4, z + 1), aged(g, g, "pcm", 1e4, z))
+    full = aged(g, g, "pcm_full", 86400.0, z, z + 1) / aged(g, g, "pcm", 86400.0, z) - 1
+    assert torch.allclose(full[1:], T(0.0088 / 0.15 ** 0.65, 0.0088 / 0.5 ** 0.65, 0.0088) * math.sqrt(math.log(86420.00000025 / 5e-7)), rtol=1e-6)
+    # CMO:1 天平均移 −1.012 µS,标准差 0.889 µS;截在 0 以上;cmo_off 的 G_off 器件不移
+    d = (aged(g, g, "cmo", 86400.0, z) - g) * 100
+    assert torch.allclose(d[1:], z[1:] - 1.01164, atol=1e-4) and aged(g, g, "cmo", 86400.0, z)[0] == 0 and aged(g, g, "cmo_off", 86400.0, z)[0] == g[0]
+    assert torch.allclose((aged(g, g, "cmo", 86400.0, z + 1) - aged(g, g, "cmo", 86400.0, z))[1:] * 100, z[1:] + 0.88920, atol=1e-4)
+    # 温度:RRAM 16 µS 的电阻每 K 降 0.42%;PCM 的 E = 0.035 eV,升 40 K 乘 exp(E/k·(1/300 − 1/340)),按编程后的电导查
+    h = T(0.16, 1.0)
+    assert torch.allclose(aged(h, h, "rram_t", 40.0, h * 0), T(0.16 / (1 - 0.0042 * 40), 1.0 / (1 - 0.0002 * 40)))
+    assert torch.allclose(aged(g, g, "rram_t_x", 40.0, z)[0], T(0.01 * 2.2)[0]) and torch.equal(aged(g, g, "rram_t_x", 40.0, z)[1:], aged(g, g, "rram_t", 40.0, z)[1:])
+    assert torch.allclose(aged(g, z + 0.01, "pcm_t", 40.0, z)[-1], T(1.1726708)[0], atol=1e-6)
+    assert torch.allclose(interp(T(0.0, 1.5, 9.0), ((1.0, 10.0), (2.0, 20.0), (3.0, 0.0))), T(10.0, 15.0, 0.0))
+    with pytest.raises(ValueError):
+        aged(g, g, "nope", 1.0, z)
+
+
+def test_aging_in_the_circuit(cfg, sl):
+    m, packed = _model("ternres", cfg, sl)
+    tok = torch.randint(0, sl.vocab_size, (3, 6))
+    n1 = ci.N1
+    W = lambda c: [x.W_eff for s in c.sims for x in list(s.xb.values()) + [y for p in s.gates.xb.values() for y in p]] + [c.head_xb.W_eff, c.emb_xb.W_eff]
+    chip = lambda **kw: ci.Int4CircuitLM(m, packed, ci.replace(n1, **kw), seed=3)
+    a, zero = chip(), chip(age="pcm", age_x=0.0)
+    assert all(torch.allclose(x, y, atol=1e-6) for x, y in zip(W(a), W(zero))) and torch.allclose(a(tok), zero(tok), atol=1e-4)      # 值 0 = 不漂
+    a, b = chip(), chip(age="pcm", age_x=86400.0)
+    assert torch.equal(a.sims[0].xb["Wq"].gen.get_state(), b.sims[0].xb["Wq"].gen.get_state())       # 别的随机数不受影响
+    assert all(0.4 < (y.abs().sum() / x.abs().sum()).item() < 0.9 for x, y in zip(W(a), W(b)))
+    g = chip(age="pcm", age_x=86400.0, age_comp="mean")                                              # 每个矩阵一个增益:绝对值的平均补回来
+    assert all(abs((y.abs().sum() / x.abs().sum()).item() - 1) < 1e-4 for x, y in zip(W(a), W(g)))
+    old = chip(age="pcm", age_x=86400.0, age_comp="mean", age_cal=3600.0)                            # 1 小时时测的增益用到 1 天:补不够,而且和漂移的比例一致
+    fresh = chip(age="pcm", age_x=3600.0)
+    for x, y, u, v in zip(W(a), W(b), W(old), W(fresh)):
+        assert torch.allclose(u, y * (x.abs().sum() / v.abs().sum()), rtol=1e-4, atol=1e-6)
+    n = ci.Int4CircuitLM(m, packed, ci.IDEAL, seed=3).sims[0].xb["Wq"].W_eff
+    fit = chip(age="hermes", age_x=86400.0, age_comp="fit").sims[0].xb["Wq"].W_eff
+    assert abs(((fit * n).sum() / (n * n).sum()).item() - 1) < 1e-4
+    y = chip(age="pcm", age_x=86400.0, tile=64, tile_cal=True).sims[0].xb["Wq"].W_eff
+    assert n.shape[1] <= 64 and torch.allclose((y * n).sum(1), (n * n).sum(1), rtol=1e-4)            # 每个输出的回归斜率 = 1
+    # CPU 上漂移的随机数和编程误差不能是同一串
+    codes, step = torch.randint(-7, 8, (200, 200)).float(), 1.0
+    kw = dict(step=step, n_full=7, prog="abs", sigma_g=0.02, seed=5_000_015)
+    prog = CrossbarModel(codes, **kw).W_eff - codes
+    drift = CrossbarModel(codes, **kw, age=("cmo", 3600.0)).W_eff - codes - prog
+    assert abs(torch.corrcoef(torch.stack((prog.flatten(), drift.flatten())))[0, 1]) < 0.25 and drift.std() > 0.05                 # 截在 0 以上带来一点相关
+    with pytest.raises(ValueError):
+        chip(age="pcm", age_x=1.0, pairs=2)
