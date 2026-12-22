@@ -20,7 +20,9 @@ from experiments.stress4_tables import PCT, axis_values, crossing, limit, limit_
 REF = "BR8_8k_abs2"
 LINES = [("BR8W_abs2x4", "加宽 d = 256,训练 4 倍,注入 2%"), ("BR8_abs3x4", "二值 T = 8,训练 4 倍,注入 3%"),
          ("BR8_abs4x4", "二值 T = 8,训练 4 倍,注入 4%"), ("TC4_abs2x4", "三值 T = 4,训练 4 倍,注入 2%"),
-         ("TC4W_abs2x4", "三值 T = 4 加宽 d = 256,训练 4 倍,注入 2%")]          # 三值加宽:2026-12-19 17:04 PT 补充
+         ("TC4W_abs2x4", "三值 T = 4 加宽 d = 256,训练 4 倍,注入 2%"),          # 三值加宽:2026-12-19 17:04 PT 补充
+         ("BR8W_abs3x4", "加宽 d = 256,训练 4 倍,注入 3%"), ("BR8W_abs4x4", "加宽 d = 256,训练 4 倍,注入 4%"),          # 加宽注入 3%、4%:2026-12-22 01:20 PT 补充
+         ("TC4W_abs3x4", "三值 T = 4 加宽 d = 256,训练 4 倍,注入 3%"), ("TC4W_abs4x4", "三值 T = 4 加宽 d = 256,训练 4 倍,注入 4%")]
 SETS = [("results/stress/eval", "报告用芯片 100–109", ["prog", "prog_alone", "all", "pcm", "rram1s", "rram1d", "stuck", "stuck_alone"]),
         ("results/stress/recheck", "复核芯片 600–619", ["prog", "prog_alone", "all", "rram1d"])]
 VERDICT = ["prog", "prog_alone", "all"]          # 设计里判"叠加"的三列
