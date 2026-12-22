@@ -114,6 +114,23 @@ AGING.update({
     **{f"pcmi{round(10 * m)}": (AGE_F[1:], lambda base, v, m=m: loudest(base, v, m * v)) for m in (2.0, 1.5, 1.2)},
     "rtmprb": (AGE_KR, age("rram_t_b", "fit")), "rtmprx": (AGE_KR, age("rram_t_x", "fit")),
 })
+# 2026-12-22 14:40 PT 补充:行线、位线用从版图量出来的电阻(两者不同,results/layout),再加驱动器、位线钳位的电阻。嵌入表没有输入的行断开
+LAY_BIT, LAY_ROW = 0.542, 0.116 / 0.542                                          # 双指单元最小线宽:位线 Ω / 单元、行线是它的几倍
+LAY_R = [0.1, 0.2, 0.35, 0.55, 0.85, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0]             # 0.35 ≈ 最宽线,0.55 ≈ 最小线宽,0.85 ≈ 最小线宽在高电阻角 125 °C
+LAY_END = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0]
+
+
+def layout_wires(n, cal, ends=()):
+    """n 见方的小块。ends 空:大小 = 位线每个单元的电阻;否则线电阻固定在版图的值,大小 = 驱动器和 / 或钳位的电阻(Ω)。"""
+    def f(base, v):
+        e = replace(base, r_wire=LAY_BIT if ends else v, wire_row=LAY_ROW, tile=n, tile_cal=cal, emb_open=True)
+        return replace(e, **{k: v for k in ends})
+    return f
+
+
+LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R, layout_wires(n, cal)) for n, cal in ((32, False), (64, False), (64, True), (128, True), (256, True))},
+          **{f"{a}64{'c' if cal else ''}o": (LAY_END, layout_wires(64, cal, k)) for a, k in (("drv", ("wire_drive",)), ("clp", ("wire_clamp",)), ("end", ("wire_drive", "wire_clamp")))
+             for cal in (False, True)}}
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
 FIXM = dict(adc_fs="fixed", adc_margin=0.2)
@@ -164,6 +181,7 @@ AXES = {
         lambda v, n=n, cal=cal, op=op: replace(IDEAL, side=True, r_wire=v, tile=n, tile_cal=cal, emb_open=op))
        for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
     **{a: (vals, lambda v, f=f: f(N1, v), (lambda v, f=f: f(replace(IDEAL, side=True), v)) if a in AGE_ALONE else None) for a, (vals, f) in AGING.items()},
+    **{a: (vals, lambda v, f=f: f(N1, v), lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in LAYOUT.items()},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
