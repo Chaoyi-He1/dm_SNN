@@ -4,6 +4,8 @@ from dataclasses import replace
 sys.dont_write_bytecode = True
 
 import toy_demo  # noqa: E402,F401
+import math
+
 import pytest
 import torch
 
@@ -300,3 +302,38 @@ def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
     assert torch.allclose(((a * b).sum(1) / (a ** 2).sum(1))[on], torch.ones(int(on.sum()), dtype=torch.float64), atol=1e-5)
     with pytest.raises(ValueError):
         ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, r_wire=1.0, tile=16, pairs=2), seed=3)
+
+
+def test_head_readout_options(cfg, sl):
+    m, packed = _model("binres", cfg, sl)
+    tok = torch.randint(0, sl.vocab_size, (3, 6))
+    ideal = ci.Int4CircuitLM(m, packed, ci.IDEAL, seed=3)
+    y = ideal(tok)
+    # 没有误差的比较器树 = argmax,并列时也取下标小的
+    tree = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree=0.0), seed=3, wta_ref=1.0)
+    assert len(tree.tree) == math.ceil(math.log2(sl.vocab_size)) and sum(len(x) for x in tree.tree) == sl.vocab_size - 1
+    assert torch.equal(tree(tok).argmax(-1), y.argmax(-1)) and torch.equal(tree(tok).sum(-1), torch.ones(3, 6))
+    tied = torch.zeros(2, sl.vocab_size); tied[0, [5, 9]] = 1.0; tied[1, [2, 7, sl.vocab_size - 1]] = 3.0
+    assert tree._tree(tied).argmax(-1).tolist() == [5, 2]
+    # 静态失调:每块芯片固定;动态噪声:每次不同
+    st = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree=50.0), seed=3, wta_ref=1.0)
+    dy = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree_noise=50.0), seed=3, wta_ref=1.0)
+    z = torch.zeros(64, sl.vocab_size)
+    assert torch.equal(st._tree(z), st._tree(z)) and len(st._tree(z).argmax(-1).unique()) == 1
+    assert not torch.equal(dy._tree(z), dy._tree(z))
+    # 只有一个比较器有失调时:它前面那一路要大过失调才输(第 0 级第 0 个,失调 −2:第 0 路要比第 1 路大 2 以上才赢)
+    st.tree = [torch.zeros_like(t) for t in st.tree]; st.tree[0][0] = -2.0
+    x = torch.full((2, sl.vocab_size), -9.0); x[0, 0], x[0, 1], x[1, 0], x[1, 1] = 1.5, 0.0, 2.5, 0.0
+    assert st._tree(x).argmax(-1).tolist() == [1, 0]
+    # 固定参考的 ADC:量程外截断,量程内误差不超过半级
+    f = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, adc_bits=4, adc_fs="fixed"), seed=3, adc_range=(-1.0, 2.0))
+    v = torch.tensor([[-5.0, -1.0, 0.3, 1.99, 7.0]])
+    q = f._adc(v)
+    assert q[0, 0] == -1.0 and q[0, 4] == 2.0 and (q - v)[0, 1:4].abs().max() <= 0.1 + 1e-6 and len(f._adc(torch.linspace(-3, 3, 999)).unique()) == 16
+    # 每一列的增益:其余误差逐位不变
+    a, b = (ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, read_noise=0.0, head_gain=g), seed=3) for g in (0.0, 0.1))
+    ya, yb = a.step(tok[:, 0], a.init_state(3))[0], b.step(tok[:, 0], b.init_state(3))[0]
+    assert torch.allclose(yb, ya * b.col_gain, atol=1e-6) and 0.05 < (b.col_gain - 1).std() < 0.15
+    for bad in (dict(tree=0.1), dict(tree=0.1, wta=0.1), dict(adc_bits=4, adc_fs="fixed")):
+        with pytest.raises(ValueError):
+            ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, **bad), seed=3)

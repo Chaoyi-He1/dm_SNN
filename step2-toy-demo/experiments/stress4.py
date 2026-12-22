@@ -11,6 +11,9 @@
 判据仍是 token 准确率掉 ≤ 0.5、整句背对率掉 ≤ 2 个百分点(10 块芯片平均),以基准计。结果写 --out/<运行名>.json,每做完一个点就写一次。
 wta 轴(2026-12-21):输出头不用 ADC,改成赢者通吃,每一列一个静态失调,大小以该模型理想电路上 ADC 的平均满量程为单位(结果里的 wta_ref);
 adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_int4.py 的 Errors)。
+ 输出头读出(2026-12-21 17:25 PT 补充):read_a6 / read_a5 / read_t5 / read_t4 / read_w = 读噪声轴,读出换成 6、5 位 ADC(满量程取最大绝对值)、
+ 5、4 位 ADC(满量程取最大 logit)、赢者通吃(每一列静态失调 0.5%);hgain = 输出头每一列增益不同;adcf = 固定参考的 ADC(量程存在结果的 adc_range);
+ tree / treen = 比较器树的静态失调 / 动态噪声(单位同 wta)。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 """
@@ -68,6 +71,13 @@ AXES = {
     "adct": ([8, 7, 6, 5, 4, 3], lambda v: replace(N1, adc_bits=v, adc_fs="top"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="top")),
     "wta": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
             lambda v: replace(N1, wta=v), lambda v: replace(IDEAL, wta=v)),
+    **{f"read_{n}": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10], lambda v, kw=kw: replace(N1, read_noise=v, **kw), None)
+       for n, kw in (("a6", dict(adc_bits=6)), ("a5", dict(adc_bits=5)), ("t5", dict(adc_bits=5, adc_fs="top")),
+                     ("t4", dict(adc_bits=4, adc_fs="top")), ("w", dict(wta=0.005)))},
+    "hgain": ([0.0025, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.07, 0.10], lambda v: replace(N1, head_gain=v), lambda v: replace(IDEAL, head_gain=v)),
+    "adcf": ([10, 9, 8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v, adc_fs="fixed"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="fixed")),
+    **{f"tree{s}": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
+                    lambda v, k=k: replace(N1, **{k: v}), lambda v, k=k: replace(IDEAL, **{k: v})) for s, k in (("", "tree"), ("n", "tree_noise"))},
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
     **{f"w{n}{'c' if cal else ''}{'o' if op else ''}": (
@@ -106,7 +116,8 @@ def variant_fields(spec):
 
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
-    return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta)
+    return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
+                or e.tree or e.tree_noise or e.head_gain)
 
 
 @torch.no_grad()
@@ -121,6 +132,17 @@ def head_scale(ckt, tokens, chunk=1024):
         s_top += y.amax(-1).sum().item()
         n += y.shape[0]
     return dict(fs_mean=s_abs / n, top1_mean=s_top / n, n=n)
+
+
+@torch.no_grad()
+def fixed_range(ckt, tokens, n=512, chunk=1024):
+    """固定参考的 ADC 的量程:理想电路上前 n 句(有目标的位置)最大 logit 的 99.9% 分位(上端),最低的赢家和 0 里小的那个(下端)。"""
+    top = []
+    for i in range(0, n, chunk):
+        inputs, _, mask = split_inputs_targets(tokens[i:min(i + chunk, n)].to(ckt.device))
+        top.append(ckt(inputs)[mask].amax(-1).double())
+    top = torch.cat(top)
+    return dict(lo=min(top.min().item(), 0.0), hi=torch.quantile(top, 0.999).item(), n=len(top), sentences=n)
 
 
 def with_ref(summary, ref):
@@ -156,11 +178,13 @@ def main(argv=None):
 
     m, cfg, info, packed = build(args.run)
     sets = eval_sets(sl, cfg)
-    wta_ref = {}
+    wta_ref, adc_range = {}, {}
+    one_hot = lambda e: e.wta is not None or e.tree is not None or e.tree_noise is not None
 
     def go(model, pk, e, seed):
-        if e.wta is None:
-            return evaluate_chip(Int4CircuitLM(model, pk, e, seed), sl, cfg, demo, sets, tokens)
+        if not one_hot(e):
+            rg = (adc_range["lo"], adc_range["hi"]) if e.adc_fs == "fixed" else None
+            return evaluate_chip(Int4CircuitLM(model, pk, e, seed, adc_range=rg), sl, cfg, demo, sets, tokens)
         r = evaluate_chip(Int4CircuitLM(model, pk, e, seed, wta_ref=wta_ref["fs_mean"]), sl, cfg, demo, sets, tokens)
         return dict(r, ppl=None)                            # 赢者通吃只给出 one-hot,困惑度没有意义
 
@@ -184,7 +208,13 @@ def main(argv=None):
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     jobs = stress_jobs(args.axes.split(",") if args.axes else None, not args.no_alone)
-    if any(e.wta is not None for _, _, e in jobs.values()):
+    if any(e.adc_fs == "fixed" for _, _, e in jobs.values()):
+        adc_range.update(fixed_range(Int4CircuitLM(m, packed, IDEAL, 0), tokens))
+        old = res.get("adc_range")
+        if old and any(abs(old[k] - adc_range[k]) > 1e-6 * adc_range["hi"] for k in ("lo", "hi")):
+            raise RuntimeError(f"{out} 里的 adc_range {old} 和现在算的 {adc_range} 不一样,不能续跑")
+        res["adc_range"] = dict(adc_range)
+    if any(one_hot(e) for _, _, e in jobs.values()):
         wta_ref.update(head_scale(Int4CircuitLM(m, packed, IDEAL, 0), tokens))
         old = res.get("wta_ref")
         if old and abs(old["fs_mean"] - wta_ref["fs_mean"]) > 1e-6 * wta_ref["fs_mean"]:
