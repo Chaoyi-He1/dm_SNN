@@ -14,6 +14,8 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
  输出头读出(2026-12-21 17:25 PT 补充):read_a6 / read_a5 / read_t5 / read_t4 / read_w = 读噪声轴,读出换成 6、5 位 ADC(满量程取最大绝对值)、
  5、4 位 ADC(满量程取最大 logit)、赢者通吃(每一列静态失调 0.5%),read_a8 / read_a7 / read_t7 只给现在最好的模型;hgain = 输出头每一列增益不同;adcf = 固定参考的 ADC(量程存在结果的 adc_range),adcu = 上端换成每次最大的 logit、其余同 adcf;
  tree / treen = 比较器树的静态失调 / 动态噪声(单位同 wta)。
+ 2026-12-22 01:45 PT 补充:adcm = 固定参考的 ADC,量程两端各留 20% 余量(下端只在低于 0 时留);read_m7 / read_m6 / read_m5 = 读噪声轴,读出换成这种 ADC 的 7、6、5 位;
+ treep = 比较器树把赢的电压传到下一级时的静态误差;treeq = 比较器失调和传电压的误差一样大、同时有。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 """
@@ -85,6 +87,9 @@ AGING = {
 }
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
+FIXM = dict(adc_fs="fixed", adc_margin=0.2)
+TREE = [0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06]
+
 # 轴:(大小,按加大误差的方向排;把一个大小变成 N1 里的误差;把它变成单独一项的误差,None = 没有单独口径)
 AXES = {
     "all": ([0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0], scaled, None),
@@ -117,6 +122,11 @@ AXES = {
     "adcu": ([8, 7, 6, 5, 4, 3, 2], lambda v: replace(N1, adc_bits=v, adc_fs="topu"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="topu")),
     **{f"tree{s}": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
                     lambda v, k=k: replace(N1, **{k: v}), lambda v, k=k: replace(IDEAL, **{k: v})) for s, k in (("", "tree"), ("n", "tree_noise"))},
+    # 2026-12-22 01:45 PT 补充:固定参考的量程两端各留 20%,和大读噪声一起测;比较器树传电压的误差(只有它、和比较器失调一样大)
+    "adcm": ([10, 9, 8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v, **FIXM), lambda v: replace(IDEAL, adc_bits=v, **FIXM)),
+    **{f"read_m{b}": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10], lambda v, b=b: replace(N1, read_noise=v, adc_bits=b, **FIXM), None) for b in (7, 6, 5)},
+    "treep": (TREE, lambda v: replace(N1, tree_pass=v), lambda v: replace(IDEAL, tree_pass=v)),
+    "treeq": (TREE, lambda v: replace(N1, tree=v, tree_pass=v), lambda v: replace(IDEAL, tree=v, tree_pass=v)),
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
     **{f"w{n}{'c' if cal else ''}{'o' if op else ''}": (
@@ -157,7 +167,7 @@ def variant_fields(spec):
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
     return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
-                or e.tree or e.tree_noise or e.head_gain
+                or e.tree or e.tree_noise or e.tree_pass or e.head_gain
                 or (e.age and (e.age.endswith("_full") or (e.age_x and e.age not in STATIC))))
 
 
@@ -221,7 +231,7 @@ def main(argv=None):
     m, cfg, info, packed = build(args.run)
     sets = eval_sets(sl, cfg)
     wta_ref, adc_range = {}, {}
-    one_hot = lambda e: e.wta is not None or e.tree is not None or e.tree_noise is not None
+    one_hot = lambda e: any(x is not None for x in (e.wta, e.tree, e.tree_noise, e.tree_pass))
 
     def go(model, pk, e, seed):
         if not one_hot(e):

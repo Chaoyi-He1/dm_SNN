@@ -31,12 +31,14 @@ class Errors:
     adc_bits 是输出头 ADC 的位数(None = 理想);adc_fs 是它的满量程:"abs" = 该次读出的最大绝对值,
     "top" = 该次读出最大的 logit(更负的截到 -满量程;最大的 logit ≤ 0 时退回 "abs");
     "fixed" = 固定参考,每个模型一个量程 [lo, hi](Int4CircuitLM 的参数 adc_range),量程外截断,量程内均匀 2^位数 级;
+    adc_margin:"fixed" 的量程再往外留多少(占 hi − lo 的比例):上端总是留,下端只在 lo < 0 时留;
     "topu" = 下端同 "fixed",上端取该次读出最大的 logit(最大的 logit 不高于下端时上端退回固定的那个),同样均匀 2^位数 级。
     wta:输出头不用 ADC,改成模拟的赢者通吃电路,直接给出最大的那一列(one-hot);每一列一个静态失调(每块芯片固定,高斯),
     标准差 = wta × wta_ref(Int4CircuitLM 的参数,压力测试里取该模型理想电路上每次读出最大绝对值的平均,即 ADC 的平均满量程)。
     None = 不用。不能和 adc_bits 同时用;输出是 one-hot,困惑度没有意义。
     tree、tree_noise:赢者通吃改成两两比较的比较器树(不能和 wta、adc_bits 同时用),赢的那一路的电压原样传到下一级;
     tree = 每个比较器一个静态失调,tree_noise = 每次比较一个动态噪声,都是高斯,标准差 = 值 × wta_ref;两个都给 0 时是理想的树。
+    tree_pass = 每个比较器把赢的电压传到下一级时加的静态误差(采样保持或缓冲器自己的失调,和赢的是哪一路无关),同样的单位,逐级累加;轮空的那一路直接接到下一级,不加。
     head_gain:输出头每一列的读出增益 1 + head_gain·高斯(每块芯片固定)。
     pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
     r_wire:行线和位线每过一个单元的线电阻(Ω,配 G_on = 100 µS;0 = 理想导线);tile:每个矩阵切成 tile × tile 个单元的小块(0 = 不切);
@@ -60,9 +62,11 @@ class Errors:
     gain: float = 1.0
     adc_bits: int | None = None
     adc_fs: str = "abs"
+    adc_margin: float = 0.0
     wta: float | None = None
     tree: float | None = None
     tree_noise: float | None = None
+    tree_pass: float | None = None
     head_gain: float = 0.0
     pairs: int = 1
     stuck_comp: bool = False
@@ -137,7 +141,12 @@ class Int4CircuitLM:
             raise ValueError(e.adc_fs)
         if e.adc_fs in ("fixed", "topu") and e.adc_bits is not None and not (adc_range and adc_range[1] > adc_range[0]):
             raise ValueError("固定参考的 ADC 要给 adc_range = (下端, 上端)")
-        self.adc_range, tree = adc_range, e.tree is not None or e.tree_noise is not None
+        if e.adc_margin and e.adc_fs != "fixed":
+            raise ValueError("adc_margin 只用于固定参考的 ADC")
+        if adc_range and e.adc_margin:
+            lo, hi = adc_range
+            adc_range = (lo - e.adc_margin * (hi - lo) if lo < 0 else lo, hi + e.adc_margin * (hi - lo))
+        self.adc_range, tree = adc_range, any(x is not None for x in (e.tree, e.tree_noise, e.tree_pass))
         if tree and (e.wta is not None or e.adc_bits is not None or wta_ref is None):
             raise ValueError("比较器树不能和 wta、adc_bits 同时用,而且要给 wta_ref")
         if e.wta is not None and (e.adc_bits is not None or wta_ref is None):
@@ -218,6 +227,10 @@ class Int4CircuitLM:
                     n -= n // 2
                 self.tree_sigma = (e.tree_noise or 0.0) * float(wta_ref)
                 self.tree_gen = torch.Generator(device=self.device).manual_seed(next_seed())
+                self.tree_pass = None
+                if e.tree_pass is not None:                     # 最后取种子:比较器的失调和不加这一项时一样
+                    g = torch.Generator(device=self.device).manual_seed(next_seed())
+                    self.tree_pass = [torch.randn(len(t), generator=g, device=self.device) * (e.tree_pass * float(wta_ref)) for t in self.tree]
 
     def _embed(self, tok):
         e = self.emb_xb.noisy(self.emb_xb.W_eff[tok])
@@ -253,7 +266,7 @@ class Int4CircuitLM:
     def _tree(self, y):
         """两两比较:第 2k 路加上这个比较器的失调(和这一次的噪声)≥ 第 2k+1 路时第 2k 路赢(并列时下标小的赢,和 argmax 一样)。"""
         v, idx = y, torch.arange(y.shape[-1], device=y.device).expand(y.shape)
-        for off in self.tree:
+        for k, off in enumerate(self.tree):
             m = off.shape[0]
             a, b = v[..., 0:2 * m:2], v[..., 1:2 * m:2]
             d = a - b + off
@@ -261,7 +274,10 @@ class Int4CircuitLM:
                 d = d + self.tree_sigma * torch.randn(d.shape, generator=self.tree_gen, device=d.device)
             first = d >= 0
             ia, ib = idx[..., 0:2 * m:2], idx[..., 1:2 * m:2]
-            v = torch.cat((torch.where(first, a, b), v[..., 2 * m:]), -1)
+            w = torch.where(first, a, b)
+            if self.tree_pass is not None:
+                w = w + self.tree_pass[k]
+            v = torch.cat((w, v[..., 2 * m:]), -1)
             idx = torch.cat((torch.where(first, ia, ib), idx[..., 2 * m:]), -1)
         return torch.nn.functional.one_hot(idx[..., 0], y.shape[-1]).to(y.dtype)
 

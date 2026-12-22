@@ -27,14 +27,15 @@ SHOW = ["all", "prog", "prog_alone", "read", "thr", "state", "offset", "stuck", 
 ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone", "stuck_alone", "gain_lo_alone", "gain_hi_alone", "adc_alone"]
 # 2026-12-21 加的两条输出头的轴和导线电阻的轴(w<S>、w<S>c、末尾再带 o 的,单位 Ω / 单元),只在 --show 点名时列出(默认的表不变)
 READOUT = ["read_a8", "read_a7", "read_a6", "read_a5", "read_t7", "read_t5", "read_t4", "read_w", "hgain", "adcf", "adcu", "tree", "treen"]      # 输出头读出(2026-12-21 17:25 PT 补充)
+READOUT2 = ["adcm", "read_m7", "read_m6", "read_m5", "treep", "treeq"]     # 2026-12-22 01:45 PT 补充
 WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)]
 AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop"]      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
 AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg"]                # 温差(K)
 AGING = AGE_T + AGE_K + ["hold"]
 TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 86400.0: "1 天", 604800.0: "1 周", 2592000.0: "1 个月", 31536000.0: "1 年", 315360000.0: "10 年"}
-EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + WIRE + AGING, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + WIRE + AGING]
-PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen", "hold"} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w")}
-DECREASING = {"gain_lo", "adc", "adct", "adcf", "adcu"}         # 数值越小误差越大的轴
+EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + READOUT2 + WIRE + AGING, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + ["adcm", "treep", "treeq"] + WIRE + AGING]
+PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen", "treep", "treeq", "hold"} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w", "m7", "m6", "m5")}
+DECREASING = {"gain_lo", "adc", "adct", "adcf", "adcu", "adcm"}         # 数值越小误差越大的轴
 
 
 def load(eval_dir):
@@ -135,7 +136,7 @@ def fmt(axis, v):
     base = axis.removesuffix("_alone")
     if base in PCT:
         return f"{100 * v:g}%"
-    if base in ("adc", "adct", "adcf", "adcu"):
+    if base in ("adc", "adct", "adcf", "adcu", "adcm"):
         return f"{v:g} 位"
     if base in WIRE:
         return f"{v:g} Ω"
@@ -233,7 +234,7 @@ def main(argv=None):
              "## 各条线的上限(其余误差在 N1 值;prog_alone 一列除外,它只开编程误差)", "", table_limits(lines, keys, show), ""]
     if [a for a in alone if a not in show]:                  # 只开一项的轴都已在上一张表里(例如复核的 prog_alone)就不重复
         parts += ["## 各条线的上限(只开这一项,其余误差全关)", "", table_limits(lines, keys, alone), ""]
-    own = [a for a in ["all", "prog", "prog_alone", "adct", "wta"] + READOUT + WIRE + AGING if a in show or a in alone]
+    own = [a for a in ["all", "prog", "prog_alone", "adct", "wta"] + READOUT + READOUT2 + WIRE + AGING if a in show or a in alone]
     parts += ["## 基准和理想电路(种子间范围)", "", table_refs(lines, keys), ""]
     if own:
         parts += ["## 以自己的理想电路计的上限(只作参考;判据的数字不变,只是掉幅从这条线自己在理想电路上的结果算起)", "",
