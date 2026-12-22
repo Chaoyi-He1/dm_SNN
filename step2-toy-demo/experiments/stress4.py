@@ -215,6 +215,7 @@ def main(argv=None):
     ap.add_argument("--out", default="results/stress/eval")
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
     ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
+    ap.add_argument("--upto", type=float, default=None, help="每条轴只跑到这个大小(误差越大值越大的轴才能用;复核时省掉早就不过的档)")
     ap.add_argument("--no-alone", action="store_true", help="不跑只开这一项的点(复核用)")
     ap.add_argument("--range-sentences", type=int, default=512, help="固定参考的 ADC 的量程用前几句定(0 = 全部)")
     args = ap.parse_args(argv)
@@ -260,6 +261,10 @@ def main(argv=None):
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     jobs = stress_jobs(args.axes.split(",") if args.axes else None, not args.no_alone)
+    if args.upto is not None:
+        if any(AXES[a.removesuffix("_alone")][0][0] > AXES[a.removesuffix("_alone")][0][-1] for a, _, _ in jobs.values()):
+            raise ValueError("--upto 不能用在从大到小排的轴上")
+        jobs = {k: j for k, j in jobs.items() if j[1] <= args.upto}
     if any(e.adc_fs in ("fixed", "topu") for _, _, e in jobs.values()):
         adc_range.update(fixed_range(Int4CircuitLM(m, packed, IDEAL, 0), tokens, args.range_sentences or len(tokens)))
         old = res.get("adc_range")
