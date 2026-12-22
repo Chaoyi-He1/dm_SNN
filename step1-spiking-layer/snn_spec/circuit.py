@@ -339,7 +339,9 @@ def wired_codes(g_p, g_n, r, n_full, tile, codes=None, one_row=False, ends=(1.0,
     一个权重占行线上相邻的两列(正、负各一条位线)。切成 tile × tile 个单元的小块(0 = 不切),各块独立,按行切开的几块电流相加。
     codes(名义码)给出时做增益校准:每块的每个输出除以"实际对名义"的回归斜率(输入各行等方差、不相关)。
     one_row:一次只有一行有输入、其余行断开(见 solve_wires_one_row);默认其余行接 0 V。
-    ends:(行线每个单元的电阻是位线的几倍, 每块每条行线驱动器的电阻 Ω, 每块每条位线钳位的电阻 Ω);r 是位线的。"""
+    ends:(行线每个单元的电阻是位线的几倍, 每块每条行线驱动器的电阻 Ω, 每块每条位线钳位的电阻 Ω);r 是位线的,只要驱动器或钳位有电阻,r 就不能是 0。"""
+    if (ends[1] or ends[2]) and not r:
+        raise ValueError("驱动器、钳位有电阻时 r 不能是 0(要看只有它们的影响,给一个很小的 r)")
     n_out, n_in = g_p.shape
     if tile and tile % 2:
         raise ValueError("tile 要是偶数(一个权重占两列)")

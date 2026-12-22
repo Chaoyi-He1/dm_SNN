@@ -1,5 +1,5 @@
 #!/bin/bash
-# 突触单元的版图和从版图量出来的线电阻(设计 docs/superpowers/specs/2026-12-22-cell-layout-design.md)。只用 CPU,最多约 24 个线程,几分钟。
+# 突触单元的版图和从版图量出来的线电阻(设计 docs/superpowers/specs/2026-12-22-cell-layout-design.md)。只用 CPU,最多约 24 个线程,约 8 分钟。
 # 用法:bash run_layout.sh        结果写 results/layout/,中间文件写 $LAYOUT_WORK(默认 /tmp/snn_layout_<用户>,可删)
 # 要有:eda/ 里的工具(activate)、step2-toy-demo/.venv。第一次会往中间目录下载约 800 MB 的 KLayout(带 Ruby,跑 PDK 的 KLayout 规则文件);
 # 下载不了就跳过这一项,其余照跑。已经有带 Ruby 的 klayout 时可以用 KLAYOUT_RUBY=<路径> 指定。

@@ -70,7 +70,8 @@ def em(kind, wire, limits, currents):
     out = dict(full_load_mA=full)
     for line, metal in (("row", "Metal5"), ("bit", "Metal2")):
         cap = lim[metal][0] * w[line] / 1000
-        real = {k: {m: dict(mA=v["top"][f"{line}_{m}"], over_limit=v["top"][f"{line}_{m}"] / cap) for m in ("peak", "mean")} for k, v in currents["lines"].items()}
+        real = {rows: {k: {m: dict(mA=v[rows][f"{line}_{m}"], over_limit=v[rows][f"{line}_{m}"] / cap) for m in ("peak", "mean")} for k, v in currents["lines"].items()}
+                for rows in ("rows64", "rows32")}
         out[line] = dict(width_um=w[line] / 1000, limit_mA_per_um=lim[metal][0], limit_mA=cap, full_load_over_limit=full / cap,
                          cells_at_100uS_allowed=int(cap / (G_ON * V_READ * 1e3)), real=real,
                          width_needed_for_full_load_um=full / lim[metal][0])
@@ -156,7 +157,7 @@ def main():
     call([sys.executable, HERE / "array_spice.py", "--rc", work / "rc.json", "--out", out / "spice.json", "--jobs", args.jobs], STEP2, work / "spice.log", timeout=7200)
     sp = json.loads((out / "spice.json").read_text(encoding="utf-8"))
     say(f"  {len(sp['rows'])} 组")
-    say("8 真实读窗里的电流(全部矩阵、全部小块)")
+    say("8 真实读窗里的电流(全部 crossbar、全部小块)")
     call([sys.executable, HERE / "currents.py", "--out", out / "currents.json"], STEP2, work / "currents.log")
     cur = json.loads((out / "currents.json").read_text(encoding="utf-8"))
     for v in C.VARIANTS:

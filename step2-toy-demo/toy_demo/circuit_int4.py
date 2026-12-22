@@ -175,7 +175,7 @@ class Int4CircuitLM:
                 kw["pairs"] = e.pairs
             if e.stuck_comp:
                 kw["stuck_comp"] = True
-            if e.r_wire or e.tile_cal:
+            if e.r_wire or e.tile_cal or e.wire_drive or e.wire_clamp:
                 kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb, one_row=emb and e.emb_open, ends=(e.wire_row, e.wire_drive, e.wire_clamp))
             if e.age:
                 kw.update(age=(e.age, e.age_x), age_comp=e.age_comp, age_cal=e.age_cal, by_input=emb)

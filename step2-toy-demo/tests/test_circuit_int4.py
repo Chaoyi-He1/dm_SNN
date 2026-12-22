@@ -329,6 +329,21 @@ def test_layout_wire_axes(cfg, sl):
         assert err(big(wire_row=0.2), n) < err(same, n) < min(err(big(wire_drive=500.0), n), err(big(wire_clamp=500.0), n))
 
 
+def test_wire_options_reach_the_solver(cfg, sl, monkeypatch):
+    """换掉 wired_codes 的诊断脚本要和它的参数一致;线电阻是 0 时不能悄悄忽略驱动器和钳位的电阻。"""
+    import snn_spec.circuit as sc
+    from experiments.diag.wire_shape import short_bitlines
+    m, packed = _model("binres", cfg, sl)
+    e = ci.replace(ci.IDEAL, side=True, r_wire=5.0, tile=16, tile_cal=True, emb_open=True, wire_row=0.3)
+    want = ci.Int4CircuitLM(m, packed, e, seed=3).head_xb.W_eff
+    monkeypatch.setattr(sc, "wired_codes", short_bitlines)
+    assert torch.equal(ci.Int4CircuitLM(m, packed, e, seed=3).head_xb.W_eff, want)       # 输入不到 128 行,切法没有变
+    monkeypatch.undo()
+    for kw in (dict(wire_drive=5.0), dict(wire_clamp=5.0)):
+        with pytest.raises(ValueError):
+            ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, tile=16, **kw), seed=3)
+
+
 def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
     m, packed = _model("binres", cfg, sl)
     base = ci.Int4CircuitLM(m, packed, ci.N1, seed=3)

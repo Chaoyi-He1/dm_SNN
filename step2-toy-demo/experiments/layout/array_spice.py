@@ -4,7 +4,7 @@
 
 阵列、接法、器件、真实的码和读窗、误差的定义都和 experiments/diag/wire_spice.py 一样(直接用它的 tiles),只是行线和位线各用自己的电阻:
     ideal = 理想点积;spice / model = 对理想值的误差(差分电流,按读窗和列取均方根,以理想输出的均方根为 1);diff = SPICE 和模型之差。
-snn_spec.circuit.solve_wires 只收一个 r,这里另写一个行、位线电阻不同的解(两个 r 相等时和 solve_wires 对过);
+行、位线电阻不同的解在这里另写了一个(写的时候 snn_spec.circuit.solve_wires 只收一个 r,后来才加了行、位线不同的参数);两个 r 相等时和 solve_wires 对过;
     model_max = 两条线都取较大的那个 r 时模型的误差。
     wire_diff = 只看导线那一部分时模型和 SPICE 差多少:两边都减去各自 r ≈ 0 时的电流再相减,以模型的导线误差为 1。
         (小阵列的导线误差只有千分之几,选通管自己的非线性约万分之一到二,会混进 diff 里;这一项把它去掉。)

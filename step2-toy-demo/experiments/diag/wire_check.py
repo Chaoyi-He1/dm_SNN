@@ -23,7 +23,7 @@ sys.path.insert(0, str(STEP2))
 from experiments.beam_eval import load_model                      # noqa: E402
 from experiments.convert_lab import get_device, load_env           # noqa: E402
 from snn_spec.circuit import G_OFF_RATIO, G_WINDOW, CrossbarModel, solve_wires, wired_codes   # noqa: E402
-from toy_demo.circuit_int4 import IDEAL, Int4CircuitLM, code_steps             # noqa: E402
+from toy_demo.circuit_int4 import IDEAL, Errors, Int4CircuitLM, code_steps             # noqa: E402
 from toy_demo.data import split_inputs_targets                     # noqa: E402
 
 RUNS = {"BR8_8k_abs2": "results/noise4/BR8_s0_abs2_8k", "TC4_abs2x4": "results/stress/train/TC4_s0_abs2_x4_b64"}
@@ -77,16 +77,19 @@ def spice():
 
 
 @torch.no_grad()
-def sample(run, n_pos=48):
-    """理想电路上抽样的真实输入。返回 (T, {矩阵名: (输入 [位置, 行], 码 [输出, 行])}, 嵌入表的码 [token, 输出], 有目标的位置的 token)。"""
+def sample(run, n_pos=48, more=False):
+    """理想电路上抽样的真实输入。more = False 只取每个块的 Wq、Wo、W1、W2 和输出头;True 再加 Wk、Wv、W3 和两个门的权重(接在后面,不影响前几个的抽样)。
+    返回 (T, {矩阵名: (输入 [位置, 行], 码 [输出, 行])}, 嵌入表的码 [token, 输出], 有目标的位置的 token)。"""
     dev = get_device()
     _, sl, _, tokens = load_env()
     m, _, info = load_model(Path(run) / "model.pt", sl, dev)
     packed = torch.load(Path(run) / "int4.pt", map_location="cpu")
-    ckt = Int4CircuitLM(m, packed, IDEAL, 0)
+    ckt = Int4CircuitLM(m, packed, Errors(side=True) if more else IDEAL, 0)       # side:门也放在 crossbar 上(没有误差)
     T, seen = int(info["levels"]), {}
     call = CrossbarModel.__call__
-    names = {id(x): f"blocks.{i}.{n}" for i, s in enumerate(ckt.sims) for n, x in s.xb.items()} | {id(ckt.head_xb): "head"}
+    xbs = {f"blocks.{i}.{n}": x for i, s in enumerate(ckt.sims) for n, x in s.xb.items()} | {"head": ckt.head_xb} \
+        | {f"blocks.{i}.{n}": s.gates.xb[n][0] for i, s in enumerate(ckt.sims) for n in ("Wa", "Wb") if more}
+    names = {id(x): n for n, x in xbs.items()}
 
     def spy(self, x):
         if id(self) in names:
@@ -102,12 +105,15 @@ def sample(run, n_pos=48):
     table = code_steps(m, packed)
     steps = {f"blocks.{i}.{n}": table[f"blocks.{i}.{'attn' if n in ('Wq', 'Wo') else 'ffn'}.{n}.weight"][0] for i in range(2)
              for n in ("Wq", "Wo", "W1", "W2")} | {"head": table["head.weight"][0]}
+    if more:
+        steps |= {f"blocks.{i}.{n}": table[f"blocks.{i}.{k}.{n}.weight"][0] for i in range(2)
+                  for k, n in (("attn", "Wk"), ("attn", "Wv"), ("ffn", "W3"), ("attn.gates", "Wa"), ("attn.gates", "Wb"))}
     pick = torch.Generator().manual_seed(0)
     mats = {}
     for name in steps:
         x = torch.stack(seen[name], 1)[mask]                       # [位置, 行]
         x = x[torch.randperm(len(x), generator=pick)[:n_pos].to(dev)].double()
-        W = (ckt.head_xb if name == "head" else ckt.sims[int(name[7])].xb[name[9:]]).W_eff.double()
+        W = xbs[name].W_eff.double()
         codes = torch.round(W / steps[name])                       # 理想电路:W = 码 × step
         if codes.abs().max() > 7 or (W - codes * steps[name]).abs().max() > 1e-5 * W.abs().max():
             raise RuntimeError(name)

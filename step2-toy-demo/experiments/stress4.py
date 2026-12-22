@@ -22,6 +22,8 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
  rtmprb / rtmprx = rtmpr 换另外两组温度系数。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
+l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是位线每个单元的电阻,行线固定是它的 0.21 倍(版图量出来的比例);
+ drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω)。
 """
 import argparse
 import json
@@ -332,7 +334,7 @@ def main(argv=None):
                 raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
             continue                                        # 断点续跑
         t0 = time.time()
-        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING) and no_randomness(e) \
+        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT) and no_randomness(e) \
             else [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
         s = with_ref(summarise(chips, ideal), ref)
         res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))
