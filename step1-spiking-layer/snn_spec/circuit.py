@@ -6,6 +6,7 @@ Stage 1 用 SPICE 标定出的参数替换理想参数,得到带物理非理想�
 import math
 import torch
 
+from .aging import aged
 from .gdn import ExternalGates
 from .neurons import BinaryLIF
 
@@ -239,7 +240,10 @@ G_OFF_RATIO = 1.0 / 99.0            # G_off / (G_on − G_off),G_on = 100 µS、
 # inference/noise/{pcm,reram}.py(注明出处为 Nandakumar et al. ICECS 2019;Wan et al. Nature 2022),原论文没有核对。
 PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
                "rram_1s": ((0.348, 16.030, -43.853, 45.393, -16.815), 40.0),
-               "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0)}
+               "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0),
+               "hermes": ((0.15781817, 2.32443916, -2.16310839, 0.68841818), 10.35),     # AIHWKit HermesNoiseModel,一个器件
+               "cmo": ((0.00081107, 0.106879), 100.0)}                                   # AIHWKit ReRamCMONoiseModel,0.2% 接受范围
+AGE_SEED = 1 << 31                       # 漂移的随机数和编程、读噪声的错开;CPU 的发生器只用种子的低 32 位,不能更大
 
 
 def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None, stuck_comp=False, split=False):
@@ -371,10 +375,13 @@ class CrossbarModel:
     stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。
     r_wire(Ω / 单元)、tile、tile_cal:导线电阻、切块和增益校准,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
     by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。
-    one_row = True:一次只有一行有输入、其余行断开(只影响线电阻)。"""
+    one_row = True:一次只有一行有输入、其余行断开(只影响线电阻)。
+    age = (种类, 大小):编程之后电导随时间或温度的变化,见 snn_spec.aging(只用于按器件建模;随机数用单独的发生器,别的误差不变);
+    age_comp:整个矩阵一个增益(测量没有误差),"mean" = 有效权重绝对值的平均补回刚编程好时的,"fit" = 有效权重对名义码的回归斜率补回 1;
+    age_cal:增益在哪个大小(时间、温差)测的,None = 就在用的那一刻。每块每个输出一个增益用 tile_cal。"""
 
     def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
-                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False):
+                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False, age=None, age_comp=None, age_cal=None):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
@@ -382,17 +389,36 @@ class CrossbarModel:
                 raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
             if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
-            if r_wire or tile_cal:
+            if r_wire or tile_cal or age:
                 if int(pairs) != 1:
-                    raise ValueError("线电阻目前只支持 pairs = 1")
+                    raise ValueError("线电阻、增益校准和漂移目前只支持 pairs = 1")
                 n = W / step
                 if sigma_g or stuck:
                     g_p, g_n = program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp, split=True)
                 else:
                     g0 = n_full * G_OFF_RATIO
                     g_p, g_n = n.clamp(min=0) + g0, (-n).clamp(min=0) + g0
+                scale = 1.0
+                if age:
+                    g_off, fresh = n_full * G_OFF_RATIO, g_p - g_n
+                    g_on, gen = n_full + g_off, torch.Generator(device=W.device).manual_seed(seed + AGE_SEED)
+                    draws = [[torch.randn(n.shape, generator=gen, device=W.device) for _ in range(2)] for _ in range(2)]
+                    at = lambda x: [aged(g / g_on, (s.clamp(min=0) + g_off) / g_on, age[0], x, *d) * g_on
+                                    for g, s, d in ((g_p, n, draws[0]), (g_n, -n, draws[1]))]
+                    now = at(age[1])
+                    cal = now if age_cal is None else at(age_cal)
+                    if age_comp == "mean":
+                        scale = (fresh.abs().sum() / (cal[0] - cal[1]).abs().sum().clamp(min=1e-12)).item()
+                    elif age_comp == "fit":
+                        scale = ((n * n).sum() / ((cal[0] - cal[1]) * n).sum().clamp(min=1e-12)).item()
+                    elif age_comp:
+                        raise ValueError(age_comp)
+                    g_p, g_n = now
+                if not (r_wire or tile_cal):
+                    self.W_eff, self.read_noise = (g_p - g_n) * scale * step, float(read_noise)
+                    return
                 t = (lambda a: a.T) if by_input else (lambda a: a)
-                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row)) * step
+                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row)) * scale * step
             elif sigma_g or stuck:                           # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
                 n, k = W / step, int(pairs)
                 W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)
