@@ -1,0 +1,18 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --axes adcf,adcu --no-alone --range-sentences 0 --chips 20 --chip-seed 740 --out results/stress/readout_range_recheck
+# gpu 6 start 2026-12-22 07:54:38
+BR8_s0_abs2_8k adcf=10: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.1 过
+BR8_s0_abs2_8k adcf=9: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.1 过
+BR8_s0_abs2_8k adcf=8: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.1 过
+BR8_s0_abs2_8k adcf=7: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.2 过
+BR8_s0_abs2_8k adcf=6: acc 0.8397 整句 0.978 | 以基准计掉 0.28 / 1.3 过
+BR8_s0_abs2_8k adcf=5: acc 0.8390 整句 0.974 | 以基准计掉 0.35 / 1.7 过
+BR8_s0_abs2_8k adcf=4: acc 0.8326 整句 0.954 | 以基准计掉 0.99 / 3.8 不过
+BR8_s0_abs2_8k adcf=3: acc 0.8133 整句 0.814 | 以基准计掉 2.92 / 17.8 不过
+BR8_s0_abs2_8k adcu=8: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.1 过
+BR8_s0_abs2_8k adcu=7: acc 0.8398 整句 0.980 | 以基准计掉 0.27 / 1.1 过
+BR8_s0_abs2_8k adcu=6: acc 0.8399 整句 0.980 | 以基准计掉 0.26 / 1.1 过
+BR8_s0_abs2_8k adcu=5: acc 0.8397 整句 0.980 | 以基准计掉 0.27 / 1.2 过
+BR8_s0_abs2_8k adcu=4: acc 0.8395 整句 0.978 | 以基准计掉 0.30 / 1.3 过
+BR8_s0_abs2_8k adcu=3: acc 0.8378 整句 0.972 | 以基准计掉 0.47 / 1.9 过
+BR8_s0_abs2_8k adcu=2: acc 0.8270 整句 0.934 | 以基准计掉 1.54 / 5.7 不过
+# rc 0 end 2026-12-22 08:12:45

@@ -6,7 +6,9 @@
 2. 固定参考的 ADC:adcf 减 adcu 的位数;
 3. 比较器树和赢者通吃:按每次比较的误差标准差比(wta 乘 √2),用插值的越过位置,每个种子各算一个比值;
    区间 = 对芯片重抽 2000 次(同一次重抽里两条轴用同样的芯片)的 2.5–97.5% 分位,先对三个种子取平均。
-报告用芯片 100–109:read、wta、adct 分别来自 eval/、wta/、wta/,其余来自 readout/;复核芯片 740–759 全部来自 readout_recheck/。
+   重抽时整个网格都没越过的,按网格最高一档(6%)算。
+报告用芯片 100–109:read、wta、adct 分别来自 eval/、wta/、wta/,其余来自 readout/;复核芯片 740–759 全部来自 readout_recheck/;
+量程用全部句子定的 adcf、adcu(2026-12-21 23:55 PT 补充,看到结果之后加的)来自 readout_range/ 和 readout_range_recheck/。
 """
 import argparse
 import os
@@ -73,24 +75,22 @@ def drops(res, axis):
 
 
 def cross(d, vals):
-    """掉幅 [值数, 2](芯片平均)第一次越过判据的插值位置;没越过返回 nan。"""
+    """掉幅 [值数, 2](芯片平均)第一次越过判据的插值位置;没越过返回最后一档。"""
     over = np.maximum(d[:, 0] / 0.5, d[:, 1] / 2.0)
     i = int(np.argmax(over > 1)) if (over > 1).any() else -1
     if i < 0:
-        return np.nan
+        return vals[-1]
     return vals[0] if i == 0 else vals[i - 1] + (1 - over[i - 1]) / (over[i] - over[i - 1]) * (vals[i] - vals[i - 1])
 
 
-def ratio(seeds, axis, ref_axis, scale, n=2000):
-    """每个种子 越过位置(axis) / (scale × 越过位置(ref_axis)),三个种子的平均和按芯片重抽的区间。"""
+def ratio(groups, axis, ref_axis, scale, n=2000):
+    """每个种子 越过位置(axis) / (scale × 越过位置(ref_axis)):三个种子的平均和按芯片重抽的区间。groups = 几批芯片,合在一起算。"""
     va, vr = np.array(axis_values(axis), float), np.array(axis_values(ref_axis), float)
-    A, R = [drops(r, axis) for r in seeds.values()], [drops(r, ref_axis) for r in seeds.values()]
-    f = lambda idx: [cross(a[:, idx].mean(1), va) / (scale * cross(r[:, idx].mean(1), vr)) for a, r in zip(A, R)]
-    m, rng = A[0].shape[1], np.random.default_rng(0)
-    one = f(np.arange(m))
-    boot = [np.mean(f(rng.integers(0, m, m))) for _ in range(n)]
-    lo, hi = np.percentile(boot, [2.5, 97.5])
-    return one, float(np.mean(one)), float(lo), float(hi)
+    both = [(np.concatenate([drops(g[s], axis) for g in groups], 1), np.concatenate([drops(g[s], ref_axis) for g in groups], 1)) for s in sorted(groups[0])]
+    f = lambda idx: np.mean([cross(a[:, idx].mean(1), va) / (scale * cross(r[:, idx].mean(1), vr)) for a, r in both])
+    m, rng = both[0][0].shape[1], np.random.default_rng(0)
+    lo, hi = np.percentile([f(rng.integers(0, m, m)) for _ in range(n)], [2.5, 97.5])
+    return float(f(np.arange(m))), float(lo), float(hi)
 
 
 def main(argv=None):
@@ -122,15 +122,25 @@ def main(argv=None):
         lo, hi = zip(*[(r["adc_range"]["lo"], r["adc_range"]["hi"]) for r in Q[k].values()])
         p.append(f"| {name} | {two('adct')} | {two('adcu')} | {two('adcf')} | {cost[0]} / {cost[1]} 位 | {limit_cell(P[k], 'adcu_alone')} | {limit_cell(P[k], 'adcf_alone')} | "
                  f"{two('adcu', 'meets')} | {two('adcf', 'meets')} | {seeds(P[k])} / {seeds(Q[k])} | {min(lo):.1f} 到 {max(lo):.1f},{min(hi):.1f} 到 {max(hi):.1f} |")
+    if all((S / d).exists() for d in ("readout_range", "readout_range_recheck")):
+        A, B = merged(["readout_range"]), merged(["readout_range_recheck"])
+        p += ["", "### 量程改用全部 4003 句定(看到结果之后加的;只有二值的两条线,三值的下端是 0 或接近 0)", "",
+              "| 线 | adcu | adcf | 代价 | 每个种子 adcf 越线的位置 | 以自己的理想电路计:adcu | adcf | 下端(logit,种子 0、1、2):前 512 句 → 全部 | 上端 |", "|" + "---|" * 9]
+        for k in A:
+            two = lambda a, key="ref_meets": f"{limit_cell(A[k], a, key)} / {limit_cell(B[k], a, key)}"
+            cost = [str(limit(X, "adcf")[0] - limit(X, "adcu")[0]) for X in (A[k], B[k])]
+            seeds = lambda X: "、".join(f"{cross(drops(r, 'adcf').mean(1), np.array(axis_values('adcf'), float)):.1f}" for _, r in sorted(X.items()))
+            rg = lambda e: "、".join(f"{P[k][s]['adc_range'][e]:.1f} → {A[k][s]['adc_range'][e]:.1f}" for s in sorted(A[k]))
+            p.append(f"| {NAMES[k]} | {two('adcu')} | {two('adcf')} | {cost[0]} / {cost[1]} 位 | {seeds(A[k])} / {seeds(B[k])} | {two('adcu', 'meets')} | {two('adcf', 'meets')} | {rg('lo')} | {rg('hi')} |")
     p += ["", "## 比较器树和赢者通吃", "",
           "`wta` 每一列一个静态失调 s,两列之差的标准差 √2·s;`tree` 每个比较器一个静态失调,`treen` 每次比较一个动态噪声。比值 = 树的越线位置 / (√2 × wta 的越线位置),三个种子的平均,方括号是按芯片重抽的 95% 区间;1 = 连比 12 级没有额外代价。", "",
-          "| 线 | wta 上限 | tree 上限 | treen 上限 | tree 只开 | treen 只开 | tree 比值,100–109 | 740–759 | treen 比值,100–109 | 740–759 | tree 上限换成 logit(每个比较器) |", "|" + "---|" * 11]
+          "| 线 | wta 上限 | tree 上限 | treen 上限 | tree 只开 | treen 只开 | tree 比值,100–109 | 740–759 | 两批合计 30 块 | treen 比值,100–109 | 740–759 | 两批合计 30 块 | tree 上限换成 logit(每个比较器) |", "|" + "---|" * 13]
     for k, name in NAMES.items():
         two = lambda a: f"{limit_cell(P[k], a)} / {limit_cell(Q[k], a)}"
         rat = []
         for a in ("tree", "treen"):
-            for X in (P[k], Q[k]):
-                _, m, lo, hi = ratio(X, a, "wta", 2 ** 0.5)
+            for X in ([P[k]], [Q[k]], [P[k], Q[k]]):
+                m, lo, hi = ratio(X, a, "wta", 2 ** 0.5)
                 rat.append(f"{m:.2f} [{lo:.2f}, {hi:.2f}]")
         fs = [r["wta_ref"]["fs_mean"] for r in Q[k].values()]
         lg = [f"{limit(X, 'tree')[0] * min(fs):.2f}–{limit(X, 'tree')[0] * max(fs):.2f}" for X in (P[k], Q[k])]
