@@ -3,7 +3,7 @@
     .venv/bin/python experiments/stress4_aging_tables.py [--out results/stress/aging/compare.md]
 
 每格:报告用芯片 100–109 / 新芯片 760–779(没有复核的轴只有一个数),其余误差在 N1 值,除非写明"只开"。
-外推的格子带 *:PCM 超过 1 天(相关的数据到 10⁵ 秒),HERMES 全部(测量时长没查到),CMO 超过 1 小时(只有一个电导测到 1 周)。
+外推的格子带 *:PCM 超过 1 天(相关的数据到 10⁵ 秒),HERMES 全部(测量时长没查到),CMO 超过 1 小时(只有一个电导测到 1 周),PCM 升温超过 43 K(数据到 70 °C)。
 """
 import argparse
 import os
@@ -18,7 +18,7 @@ from experiments.stress4_readout_tables import NAMES                            
 from experiments.stress4_tables import TIMES, axis_values, crossing, fmt, limit, limit_cell, load, point, ran  # noqa: E402
 
 DAY, HOUR = 86400.0, 3600.0
-MEASURED = {"pcm": DAY, "herm": -1.0, "cmo": HOUR}                                # 数据测到多久(秒),之后算外推
+MEASURED = {"pcm": DAY, "herm": -1.0, "cmo": HOUR, "ptmp": 43.0}                  # 数据测到多久(秒)、多热(比校准时高多少 K),之后算外推
 AXES = [
     ("PCM(90 nm,公开拟合)", [("pcmt", "不补偿,只加漂移"), ("pcmtg", "每个矩阵一个增益"), ("pcmtc", "64 见方小块每个输出一个增益"), ("pcms", "每个矩阵一个增益,读噪声和阈值失配也放大"),
                         ("pcmtm", "每个矩阵一个增益,器件之间没有差异"), ("pcmf", "**整套公开模型**(自己的编程误差 + 漂移 + 1/f 噪声)"), ("pcmi", "在 t 测的增益用到 2t")]),
@@ -32,13 +32,13 @@ AXES = [
 
 
 def star(axis, seeds, key):
-    """上限在外推的范围里就加 *。"""
+    """上限在外推的范围里就加 *;在 t 测的增益用到 2t 的按 2t 看,PCM 温度的数据到 70 °C(300 K 校准,约 +43 K)。"""
     base = axis.removesuffix("_alone")
     m = next((t for p, t in MEASURED.items() if base.startswith(p)), None)
     if m is None:
         return ""
     lim = limit(seeds, axis, key)[0]
-    return "*" if lim is not None and lim > m else ""
+    return "*" if lim is not None and lim * (2 if base in ("pcmi", "pcmfi") else 1) > m else ""
 
 
 def cell(seeds, axis, key="ref_meets"):
@@ -72,7 +72,7 @@ def main(argv=None):
     p = ["# 编程之后的漂移和温度(experiments/stress4_aging_tables.py 生成)", "",
          "上限 = 三个种子都过判据(以基准计)的最后一档,且之前的档都过。每格:芯片 100–109 / 新芯片 760–779;两批一样或没有复核的只写一个数。\"≥\" = 网格最高一档也过。其余误差在 N1 值,除非注明\"只开\"。",
          "补偿后过 = 只要刚测过增益,编程后这么久之内不用重新编程;不补偿过 = 这么久之内什么都不用做;\"在 t 测的增益用到 2t\"过 = 编程后过了 t,再过同样长的时间之内不用重测。",
-         "\\* = 外推:PCM 超过 1 天(相关的数据到 10⁵ 秒),HERMES 全部(测量时长没查到),CMO 超过 1 小时。", ""]
+         "\\* = 外推:PCM 超过 1 天(相关的数据到 10⁵ 秒),HERMES 全部(测量时长没查到),CMO 超过 1 小时,PCM 升温超过 43 K(数据到 70 °C)。\"在 t 测的增益用到 2t\"按 2t 看。", ""]
     for title, axes in AXES:
         p += [f"## {title}", "", *table(P, Q, axes), "", "以自己的理想电路计(只作参考):", "", *table(P, Q, axes, key="meets"), ""]
         alone = [(a, t) for a, t in axes if a in ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")]
