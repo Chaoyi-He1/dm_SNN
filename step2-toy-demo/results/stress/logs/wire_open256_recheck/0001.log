@@ -1,0 +1,10 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --chips 20 --chip-seed 720 --no-alone --out results/stress/wire_open_recheck --axes w256co --upto 2 && .venv/bin/python experiments/stress4.py --name BR8_s1_8k_abs2 --run results/noise4/BR8_s1_abs2_8k --ref results/quant4/BR8_s1_int4 --chips 20 --chip-seed 720 --no-alone --out results/stress/wire_open_recheck --axes w256o --upto 0.1
+# gpu 1 start 2026-12-22 11:08:54
+BR8_s1_abs2_8k w256co=0.0: acc 0.8407 整句 0.985 | 以基准计掉 0.09 / 0.9 过
+BR8_s1_abs2_8k w256co=0.1: acc 0.8407 整句 0.984 | 以基准计掉 0.08 / 1.0 过
+BR8_s1_abs2_8k w256co=0.2: acc 0.8407 整句 0.981 | 以基准计掉 0.09 / 1.2 过
+BR8_s1_abs2_8k w256co=0.5: acc 0.8379 整句 0.954 | 以基准计掉 0.37 / 3.9 不过
+BR8_s1_abs2_8k w256co=1.0: acc 0.8216 整句 0.788 | 以基准计掉 1.99 / 20.6 不过
+BR8_s1_abs2_8k w256co=2.0: acc 0.7141 整句 0.262 | 以基准计掉 12.75 / 73.2 不过
+BR8_s1_abs2_8k w256o=0.1: acc 0.7989 整句 0.616 | 以基准计掉 4.26 / 37.7 不过
+# rc 0 end 2026-12-22 13:47:47

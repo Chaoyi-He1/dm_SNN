@@ -408,6 +408,48 @@ def test_followup_aging_axes():
     assert diff("rtmpr=40.0", "rtmpg=40.0") == diff("ptmpr=40.0", "ptmpg=40.0") == {"age_comp"}
 
 
+def test_loudest_aging_axes():
+    """2026-12-22 10:10 PT 补充的 6 条轴:重测增益时三项电路误差放大同样的倍数;增益在 t 测、用到 m·t。"""
+    from dataclasses import asdict
+    from experiments.stress4 import stress_jobs
+    j = stress_jobs()
+    diff = lambda a, b: {k for k, v in asdict(j[a][2]).items() if v != asdict(j[b][2])[k]}
+    assert diff("pcmfa=3600.0", "pcmfs=3600.0") == {"offset"}
+    e, n1 = j["pcmfa=2592000.0"][2], ci.N1
+    assert e.offset / n1.offset == pytest.approx(e.read_noise / n1.read_noise) == pytest.approx(e.thr_sigma / n1.thr_sigma) == pytest.approx((2592020.0 / 20.0) ** 0.05)
+    for name, m in (("pcmi20", 2.0), ("pcmi15", 1.5), ("pcmi12", 1.2)):
+        assert diff(f"{name}=3600.0", "pcmfa=3600.0") == {"age_x", "age_cal"}                                     # 放大的倍数按测增益的时候算
+        assert (j[f"{name}=3600.0"][2].age_x, j[f"{name}=3600.0"][2].age_cal) == (m * 3600.0, 3600.0)
+    assert diff("rtmprb=40.0", "rtmpr=40.0") == diff("rtmprx=40.0", "rtmpr=40.0") == {"age"}
+    assert (j["rtmprb=40.0"][2].age, j["rtmprx=40.0"][2].age) == ("rram_t_b", "rram_t_x")
+
+
+def test_wire_scale_all(cfg, sl):
+    """--scale all:读噪声、阈值失配、嵌入表比较器的失调都乘每个输出的 1 / 斜率;别的不变;没有线电阻时什么都不变。"""
+    from experiments.diag.wire_noise import DRIVES, scaled_chip
+    m, packed = _model("ternres", cfg, sl)
+    ideal = ci.Int4CircuitLM(m, packed, ci.Errors(side=True), 0)
+    e = ci.replace(ci.N1, r_wire=20.0, tile=64, tile_cal=True, emb_open=True)
+    a, b = scaled_chip(m, packed, e, 3, ideal), scaled_chip(m, packed, e, 3, ideal, "all")
+    n = 0
+    for sa, sb in zip(a.sims, b.sims):
+        for w, name in DRIVES.items():
+            k, x, y = sb.xb[w].noise_scale, sa.neu[name], sb.neu[name]
+            x.init_state((1, k.numel()), k.device)
+            assert torch.equal(k, sa.xb[w].noise_scale) and torch.equal(sa.xb[w].W_eff, sb.xb[w].W_eff) and (k >= 1).all()
+            assert torch.allclose(y.th / y.thr - 1, (x.th / x.thr - 1) * k, atol=1e-6)
+            n += int((k > 1.001).any())
+        assert sb.neu["pre"].th is None                                                                        # 不经过校准,失配照原样抽
+    assert n and torch.allclose(b.errors.offset, e.offset * b.emb_xb.noise_scale) and a.errors.offset == e.offset
+    tok = torch.randint(0, sl.vocab_size, (2, 5))
+    assert b(tok).shape == a(tok).shape
+    e0 = ci.replace(e, r_wire=0.0, sigma_g=0.0)
+    c, d = scaled_chip(m, packed, e0, 3, ideal, "all"), ci.Int4CircuitLM(m, packed, e0, 3)
+    assert torch.allclose(c(tok), d(tok), atol=1e-4)
+    with pytest.raises(ValueError):
+        scaled_chip(m, packed, ci.replace(e, tile_cal=False), 3, ideal, "all")
+
+
 def test_aging_in_the_circuit(cfg, sl):
     m, packed = _model("ternres", cfg, sl)
     tok = torch.randint(0, sl.vocab_size, (3, 6))

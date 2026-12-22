@@ -30,10 +30,12 @@ READOUT = ["read_a8", "read_a7", "read_a6", "read_a5", "read_t7", "read_t5", "re
 READOUT2 = ["adcm", "read_m7", "read_m6", "read_m5", "treep", "treeq"]     # 2026-12-22 01:45 PT 补充
 WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)]
 AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop",      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
-         "pcmn", "hermn", "pcmfs", "pcmfi"]                                 # 2026-12-22 05:30 PT 补充(温差的最后四条也是)
-AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg", "rtmpgb", "rtmpgx", "rtmpr", "ptmpr"]                # 温差(K)
+         "pcmn", "hermn", "pcmfs", "pcmfi",                                 # 2026-12-22 05:30 PT 补充(温差的 rtmpgb 到 ptmpr 也是)
+         "pcmfa", "pcmi20", "pcmi15", "pcmi12"]                             # 2026-12-22 10:10 PT 补充(温差的最后两条也是)
+AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg", "rtmpgb", "rtmpgx", "rtmpr", "ptmpr", "rtmprb", "rtmprx"]                # 温差(K)
 AGING = AGE_T + AGE_K + ["hold"]
-TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 86400.0: "1 天", 604800.0: "1 周", 2592000.0: "1 个月", 31536000.0: "1 年", 315360000.0: "10 年"}
+TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 7200.0: "2 小时", 21600.0: "6 小时", 43200.0: "12 小时", 86400.0: "1 天", 172800.0: "2 天",
+         604800.0: "1 周", 1209600.0: "2 周", 2592000.0: "1 个月", 7776000.0: "3 个月", 31536000.0: "1 年", 315360000.0: "10 年"}
 EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + READOUT2 + WIRE + AGING, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + ["adcm", "treep", "treeq"] + WIRE + AGING]
 PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen", "treep", "treeq", "hold"} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w", "m7", "m6", "m5")}
 DECREASING = {"gain_lo", "adc", "adct", "adcf", "adcu", "adcm"}         # 数值越小误差越大的轴

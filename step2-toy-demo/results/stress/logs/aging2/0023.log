@@ -1,0 +1,16 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s2_abs2x4 --run results/stress/train/TC4_s2_abs2_x4_b64 --ref results/stress/train/TC4_s2_int4 --axes pcmfs,pcmfi --chips 20 --chip-seed 760 --no-alone --out results/stress/aging2_recheck
+# gpu 2 start 2026-12-22 15:23:30
+TC4_s2_abs2_x4_b64 pcmfs=100.0: acc 0.8404 整句 0.983 | 以基准计掉 0.10 / 0.1 过
+TC4_s2_abs2_x4_b64 pcmfs=1000.0: acc 0.8396 整句 0.976 | 以基准计掉 0.19 / 0.8 过
+TC4_s2_abs2_x4_b64 pcmfs=3600.0: acc 0.8391 整句 0.968 | 以基准计掉 0.23 / 1.5 过
+TC4_s2_abs2_x4_b64 pcmfs=86400.0: acc 0.8355 整句 0.930 | 以基准计掉 0.60 / 5.4 不过
+TC4_s2_abs2_x4_b64 pcmfs=604800.0: acc 0.8315 整句 0.884 | 以基准计掉 0.99 / 9.9 不过
+TC4_s2_abs2_x4_b64 pcmfs=2592000.0: acc 0.8271 整句 0.840 | 以基准计掉 1.43 / 14.4 不过
+TC4_s2_abs2_x4_b64 pcmfs=31536000.0: acc 0.8166 整句 0.739 | 以基准计掉 2.49 / 24.5 不过
+TC4_s2_abs2_x4_b64 pcmfi=1000.0: acc 0.8389 整句 0.967 | 以基准计掉 0.25 / 1.6 过
+TC4_s2_abs2_x4_b64 pcmfi=3600.0: acc 0.8382 整句 0.957 | 以基准计掉 0.32 / 2.7 不过
+TC4_s2_abs2_x4_b64 pcmfi=86400.0: acc 0.8339 整句 0.911 | 以基准计掉 0.76 / 7.3 不过
+TC4_s2_abs2_x4_b64 pcmfi=604800.0: acc 0.8298 整句 0.863 | 以基准计掉 1.16 / 12.1 不过
+TC4_s2_abs2_x4_b64 pcmfi=2592000.0: acc 0.8252 整句 0.821 | 以基准计掉 1.63 / 16.3 不过
+TC4_s2_abs2_x4_b64 pcmfi=31536000.0: acc 0.8148 整句 0.725 | 以基准计掉 2.67 / 25.9 不过
+# rc 0 end 2026-12-22 15:35:53
