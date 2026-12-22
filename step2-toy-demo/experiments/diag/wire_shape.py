@@ -22,9 +22,9 @@ import snn_spec.circuit as sc                                      # noqa: E402
 SOLVE = sc.wired_codes
 
 
-def short_bitlines(g_p, g_n, r, n_full, tile, codes=None, one_row=False):
-    """每 128 行单独求解,列仍按 tile 切。"""
-    return torch.cat([SOLVE(g_p[:, i:i + 128], g_n[:, i:i + 128], r, n_full, tile, None if codes is None else codes[:, i:i + 128], one_row)
+def short_bitlines(g_p, g_n, r, n_full, tile, codes=None, one_row=False, ends=(1.0, 0.0, 0.0)):
+    """每 128 行单独求解,列仍按 tile 切。参数同 wired_codes。"""
+    return torch.cat([SOLVE(g_p[:, i:i + 128], g_n[:, i:i + 128], r, n_full, tile, None if codes is None else codes[:, i:i + 128], one_row, ends)
                       for i in range(0, g_p.shape[1], 128)], 1)
 
 

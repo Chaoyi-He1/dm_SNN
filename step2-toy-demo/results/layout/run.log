@@ -1,0 +1,25 @@
+1 画图
+2 Magic 设计规则检查(full)
+3 GDS、占位和衬底接触的几何核对、图
+4 KLayout 规则文件
+5 Netgen 比对
+6 线电阻和电容
+7 ngspice 阵列
+  130 组
+8 真实读窗里的电流(全部 crossbar、全部小块)
+{
+ "layout_r_ohm": {
+  "min": 0.5420091874992816,
+  "wide": 0.34491506250032067
+ },
+ "row_bit_ratio": {
+  "min": 4.657876899308307,
+  "wide": 7.679746138319067
+ },
+ "largest_hand_vs_extracted_difference": 3.1887859892609782e-06,
+ "rule1": "GF180 上这种单元的线电阻不超过 1 Ω,表 6 的 1 Ω 一档够保守",
+ "rule2": "行、位线差 2 倍以上:评估里两者取一样大就不准,要另加一条行、位线电阻不同的轴再测",
+ "rule3": "手算和提取相差在 10% 以内"
+}
+{"magic_drc_errors": [], "counter_examples_not_caught": [], "lvs_wrong": [], "geometry_wrong": [], "klayout_main_deck_on_arrays_and_tiles": []}
+全部检查通过

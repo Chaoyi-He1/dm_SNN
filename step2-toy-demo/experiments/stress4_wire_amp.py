@@ -1,0 +1,94 @@
+"""导线电阻带校准的切法:校准把变小的信号放大,读噪声、阈值失配、比较器的失调也跟着放大之后的上限(设计 2026-12-22 10:10 PT 补充第 4 条)。
+
+    .venv/bin/python experiments/stress4_wire_amp.py [--logs results/stress/logs/aging3]
+
+把 logs 里 amp_<批>_<线>_s<种子>.json(experiments/diag/wire_noise.py --scale all)合成 wire/amp_scaled.json(芯片 100–109)和 wire_open_recheck/amp_scaled.json(720–739),
+并排的比较写 wire/amp.md。每条线只重算了原来的上限和上下各一档:重算的最低一档不过时,上限写成"低于"它。
+"""
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+STEP2 = Path(__file__).resolve().parents[1]
+os.chdir(STEP2)
+sys.path.insert(0, str(STEP2))
+
+from experiments.stress4_readout_tables import NAMES               # noqa: E402
+from experiments.stress4_tables import limit, load                 # noqa: E402
+
+SETS = [("report", "results/stress/wire", "芯片 100–109"), ("recheck", "results/stress/wire_open_recheck", "新芯片 720–739")]
+TILES = [("w32co", "32 见方"), ("w64co", "64 见方"), ("w128co", "128 见方"), ("w256co", "256 见方")]
+
+
+def collect(logs, tag):
+    out = {}
+    for f in sorted(Path(logs).glob(f"amp_{tag}_*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        assert not out.keys() & d.keys(), f
+        out.update(d)
+    return out
+
+
+def curve(amp, line, axis):
+    """-> {大小: [三个种子的行]},按大小排。"""
+    model, train = line.split("_", 1)
+    pts = {}
+    for k, r in amp.items():
+        stem, pt = k.split(" ")
+        a, v = pt.split("=")
+        m, s, t = stem.split("_", 2)
+        if (m, t, a) == (model, train, axis):
+            pts.setdefault(float(v), {})[s] = r
+    return {v: [x for _, x in sorted(rows.items())] for v, rows in sorted(pts.items())}
+
+
+def amp_limit(c, side="noise_scaled"):
+    """-> (上限或 None, 最低一档);所有种子都过、之前的档也都过的最后一档。"""
+    last = None
+    for v, rows in c.items():
+        assert len(rows) == 3, "三个种子没有齐"
+        if not all(r[side]["ref_meets"] for r in rows):
+            break
+        last = v
+    return last, min(c)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--logs", default="results/stress/logs/aging3")
+    args = ap.parse_args(argv)
+    p = ["# 导线电阻,带校准:电路误差跟着放大之后(experiments/stress4_wire_amp.py 生成)", "",
+         "嵌入表没有输入的行断开,其余误差在 N1 值。\"原来\" = 只有信号变小,读噪声按变小后的输出的 1% 算;\"全放大\" = 每个输出的读噪声、它驱动的神经元的阈值失配、嵌入表后面比较器的失调都乘 1 / 斜率(校准的放大倍数)。",
+         "只重算了原来的上限和上下各一档。掉幅是准确率 / 整句,百分点,以基准计,三个种子;粗体 = 判定变了。", ""]
+    for tag, folder, chips in SETS:
+        amp = collect(args.logs, tag)
+        Path(folder, "amp_scaled.json").write_text(json.dumps(amp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        R = load(folder)
+        p += [f"## {chips}:上限(Ω),原来 → 全放大", "", "| 线 | " + " | ".join(t for _, t in TILES) + " |", "|" + "---|" * (1 + len(TILES))]
+        detail = []
+        for line, name in NAMES.items():
+            cells = []
+            for a, t in TILES:
+                c = curve(amp, line, a) if line in R else {}
+                if not c:
+                    cells.append("—")
+                    continue
+                was, (now, low) = limit(R[line], a)[0], amp_limit(c)
+                assert amp_limit(c, "as_run")[0] == was, (line, a)
+                top = lambda v: f"{'≥' if v == 10.0 else ''}{v:g}"
+                cells.append(top(was) if now == was else f"{top(was)} → **{f'<{low:g}' if now is None else f'{now:g}'}**")
+                f = lambda r, side: f"{r[side]['ref_acc_drop_pt']:.2f}/{r[side]['ref_recall_drop_pt']:.2f}"
+                for v, rows in c.items():
+                    flip = any(r["as_run"]["ref_meets"] != r["noise_scaled"]["ref_meets"] for r in rows)
+                    detail.append(f"| {name} | {t} | {v:g} | " + "、".join(f(r, "as_run") for r in rows) + " | " + ("**" if flip else "") + "、".join(f(r, "noise_scaled") for r in rows) + ("**" if flip else "") + " |")
+            if any(c != "—" for c in cells):
+                p.append(f"| {name} | " + " | ".join(cells) + " |")
+        p += ["", f"### {chips}:逐点", "", "| 线 | 切法 | Ω | 原来 | 全放大 |", "|---|---|---|---|---|", *detail, ""]
+    Path("results/stress/wire/amp.md").write_text("\n".join(p), encoding="utf-8")
+    print("\n".join(p))
+
+
+if __name__ == "__main__":
+    main()

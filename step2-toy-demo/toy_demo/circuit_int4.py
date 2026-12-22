@@ -43,6 +43,7 @@ class Errors:
     pairs 是每个权重用几对器件(冗余,取平均;有误差的 crossbar 都用,突触读出能量随之乘 pairs)。
     r_wire:行线和位线每过一个单元的线电阻(Ω,配 G_on = 100 µS;0 = 理想导线);tile:每个矩阵切成 tile × tile 个单元的小块(0 = 不切);
     tile_cal:每块的每个输出校准一次增益。突触和输出头都加,side 时嵌入表和门也加;见 snn_spec.circuit.wired_codes。
+    wire_row:行线每个单元的电阻是位线(r_wire)的几倍;wire_drive、wire_clamp:每块每条行线驱动器、每条位线钳位的电阻(Ω)。默认两种线一样、驱动和钳位理想。
     不输入的行默认接 0 V;emb_open:嵌入表一次只选一行,其余行断开(只影响线电阻)。
     age、age_x:编程之后电导的变化,age 是种类(随时间漂移或温度,见 snn_spec.aging),age_x 是秒数或温差(K);所有有误差的 crossbar 都加。
     age_comp:每个矩阵用一个增益补偿("mean" 或 "fit",每块每个输出一个增益用 tile_cal);age_cal:增益在哪个大小测的(None = 就在用的那一刻)。
@@ -75,6 +76,9 @@ class Errors:
     tile: int = 0
     tile_cal: bool = False
     emb_open: bool = False
+    wire_row: float = 1.0
+    wire_drive: float = 0.0
+    wire_clamp: float = 0.0
     age: str | None = None
     age_x: float = 0.0
     age_comp: str | None = None
@@ -171,8 +175,8 @@ class Int4CircuitLM:
                 kw["pairs"] = e.pairs
             if e.stuck_comp:
                 kw["stuck_comp"] = True
-            if e.r_wire or e.tile_cal:
-                kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb, one_row=emb and e.emb_open)
+            if e.r_wire or e.tile_cal or e.wire_drive or e.wire_clamp:
+                kw.update(r_wire=e.r_wire, tile=e.tile, tile_cal=e.tile_cal, by_input=emb, one_row=emb and e.emb_open, ends=(e.wire_row, e.wire_drive, e.wire_clamp))
             if e.age:
                 kw.update(age=(e.age, e.age_x), age_comp=e.age_comp, age_cal=e.age_cal, by_input=emb)
             return kw

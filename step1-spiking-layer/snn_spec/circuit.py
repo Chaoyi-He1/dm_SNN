@@ -291,9 +291,10 @@ def program_pair(n, n_full, sigma, prog, stuck=0.0, gen=None, stuck_comp=False, 
 G_WINDOW = 99e-6                    # G_on − G_off(S):一级 ΔG = G_WINDOW / n_full
 
 
-def solve_wires(K):
-    """一批小块的电阻网络精确解。K: [块, 行, 列](物理单元)的 r·G(无量纲,r 是每过一个单元的线电阻,行线位线相同)。
-    行线从第 0 列一侧驱动(驱动点到第 0 列一段 r),位线在最后一行之后钳在 0 V(最后一行到钳位点一段 r)。
+def solve_wires(K, row=1.0, drive=0.0, clamp=0.0):
+    """一批小块的电阻网络精确解。K: [块, 行, 列](物理单元)的 r·G(无量纲,r 是位线每过一个单元的线电阻)。
+    行线从第 0 列一侧驱动(驱动点到第 0 列一段),位线在最后一行之后钳在 0 V(最后一行到钳位点一段)。
+    row:行线每个单元的电阻;drive:每条行线驱动器的电阻;clamp:每条位线钳位的电阻。都以 r 为 1,默认行线位线一样、驱动和钳位理想。
     返回 [块, 行, 列] 的等效 r·G:行 i 加单位电压、其余行 0 V 时列 j 的钳位电流 × r。r → 0 时等于 K。
     做法:逐列消去位线节点,行线方向用 [行 × 行] 的块三对角(追赶法),float64。"""
     B, M, N = K.shape
@@ -301,41 +302,46 @@ def solve_wires(K):
     eye = torch.eye(M, dtype=K.dtype, device=K.device)
     lap = 2.0 * eye - torch.diag(torch.ones(M - 1, dtype=K.dtype, device=K.device), 1) - torch.diag(torch.ones(M - 1, dtype=K.dtype, device=K.device), -1)
     lap[0, 0] = 1.0                                          # 离钳位最远的一行只有一段位线
+    lap[M - 1, M - 1] -= 1.0 - 1.0 / (1.0 + clamp)           # 最后一段串上钳位的电阻
+    first = row / (row + drive)                              # 第一段行线串上驱动器的电阻
     P, R = [None] * N, [None] * N
     for j in range(N - 1, -1, -1):
         D = torch.diag_embed(K[:, :, j])
         P[j] = D - K[:, :, j, None] * torch.linalg.solve(lap + D, D)      # 消去位线后行节点看到的导纳
-        A = eye + P[j] if j == N - 1 else 2.0 * eye + P[j] - R[j + 1]
-        R[j] = torch.linalg.inv(A)
+        A = ((first if j == 0 else 1.0) + (j < N - 1)) * eye + row * P[j]
+        R[j] = torch.linalg.inv(A if j == N - 1 else A - R[j + 1])
     out = torch.empty_like(K)
-    U = eye.expand(B, M, M)                                  # 各行驱动电压 = 单位阵:一次解出所有行
+    U = first * eye.expand(B, M, M)                          # 各行驱动电压 = 单位阵:一次解出所有行
     for j in range(N):
         U = R[j] @ U
         out[:, :, j] = (P[j].sum(1, keepdim=True) @ U).squeeze(1)
     return out
 
 
-def solve_wires_one_row(K):
-    """同 solve_wires,但一次只有一行有输入、其余行断开(选通管关断)。每行各是一条电阻梯子:行线上每过一个单元一段 r,
-    每个单元串上它到钳位点的那段位线(最后一行 1 段,第 0 行 M 段)再接 0 V。逐列递推,精确。"""
+def solve_wires_one_row(K, row=1.0, drive=0.0, clamp=0.0):
+    """同 solve_wires,但一次只有一行有输入、其余行断开(选通管关断)。每行各是一条电阻梯子:行线上每过一个单元一段,
+    每个单元串上它到钳位点的那段位线(最后一行 1 段,第 0 行 M 段)和钳位的电阻再接 0 V。逐列递推,精确。"""
     K = K.double()
     M, N = K.shape[-2:]
-    b = K / (1.0 + K * torch.arange(M, 0, -1, dtype=K.dtype, device=K.device)[:, None])      # 单元 + 位线的导纳
+    b = K / (1.0 + K * (torch.arange(M, 0, -1, dtype=K.dtype, device=K.device) + clamp)[:, None])      # 单元 + 位线的导纳
     Y = [None] * N                                           # 从第 j 列的行节点往右看(含本列)的导纳
     for j in range(N - 1, -1, -1):
-        Y[j] = b[..., j] if j == N - 1 else b[..., j] + Y[j + 1] / (1.0 + Y[j + 1])
+        Y[j] = b[..., j] if j == N - 1 else b[..., j] + Y[j + 1] / (1.0 + row * Y[j + 1])
     out, u = torch.empty_like(K), 1.0
     for j in range(N):
-        u = u / (1.0 + Y[j])
+        u = u / (1.0 + (row + (drive if j == 0 else 0.0)) * Y[j])
         out[..., j] = b[..., j] * u
     return out
 
 
-def wired_codes(g_p, g_n, r, n_full, tile, codes=None, one_row=False):
+def wired_codes(g_p, g_n, r, n_full, tile, codes=None, one_row=False, ends=(1.0, 0.0, 0.0)):
     """线电阻下的等效码(以一级 ΔG 为单位)。g_p、g_n: [输出, 输入] 两只器件的电导(ΔG 为单位);r:每个单元的线电阻(Ω)。
     一个权重占行线上相邻的两列(正、负各一条位线)。切成 tile × tile 个单元的小块(0 = 不切),各块独立,按行切开的几块电流相加。
     codes(名义码)给出时做增益校准:每块的每个输出除以"实际对名义"的回归斜率(输入各行等方差、不相关)。
-    one_row:一次只有一行有输入、其余行断开(见 solve_wires_one_row);默认其余行接 0 V。"""
+    one_row:一次只有一行有输入、其余行断开(见 solve_wires_one_row);默认其余行接 0 V。
+    ends:(行线每个单元的电阻是位线的几倍, 每块每条行线驱动器的电阻 Ω, 每块每条位线钳位的电阻 Ω);r 是位线的,只要驱动器或钳位有电阻,r 就不能是 0。"""
+    if (ends[1] or ends[2]) and not r:
+        raise ValueError("驱动器、钳位有电阻时 r 不能是 0(要看只有它们的影响,给一个很小的 r)")
     n_out, n_in = g_p.shape
     if tile and tile % 2:
         raise ValueError("tile 要是偶数(一个权重占两列)")
@@ -348,7 +354,7 @@ def wired_codes(g_p, g_n, r, n_full, tile, codes=None, one_row=False):
     k = float(r) * G_WINDOW / float(n_full)
     if k > 0:
         phys = torch.stack((gp, gn), -1).flatten(-2).flatten(0, 1)          # [块, 行, 2 × 输出]
-        w = ((solve_wires_one_row if one_row else solve_wires)(phys * k) / k).reshape(chunks_i, chunks_o, rows, cols, 2)
+        w = ((solve_wires_one_row if one_row else solve_wires)(phys * k, ends[0], ends[1] / r, ends[2] / r) / k).reshape(chunks_i, chunks_o, rows, cols, 2)
         w = w[..., 0] - w[..., 1]
     else:
         w = gp - gn
@@ -373,7 +379,7 @@ class CrossbarModel:
     stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。
     pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。
     stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。
-    r_wire(Ω / 单元)、tile、tile_cal:导线电阻、切块和增益校准,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
+    r_wire(Ω / 单元)、tile、tile_cal、ends:导线电阻、切块、增益校准、行线位线不同和驱动器钳位的电阻,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
     by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。
     one_row = True:一次只有一行有输入、其余行断开(只影响线电阻)。
     age = (种类, 大小):编程之后电导随时间或温度的变化,见 snn_spec.aging(只用于按器件建模;随机数用单独的发生器,别的误差不变);
@@ -381,7 +387,7 @@ class CrossbarModel:
     age_cal:增益在哪个大小(时间、温差)测的,None = 就在用的那一刻。每块每个输出一个增益用 tile_cal。"""
 
     def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
-                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False, age=None, age_comp=None, age_cal=None):
+                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False, age=None, age_comp=None, age_cal=None, ends=(1.0, 0.0, 0.0)):
         W = W.detach().clone().float()
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
@@ -389,6 +395,8 @@ class CrossbarModel:
                 raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
             if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
+            if (ends[1] or ends[2]) and not r_wire:
+                raise ValueError("驱动器、钳位有电阻时 r_wire 不能是 0")
             if r_wire or tile_cal or age:
                 if int(pairs) != 1:
                     raise ValueError("线电阻、增益校准和漂移目前只支持 pairs = 1")
@@ -418,7 +426,7 @@ class CrossbarModel:
                     self.W_eff, self.read_noise = (g_p - g_n) * scale * step, float(read_noise)
                     return
                 t = (lambda a: a.T) if by_input else (lambda a: a)
-                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row)) * scale * step
+                W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row, ends)) * scale * step
             elif sigma_g or stuck:                           # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
                 n, k = W / step, int(pairs)
                 W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)

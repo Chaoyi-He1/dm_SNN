@@ -1,0 +1,23 @@
+* NGSPICE file created from arr_1f_min_4x4_x.ext - technology: gf180mcuC
+
+.subckt arr_1f_min_4x4_x rl_0 rl_1 rl_2 rl_3 bl_0 bl_1 bl_2 bl_3 g_0 g_1 g_2 g_3 be_0_0
++ be_0_1 be_0_2 be_0_3 be_1_0 be_1_1 be_1_2 be_1_3 be_2_0 be_2_1 be_2_2 be_2_3 be_3_0
++ be_3_1 be_3_2 be_3_3 VSS
+X0 bl_3 g_2 be_2_3 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X1 be_1_3 g_1 bl_3 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X2 be_3_0 g_3 bl_0 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X3 be_3_2 g_3 bl_2 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X4 bl_3 g_0 be_0_3 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X5 bl_0 g_2 be_2_0 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X6 bl_2 g_2 be_2_2 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X7 be_3_1 g_3 bl_1 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X8 be_1_0 g_1 bl_0 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X9 be_1_2 g_1 bl_2 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X10 bl_1 g_2 be_2_1 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X11 bl_0 g_0 be_0_0 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X12 bl_2 g_0 be_0_2 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X13 be_1_1 g_1 bl_1 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+X14 bl_1 g_0 be_0_1 VSS nfet_03v3 ad=0.52p pd=2.52u as=0.88p ps=4.88u w=2u l=0.28u
+X15 be_3_3 g_3 bl_3 VSS nfet_03v3 ad=0.88p pd=4.88u as=0.52p ps=2.52u w=2u l=0.28u
+.ends
+

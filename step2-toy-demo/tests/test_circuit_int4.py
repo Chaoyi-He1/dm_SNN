@@ -275,6 +275,75 @@ def test_wire_resistance_matches_nodal_equations():
     assert torch.allclose(wired_codes(g_p, g_n, 0.0, 7, 4, one_row=True), g_p - g_n, atol=1e-14)
 
 
+def _dense(G, r_row, r_bit, drive, clamp):
+    """逐段列出的稠密节点方程:G [行, 列](行 0 离钳位最远),返回 [行, 列]:行 i 加 1 V、其余行 0 V 时列 j 的钳位电流。"""
+    import numpy as np
+    M, N = G.shape
+    a, b = (lambda i, j: i * N + j), (lambda i, j: M * N + i * N + j)
+    A, rhs = np.zeros((2 * M * N, 2 * M * N)), np.zeros((2 * M * N, M))
+
+    def link(p, q, y):
+        A[p, p] += y
+        if q is not None:
+            A[q, q] += y; A[p, q] -= y; A[q, p] -= y
+
+    for i in range(M):
+        for j in range(N):
+            link(a(i, j), b(i, j), G[i, j])
+            link(a(i, j), a(i, j - 1) if j else None, 1 / (r_row + (0 if j else drive)))
+            link(b(i, j), b(i + 1, j) if i < M - 1 else None, 1 / (r_bit + (0 if i < M - 1 else clamp)))
+        rhs[a(i, 0), i] = 1 / (r_row + drive)
+    x = np.linalg.solve(A, rhs)
+    return np.stack([x[b(M - 1, j)] / (r_bit + clamp) for j in range(N)], 1)
+
+
+def test_unequal_wires_driver_and_clamp_match_nodal_equations():
+    import numpy as np
+    from snn_spec.circuit import solve_wires, solve_wires_one_row
+    rng = np.random.default_rng(1)
+    for M, N in ((7, 6), (1, 4), (5, 1), (1, 1)):
+        G = rng.uniform(1e-6, 100e-6, (M, N))
+        for r_row, r_bit, drive, clamp in ((0.116, 0.542, 0.0, 0.0), (20.0, 300.0, 0.0, 0.0), (300.0, 20.0, 700.0, 0.0), (20.0, 300.0, 0.0, 900.0), (50.0, 200.0, 400.0, 600.0)):
+            ends = (r_row / r_bit, drive / r_bit, clamp / r_bit)
+            out = solve_wires(torch.tensor(G * r_bit)[None], *ends)[0].numpy() / r_bit
+            ref = _dense(G, r_row, r_bit, drive, clamp)
+            assert np.abs(out - ref).max() < 1e-9 * np.abs(ref).max()
+            one = solve_wires_one_row(torch.tensor(G * r_bit), *ends).numpy() / r_bit
+            for i in range(M):                                 # 其余行断开:独立方程里把其余行的器件去掉
+                keep = np.zeros((M, 1)); keep[i] = 1.0
+                ref = _dense(G * keep + 1e-30, r_row, r_bit, drive, clamp)[i]
+                assert np.abs(one[i] - ref).max() < 1e-9 * np.abs(ref).max()
+
+
+def test_layout_wire_axes(cfg, sl):
+    from experiments.stress4 import AXES, LAY_BIT, LAY_ROW
+    e = AXES["l64co"][1](0.55)
+    assert (e.r_wire, e.wire_row, e.tile, e.tile_cal, e.emb_open, e.wire_drive, e.wire_clamp) == (0.55, LAY_ROW, 64, True, True, 0.0, 0.0)
+    e = AXES["end64o"][1](20.0)
+    assert (e.r_wire, e.tile_cal, e.wire_drive, e.wire_clamp) == (LAY_BIT, False, 20.0, 20.0)
+    m, packed = _model("binres", cfg, sl)
+    big = lambda **kw: ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=50.0, tile=16, emb_open=True, **kw), seed=3)
+    ideal, same = ci.Int4CircuitLM(m, packed, ci.Errors(side=True), seed=3), big()
+    err = lambda c, n: (n(c).W_eff - n(ideal).W_eff).pow(2).mean().item()
+    for n in (lambda c: c.head_xb, lambda c: c.emb_xb, lambda c: c.sims[0].xb["W1"]):
+        assert err(big(wire_row=0.2), n) < err(same, n) < min(err(big(wire_drive=500.0), n), err(big(wire_clamp=500.0), n))
+
+
+def test_wire_options_reach_the_solver(cfg, sl, monkeypatch):
+    """换掉 wired_codes 的诊断脚本要和它的参数一致;线电阻是 0 时不能悄悄忽略驱动器和钳位的电阻。"""
+    import snn_spec.circuit as sc
+    from experiments.diag.wire_shape import short_bitlines
+    m, packed = _model("binres", cfg, sl)
+    e = ci.replace(ci.IDEAL, side=True, r_wire=5.0, tile=16, tile_cal=True, emb_open=True, wire_row=0.3)
+    want = ci.Int4CircuitLM(m, packed, e, seed=3).head_xb.W_eff
+    monkeypatch.setattr(sc, "wired_codes", short_bitlines)
+    assert torch.equal(ci.Int4CircuitLM(m, packed, e, seed=3).head_xb.W_eff, want)       # 输入不到 128 行,切法没有变
+    monkeypatch.undo()
+    for kw in (dict(wire_drive=5.0), dict(wire_clamp=5.0)):
+        with pytest.raises(ValueError):
+            ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, tile=16, **kw), seed=3)
+
+
 def test_wire_axes_leave_the_rest_of_the_chip_alone(cfg, sl):
     m, packed = _model("binres", cfg, sl)
     base = ci.Int4CircuitLM(m, packed, ci.N1, seed=3)

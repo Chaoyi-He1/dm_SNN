@@ -1,0 +1,39 @@
+* NGSPICE file created from arr_2f_wide_4x4_x.ext - technology: gf180mcuC
+
+.subckt arr_2f_wide_4x4_x rl_0 rl_1 rl_2 rl_3 bl_0 bl_1 bl_2 bl_3 g_0 g_1 g_2 g_3
++ be_0_0 be_0_1 be_0_2 be_0_3 be_1_0 be_1_1 be_1_2 be_1_3 be_2_0 be_2_1 be_2_2 be_2_3
++ be_3_0 be_3_1 be_3_2 be_3_3 VSS
+X0 be_2_1 g_2 bl_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X1 be_0_0 g_0 bl_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X2 bl_2 g_0 be_0_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X3 bl_1 g_1 be_1_1 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X4 be_1_3 g_1 bl_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X5 be_0_2 g_0 bl_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X6 be_3_0 g_3 bl_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X7 be_2_0 g_2 bl_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X8 be_3_3 g_3 bl_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X9 bl_3 g_0 be_0_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X10 be_3_1 g_3 bl_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X11 be_0_3 g_0 bl_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X12 bl_0 g_1 be_1_0 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X13 bl_0 g_2 be_2_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X14 bl_2 g_3 be_3_2 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X15 bl_3 g_2 be_2_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X16 be_2_2 g_2 bl_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X17 bl_1 g_2 be_2_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X18 be_0_1 g_0 bl_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X19 be_1_1 g_1 bl_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X20 bl_2 g_1 be_1_2 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X21 be_2_3 g_2 bl_3 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.44p ps=2.88u w=1u l=0.28u
+X22 bl_1 g_0 be_0_1 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X23 bl_3 g_1 be_1_3 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X24 be_1_0 g_1 bl_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X25 be_3_2 g_3 bl_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X26 bl_0 g_3 be_3_0 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X27 bl_3 g_3 be_3_3 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X28 bl_0 g_0 be_0_0 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X29 bl_1 g_3 be_3_1 VSS nfet_03v3 ad=0.44p pd=2.88u as=0.26p ps=1.52u w=1u l=0.28u
+X30 be_1_2 g_1 bl_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+X31 bl_2 g_2 be_2_2 VSS nfet_03v3 ad=0.26p pd=1.52u as=0.26p ps=1.52u w=1u l=0.28u
+.ends
+
