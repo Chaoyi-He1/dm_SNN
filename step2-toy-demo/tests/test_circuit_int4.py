@@ -392,6 +392,22 @@ def test_aging_model():
         aged(g, g, "nope", 1.0, z)
 
 
+def test_followup_aging_axes():
+    """2026-12-22 05:30 PT 补充的 8 条轴:和原来的轴只差写明的那一项。"""
+    from dataclasses import asdict
+    from experiments.stress4 import stress_jobs
+    j = stress_jobs()
+    diff = lambda a, b: {k for k, v in asdict(j[a][2]).items() if v != asdict(j[b][2])[k]}
+    assert diff("pcmn=3600.0", "pcmf=3600.0") == diff("hermn=0.0", "hermf=0.0") == {"age"}
+    assert (j["pcmn=3600.0"][2].age, j["hermn=0.0"][2].age) == ("pcm", "hermes")
+    assert diff("pcmfs=3600.0", "pcmf=3600.0") == {"read_noise", "thr_sigma"}
+    assert j["pcmfs=3600.0"][2].read_noise == j["pcms=3600.0"][2].read_noise and j["pcmfs=3600.0"][2].thr_sigma == j["pcms=3600.0"][2].thr_sigma
+    assert abs(j["pcmfs=31536000.0"][2].read_noise / 0.01 - 2.04) < 0.01
+    assert diff("pcmfi=3600.0", "pcmf=3600.0") == {"age_x", "age_cal"} and (j["pcmfi=3600.0"][2].age_x, j["pcmfi=3600.0"][2].age_cal) == (7200.0, 3600.0)
+    assert diff("rtmpgb=40.0", "rtmpg=40.0") == diff("rtmpgx=40.0", "rtmpg=40.0") == {"age"}
+    assert diff("rtmpr=40.0", "rtmpg=40.0") == diff("ptmpr=40.0", "ptmpg=40.0") == {"age_comp"}
+
+
 def test_aging_in_the_circuit(cfg, sl):
     m, packed = _model("ternres", cfg, sl)
     tok = torch.randint(0, sl.vocab_size, (3, 6))

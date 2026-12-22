@@ -29,8 +29,9 @@ ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone",
 READOUT = ["read_a8", "read_a7", "read_a6", "read_a5", "read_t7", "read_t5", "read_t4", "read_w", "hgain", "adcf", "adcu", "tree", "treen"]      # 输出头读出(2026-12-21 17:25 PT 补充)
 READOUT2 = ["adcm", "read_m7", "read_m6", "read_m5", "treep", "treeq"]     # 2026-12-22 01:45 PT 补充
 WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)]
-AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop"]      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
-AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg"]                # 温差(K)
+AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop",      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
+         "pcmn", "hermn", "pcmfs", "pcmfi"]                                 # 2026-12-22 05:30 PT 补充(温差的最后四条也是)
+AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg", "rtmpgb", "rtmpgx", "rtmpr", "ptmpr"]                # 温差(K)
 AGING = AGE_T + AGE_K + ["hold"]
 TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 86400.0: "1 天", 604800.0: "1 周", 2592000.0: "1 个月", 31536000.0: "1 年", 315360000.0: "10 年"}
 EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + READOUT2 + WIRE + AGING, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + ["adcm", "treep", "treeq"] + WIRE + AGING]
