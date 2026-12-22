@@ -110,7 +110,7 @@ def main(argv=None):
             p.append(f"| {name} | {limit_cell(P[k], 'read', key)} / {limit_cell(Q[k], 'read', key)} | " +
                      " | ".join("—" if not has(P[k], a) else f"{verdict(P[k], a, key)} / {verdict(Q[k], a, key)}" for a in COMBOS) + " |")
     p += ["", "## 固定参考的 ADC", "",
-          "`adct` = 满量程取每次读出最大的 logit(码有一半留给负数);`adcu` = 上端每次知道、下端固定、码均匀分;`adcf` = 上下端都固定。代价 = adcf − adcu(\"≥\" = adcu 到了网格最低的 2 位)。", "",
+          "`adct` = 满量程取每次读出最大的 logit(码有一半留给负数);`adcu` = 上端每次知道、下端固定、码均匀分;`adcf` = 上下端都固定。代价 = adcf − adcu(\"≥\" = adcu 到了网格最低的 2 位)。\"<10 位\"\"<8 位\" = 网格最高的 10 位、8 位也不过,不是少于这个位数就够。", "",
           "| 线 | adct | adcu | adcf | 固定参考的代价 | adcu 只开 | adcf 只开 | adcu,以自己的理想电路计 | adcf,以自己的理想电路计 | 每个种子 adcf 越线的位置 | 固定的量程(logit,种子间) |", "|" + "---|" * 11]
     for k, name in NAMES.items():
         cost = []
