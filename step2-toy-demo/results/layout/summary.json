@@ -1,0 +1,3778 @@
+{
+ "design": "docs/superpowers/specs/2026-12-22-cell-layout-design.md",
+ "versions": {
+  "magic": "8.3.678",
+  "klayout": "KLayout 0.30.14",
+  "klayout_for_drc": "KLayout 0.28.17",
+  "netgen": "Netgen 1.5.272 compiled on Tue Mar  5 23:16:53 UTC 2024",
+  "ngspice": "ngspice-41 : Circuit level simulation program",
+  "magic_tech": "1.0.471-1-gd8bfd6f"
+ },
+ "judge": {
+  "layout_r_ohm": {
+   "min": 0.5420091874992816,
+   "wide": 0.34491506250032067
+  },
+  "row_bit_ratio": {
+   "min": 4.657876899308307,
+   "wide": 7.679746138319067
+  },
+  "largest_hand_vs_extracted_difference": 3.1887859892609782e-06,
+  "rule1": "GF180 上这种单元的线电阻不超过 1 Ω,表 6 的 1 Ω 一档够保守",
+  "rule2": "行、位线差 2 倍以上:评估里两者取一样大就不准,要另加一条行、位线电阻不同的轴再测",
+  "rule3": "手算和提取相差在 10% 以内"
+ },
+ "cells": {
+  "2f_min": {
+   "pitch_um": [
+    1.28,
+    1.6
+   ],
+   "area_um2": 2.048,
+   "tap_every_rows": 16,
+   "tap_row_height_um": 1.38,
+   "area_with_taps_um2": 2.1584000000000003,
+   "tile_um": [
+    81.92,
+    107.92
+   ],
+   "tile_gate_end_um": 0.49,
+   "widths_um": {
+    "row": 0.44,
+    "bit": 0.28,
+    "gate": 0.28
+   },
+   "magic_drc": {
+    "one": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr4": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr16": {
+     "errors": 0,
+     "rules": []
+    },
+    "tile": {
+     "errors": 0,
+     "rules": []
+    },
+    "probe": {
+     "errors": 0,
+     "rules": []
+    }
+   },
+   "magic_drc_must_fail": {
+    "row": {
+     "errors": 4,
+     "rules": [
+      "Metal5 width < 0.44um (MT.1)"
+     ]
+    },
+    "bit": {
+     "errors": 52,
+     "rules": [
+      "Metal2 overlap of Via1 < 0.01um (V1.4)",
+      "Metal2 width < 0.28um (M2.1)"
+     ]
+    }
+   },
+   "klayout_drc": {
+    "one": {
+     "main": {
+      "rules": 651,
+      "violations": {
+       "DF.14_LV": 1
+      }
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 6,
+      "violations": {
+       "M1.4": 3,
+       "M2.4": 2,
+       "M3.4": 1,
+       "M4.4": 1,
+       "M5.4": 1,
+       "MT.3": 1
+      }
+     }
+    },
+    "arr4": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 6,
+      "violations": {
+       "M1.4": 45,
+       "M2.4": 20,
+       "M3.4": 16,
+       "M4.4": 16,
+       "M5.4": 4,
+       "MT.3": 4
+      }
+     }
+    },
+    "arr16": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 6,
+      "violations": {
+       "M1.4": 561,
+       "M2.4": 272,
+       "M3.4": 256,
+       "M4.4": 256,
+       "M5.4": 16,
+       "MT.3": 16
+      }
+     }
+    },
+    "tile": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 6,
+      "violations": {
+       "M1.4": 8580,
+       "M2.4": 4160,
+       "M3.4": 4096,
+       "M4.4": 4096,
+       "M5.4": 64,
+       "MT.3": 64
+      }
+     }
+    }
+   },
+   "geometry_check": {
+    "one": {
+     "bbox_um": [
+      -0.09,
+      -0.34,
+      1.37,
+      1.94
+     ],
+     "placeholders": 1,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 1,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 1,
+     "farthest_n_active_to_tap_um": null
+    },
+    "arr4": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      5.21,
+      8.12
+     ],
+     "placeholders": 16,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 16,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 4,
+     "farthest_n_active_to_tap_um": 3.9
+    },
+    "arr16": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      20.57,
+      27.32
+     ],
+     "placeholders": 256,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 256,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 16,
+     "farthest_n_active_to_tap_um": 13.5
+    },
+    "tile": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      82.01,
+      108.26
+     ],
+     "placeholders": 4096,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 4096,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 64,
+     "farthest_n_active_to_tap_um": 13.5
+    }
+   },
+   "lvs": {
+    "one": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      2,
+      2
+     ]
+    },
+    "arr4": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "arr16": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      256,
+      256
+     ]
+    },
+    "arr4_via4_in_place_of_memristor": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "tile": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      4096,
+      4096
+     ]
+    },
+    "must_fail_width_1.9um": {
+     "match": false,
+     "final": "Circuits match uniquely.",
+     "flags": [
+      "Property errors"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "must_fail_two_cells_on_swapped_bit_lines": {
+     "match": false,
+     "final": "Netlists do not match.",
+     "flags": [
+      "do not match",
+      "Mismatch"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    }
+   },
+   "rc": {
+    "nominal": {
+     "r_ohm": {
+      "row": 0.11636399999746017,
+      "bit": 0.5420091874992816,
+      "gate": 16.685699999997702
+     },
+     "c_fF": {
+      "row": 0.28834620062500005,
+      "bit": 0.5403801862499998,
+      "gate": 0.11492988187500001
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.00143036875,
+       "bottom_electrode": 0.022958640000000047,
+       "bit": 0.007588619999999991,
+       "gate": 0.0028848218749999996,
+       "row": 0.25348375
+      },
+      "bit": {
+       "substrate": 0.021388406250000002,
+       "gate": 0.028811799999999978,
+       "bottom_electrode": 0.2860868499999999,
+       "row": 0.00789500499999999,
+       "bit": 0.19619812499999997
+      },
+      "gate": {
+       "substrate": 0.048289374999999995,
+       "bottom_electrode": 0.021989860000000052,
+       "bit": 0.028542699999999973,
+       "row": 0.0028848218749999996,
+       "gate": 0.013223124999999999
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 49.29311999994143,
+       "bit": 37.33675099999322,
+       "gate_fingers": [
+        1070.4435399999677,
+        1070.443539999985
+       ]
+      },
+      "64": {
+       "row": 53.01676799986016,
+       "bit": 54.68104499997023,
+       "gate_fingers": [
+        2138.328339999811,
+        2138.3283399998477
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.11636363636363636,
+      "bit": 0.5420089285714286,
+      "bit_no_tap": 0.5142857142857142,
+      "gate": 16.685714285714283,
+      "drain_stack": 16.65,
+      "source_via": 7.65,
+      "squares": {
+       "row": 2.909090909090909,
+       "bit": 6.022321428571429,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999968750315922,
+      "bit": 0.9999995222814317,
+      "gate": 1.0000008561652542
+     }
+    },
+    "rh_ch": {
+     "r_ohm": {
+      "row": 0.14254499999995573,
+      "bit": 0.6263216875000746,
+      "gate": 34.28570000000401
+     },
+     "c_fF": {
+      "row": 0.32716802237500014,
+      "bit": 0.6266868974999997,
+      "gate": 0.13161880312499974
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0015876562500000003,
+       "bottom_electrode": 0.027384048000000088,
+       "gate": 0.0032550531250000007,
+       "bit": 0.008640640000000008,
+       "row": 0.28630062500000003
+      },
+      "bit": {
+       "substrate": 0.020139625,
+       "bottom_electrode": 0.34450604999999984,
+       "row": 0.008986810000000007,
+       "gate": 0.033906287499999896,
+       "bit": 0.21914812499999997
+      },
+      "gate": {
+       "substrate": 0.05610625,
+       "bit": 0.03363439999999993,
+       "bottom_electrode": 0.0261910999999998,
+       "row": 0.0032550531250000007,
+       "gate": 0.012431999999999999
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 147.3468499999831,
+       "bit": 76.07975099999933,
+       "gate_fingers": [
+        2198.099900000029,
+        2198.0999000000147
+       ]
+      },
+      "64": {
+       "row": 151.9082899999817,
+       "bit": 96.12204500000172,
+       "gate_fingers": [
+        4392.384700000252,
+        4392.384700000304
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.14254545454545456,
+      "bit": 0.6263214285714286,
+      "bit_no_tap": 0.5942857142857143,
+      "gate": 34.285714285714285,
+      "drain_stack": 52.5,
+      "source_via": 22.5,
+      "squares": {
+       "row": 2.909090909090909,
+       "bit": 6.022321428571429,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000031887859893,
+      "bit": 0.9999995865884079,
+      "gate": 1.0000004166667231
+     }
+    },
+    "rl_ch": {
+     "r_ohm": {
+      "row": 0.09018179999999854,
+      "bit": 0.4576966875001793,
+      "gate": 2.285715000146789
+     },
+     "c_fF": {
+      "row": 0.32716802237500014,
+      "bit": 0.6266868975000001,
+      "gate": 0.13161880312499974
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0015876562500000003,
+       "bottom_electrode": 0.027384048000000095,
+       "bit": 0.008640640000000014,
+       "row": 0.28630062500000003,
+       "gate": 0.0032550531250000007
+      },
+      "bit": {
+       "substrate": 0.020139625,
+       "bottom_electrode": 0.34450605000000023,
+       "gate": 0.0339062874999999,
+       "row": 0.008986810000000007,
+       "bit": 0.21914812499999997
+      },
+      "gate": {
+       "substrate": 0.05610625,
+       "bottom_electrode": 0.026191099999999818,
+       "bit": 0.03363439999999992,
+       "gate": 0.012431999999999999,
+       "row": 0.0032550531250000007
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 3.315635799999982,
+       "bit": 15.456444999999855,
+       "gate_fingers": [
+        145.54373000056313,
+        145.5437300005635
+       ]
+      },
+      "64": {
+       "row": 6.201453399999935,
+       "bit": 30.10273900000559,
+       "gate_fingers": [
+        291.8294900099569,
+        291.8294900099587
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.09018181818181818,
+      "bit": 0.45769642857142856,
+      "bit_no_tap": 0.4342857142857143,
+      "gate": 2.2857142857142856,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 2.909090909090909,
+       "bit": 6.022321428571429,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.00000020161296,
+      "bit": 0.9999994342787313,
+      "gate": 0.9999996874358774
+     }
+    },
+    "rh_cl": {
+     "r_ohm": {
+      "row": 0.14254499999995573,
+      "bit": 0.6263216875000746,
+      "gate": 34.28570000000401
+     },
+     "c_fF": {
+      "row": 0.23468409762499987,
+      "bit": 0.4764378712499997,
+      "gate": 0.10228181062500002
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0013217124999999998,
+       "bottom_electrode": 0.019910441999999872,
+       "bit": 0.0067864900000000105,
+       "gate": 0.002611703125,
+       "row": 0.20405374999999998
+      },
+      "bit": {
+       "substrate": 0.01856128125,
+       "gate": 0.02485107500000007,
+       "bottom_electrode": 0.25003302499999963,
+       "row": 0.007062490000000008,
+       "bit": 0.17593
+      },
+      "gate": {
+       "substrate": 0.0423784375,
+       "bottom_electrode": 0.018706920000000002,
+       "bit": 0.02458600000000002,
+       "gate": 0.01399875,
+       "row": 0.002611703125
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 147.3468499999831,
+       "bit": 76.07975099999933,
+       "gate_fingers": [
+        2198.099900000029,
+        2198.0999000000147
+       ]
+      },
+      "64": {
+       "row": 151.9082899999817,
+       "bit": 96.12204500000172,
+       "gate_fingers": [
+        4392.384700000252,
+        4392.384700000304
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.14254545454545456,
+      "bit": 0.6263214285714286,
+      "bit_no_tap": 0.5942857142857143,
+      "gate": 34.285714285714285,
+      "drain_stack": 52.5,
+      "source_via": 22.5,
+      "squares": {
+       "row": 2.909090909090909,
+       "bit": 6.022321428571429,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000031887859893,
+      "bit": 0.9999995865884079,
+      "gate": 1.0000004166667231
+     }
+    },
+    "rl_cl": {
+     "r_ohm": {
+      "row": 0.09018179999999854,
+      "bit": 0.4576966875001793,
+      "gate": 2.285715000146789
+     },
+     "c_fF": {
+      "row": 0.23468409762499987,
+      "bit": 0.47643787124999964,
+      "gate": 0.10228181062499996
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0013217124999999998,
+       "bottom_electrode": 0.019910441999999882,
+       "bit": 0.0067864900000000105,
+       "gate": 0.002611703125,
+       "row": 0.20405374999999998
+      },
+      "bit": {
+       "substrate": 0.01856128125,
+       "bit": 0.17593,
+       "row": 0.007062490000000006,
+       "gate": 0.02485107500000007,
+       "bottom_electrode": 0.2500330249999996
+      },
+      "gate": {
+       "substrate": 0.0423784375,
+       "bit": 0.02458600000000001,
+       "bottom_electrode": 0.01870691999999995,
+       "gate": 0.01399875,
+       "row": 0.002611703125
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 3.315635799999982,
+       "bit": 15.456444999999855,
+       "gate_fingers": [
+        145.54373000056313,
+        145.5437300005635
+       ]
+      },
+      "64": {
+       "row": 6.201453399999935,
+       "bit": 30.10273900000559,
+       "gate_fingers": [
+        291.8294900099569,
+        291.8294900099587
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.09018181818181818,
+      "bit": 0.45769642857142856,
+      "bit_no_tap": 0.4342857142857143,
+      "gate": 2.2857142857142856,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 2.909090909090909,
+       "bit": 6.022321428571429,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.00000020161296,
+      "bit": 0.9999994342787313,
+      "gate": 0.9999996874358774
+     }
+    }
+   },
+   "r_high_corner_hot": {
+    "85C": {
+     "row": 0.1741899899999459,
+     "bit": 0.7514607606625895
+    },
+    "125C": {
+     "row": 0.19528664999993936,
+     "bit": 0.8348868094375994
+    }
+   },
+   "gate_line_64_cells": {
+    "r_ohm": 1067.884799999853,
+    "c_fF": 199.86712844000002,
+    "elmore_ns": 0.10671753424034716
+   },
+   "em": {
+    "full_load_mA": 1.28,
+    "row": {
+     "width_um": 0.44,
+     "limit_mA_per_um": 1.21,
+     "limit_mA": 0.5324,
+     "full_load_over_limit": 2.404207362885049,
+     "cells_at_100uS_allowed": 26,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 0.4682000000000001,
+        "over_limit": 0.879413974455297
+       },
+       "mean": {
+        "mA": 0.2289749725977348,
+        "over_limit": 0.4300807148717784
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 0.5756857142857144,
+        "over_limit": 1.0813029945261352
+       },
+       "mean": {
+        "mA": 0.2577007518796993,
+        "over_limit": 0.48403597272670795
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.5573000000000001,
+        "over_limit": 1.0467693463561234
+       },
+       "mean": {
+        "mA": 0.3668943571428573,
+        "over_limit": 0.6891329022217455
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.6435714285714287,
+        "over_limit": 1.2088118493077173
+       },
+       "mean": {
+        "mA": 0.43378171428571444,
+        "over_limit": 0.8147665557582916
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.5721500000000002,
+        "over_limit": 1.0746619083395945
+       },
+       "mean": {
+        "mA": 0.3922991071428572,
+        "over_limit": 0.7368503139422562
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.632257142857143,
+        "over_limit": 1.187560373510787
+       },
+       "mean": {
+        "mA": 0.4816065714285715,
+        "over_limit": 0.9045953633143717
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.0578512396694215
+    },
+    "bit": {
+     "width_um": 0.28,
+     "limit_mA_per_um": 0.67,
+     "limit_mA": 0.18760000000000002,
+     "full_load_over_limit": 6.823027718550106,
+     "cells_at_100uS_allowed": 9,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 1.0715142857142845,
+        "over_limit": 5.711696618946079
+       },
+       "mean": {
+        "mA": 0.47639650000000006,
+        "over_limit": 2.5394269722814498
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 1.0203999999999989,
+        "over_limit": 5.439232409381656
+       },
+       "mean": {
+        "mA": 0.3963754107142858,
+        "over_limit": 2.1128753236369175
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.3884857142857143,
+        "over_limit": 2.0708193725251296
+       },
+       "mean": {
+        "mA": 0.08058414285714287,
+        "over_limit": 0.4295530003045995
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.4943428571428572,
+        "over_limit": 2.635089856838258
+       },
+       "mean": {
+        "mA": 0.08325417857142858,
+        "over_limit": 0.44378560006091994
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.42202857142857153,
+        "over_limit": 2.249619250685349
+       },
+       "mean": {
+        "mA": 0.13283825,
+        "over_limit": 0.7080930170575692
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.5224285714285716,
+        "over_limit": 2.7848004873591234
+       },
+       "mean": {
+        "mA": 0.1412645714285714,
+        "over_limit": 0.7530094425830032
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.9104477611940298
+    }
+   }
+  },
+  "2f_wide": {
+   "pitch_um": [
+    1.28,
+    1.6
+   ],
+   "area_um2": 2.048,
+   "tap_every_rows": 16,
+   "tap_row_height_um": 1.38,
+   "area_with_taps_um2": 2.1584000000000003,
+   "tile_um": [
+    81.92,
+    107.92
+   ],
+   "tile_gate_end_um": 0.49,
+   "widths_um": {
+    "row": 1.14,
+    "bit": 0.44,
+    "gate": 0.28
+   },
+   "magic_drc": {
+    "one": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr4": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr16": {
+     "errors": 0,
+     "rules": []
+    },
+    "tile": {
+     "errors": 0,
+     "rules": []
+    },
+    "probe": {
+     "errors": 0,
+     "rules": []
+    }
+   },
+   "magic_drc_must_fail": {
+    "row": {
+     "errors": 2,
+     "rules": [
+      "Metal5 spacing < 0.46um (MT.2a)"
+     ]
+    },
+    "bit": {
+     "errors": 44,
+     "rules": [
+      "Metal2 spacing < 0.28um (M2.2a)"
+     ]
+    }
+   },
+   "klayout_drc": {
+    "one": {
+     "main": {
+      "rules": 651,
+      "violations": {
+       "DF.14_LV": 1
+      }
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M1.4": 3,
+       "M3.4": 1,
+       "M4.4": 1
+      }
+     }
+    },
+    "arr4": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M1.4": 45,
+       "M3.4": 16,
+       "M4.4": 16
+      }
+     }
+    },
+    "arr16": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M1.4": 561,
+       "M3.4": 256,
+       "M4.4": 256
+      }
+     }
+    },
+    "tile": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M1.4": 8580,
+       "M3.4": 4096,
+       "M4.4": 4096
+      }
+     }
+    }
+   },
+   "geometry_check": {
+    "one": {
+     "bbox_um": [
+      -0.09,
+      -0.34,
+      1.37,
+      1.94
+     ],
+     "placeholders": 1,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 1,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 1,
+     "farthest_n_active_to_tap_um": null
+    },
+    "arr4": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      5.21,
+      8.12
+     ],
+     "placeholders": 16,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 16,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 4,
+     "farthest_n_active_to_tap_um": 3.9
+    },
+    "arr16": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      20.57,
+      27.32
+     ],
+     "placeholders": 256,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 256,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 16,
+     "farthest_n_active_to_tap_um": 13.5
+    },
+    "tile": {
+     "bbox_um": [
+      -0.49,
+      -0.34,
+      82.01,
+      108.26
+     ],
+     "placeholders": 4096,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 4096,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 64,
+     "farthest_n_active_to_tap_um": 13.5
+    }
+   },
+   "lvs": {
+    "one": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      2,
+      2
+     ]
+    },
+    "arr4": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "arr16": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      256,
+      256
+     ]
+    },
+    "arr4_via4_in_place_of_memristor": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "tile": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      4096,
+      4096
+     ]
+    },
+    "must_fail_width_1.9um": {
+     "match": false,
+     "final": "Circuits match uniquely.",
+     "flags": [
+      "Property errors"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "must_fail_two_cells_on_swapped_bit_lines": {
+     "match": false,
+     "final": "Netlists do not match.",
+     "flags": [
+      "do not match",
+      "Mismatch"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    }
+   },
+   "rc": {
+    "nominal": {
+     "r_ohm": {
+      "row": 0.044912300001600736,
+      "bit": 0.34491506250032067,
+      "gate": 16.685699999997702
+     },
+     "c_fF": {
+      "row": 0.6901733660812498,
+      "bit": 0.5806271187500003,
+      "gate": 0.11557769108125006
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0012798749999999995,
+       "bottom_electrode": 0.03358605999999988,
+       "bit": 0.013028099999999996,
+       "row": 0.6392249999999999,
+       "gate": 0.0030543310812499993
+      },
+      "bit": {
+       "substrate": 0.022197906250000003,
+       "row": 0.013473424999999992,
+       "bottom_electrode": 0.30700245000000026,
+       "gate": 0.02947458750000004,
+       "bit": 0.20847875
+      },
+      "gate": {
+       "substrate": 0.048289374999999995,
+       "bottom_electrode": 0.021989860000000094,
+       "bit": 0.029020999999999967,
+       "row": 0.0030543310812499993,
+       "gate": 0.013223124999999999
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 47.07806900005659,
+       "bit": 31.02979100000297,
+       "gate_fingers": [
+        1070.4435399999677,
+        1070.443539999985
+       ]
+      },
+      "64": {
+       "row": 48.51526260010781,
+       "bit": 42.06707300001323,
+       "gate_fingers": [
+        2138.328339999811,
+        2138.3283399998477
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.04491228070175438,
+      "bit": 0.3449147727272727,
+      "bit_no_tap": 0.32727272727272727,
+      "gate": 16.685714285714283,
+      "drain_stack": 16.65,
+      "source_via": 7.65,
+      "squares": {
+       "row": 1.1228070175438596,
+       "bit": 3.8323863636363638,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999995702770432,
+      "bit": 0.9999991598712858,
+      "gate": 1.0000008561652542
+     }
+    },
+    "rh_ch": {
+     "r_ohm": {
+      "row": 0.05501749999396033,
+      "bit": 0.3985683750000213,
+      "gate": 34.28570000000401
+     },
+     "c_fF": {
+      "row": 0.7813334112250001,
+      "bit": 0.7241643937500007,
+      "gate": 0.13215503372499987
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0014101875000000002,
+       "row": 0.721975,
+       "bit": 0.014606999999999974,
+       "bottom_electrode": 0.040053240000000045,
+       "gate": 0.0032879837250000005
+      },
+      "bit": {
+       "substrate": 0.02108871875,
+       "bottom_electrode": 0.41080787500000077,
+       "gate": 0.034598587500000035,
+       "row": 0.015116712499999976,
+       "bit": 0.2425525
+      },
+      "gate": {
+       "substrate": 0.05610625,
+       "bottom_electrode": 0.02619109999999982,
+       "bit": 0.034137700000000035,
+       "gate": 0.012431999999999999,
+       "row": 0.0032879837250000005
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 144.63352499983853,
+       "bit": 68.79165999999934,
+       "gate_fingers": [
+        2198.099900000029,
+        2198.0999000000147
+       ]
+      },
+      "64": {
+       "row": 146.39408499964526,
+       "bit": 81.54584800000002,
+       "gate_fingers": [
+        4392.384700000252,
+        4392.384700000304
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.055017543859649125,
+      "bit": 0.3985681818181818,
+      "bit_no_tap": 0.3781818181818182,
+      "gate": 34.285714285714285,
+      "drain_stack": 52.5,
+      "source_via": 22.5,
+      "squares": {
+       "row": 1.1228070175438596,
+       "bit": 3.8323863636363638,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000007973042906,
+      "bit": 0.9999995153106679,
+      "gate": 1.0000004166667231
+     }
+    },
+    "rl_ch": {
+     "r_ohm": {
+      "row": 0.03480699999999985,
+      "bit": 0.2912617500000258,
+      "gate": 2.285715000146789
+     },
+     "c_fF": {
+      "row": 0.7813334112250001,
+      "bit": 0.724164393750001,
+      "gate": 0.1321550337249999
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0014101875000000002,
+       "bottom_electrode": 0.04005324000000013,
+       "bit": 0.014606999999999974,
+       "row": 0.721975,
+       "gate": 0.0032879837250000005
+      },
+      "bit": {
+       "substrate": 0.02108871875,
+       "bottom_electrode": 0.41080787500000093,
+       "row": 0.01511671249999998,
+       "gate": 0.03459858750000003,
+       "bit": 0.2425525
+      },
+      "gate": {
+       "substrate": 0.05610625,
+       "bottom_electrode": 0.02619109999999985,
+       "row": 0.0032879837250000005,
+       "bit": 0.034137700000000035,
+       "gate": 0.012431999999999999
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 1.5990169999999986,
+       "bit": 10.130527000000592,
+       "gate_fingers": [
+        145.54373000056313,
+        145.5437300005635
+       ]
+      },
+      "64": {
+       "row": 2.712840999999994,
+       "bit": 19.450903000001418,
+       "gate_fingers": [
+        291.8294900099569,
+        291.8294900099587
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.03480701754385965,
+      "bit": 0.2912613636363636,
+      "bit_no_tap": 0.27636363636363637,
+      "gate": 2.2857142857142856,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 1.1228070175438596,
+       "bit": 3.8323863636363638,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000005040325164,
+      "bit": 0.9999986734830022,
+      "gate": 0.9999996874358774
+     }
+    },
+    "rh_cl": {
+     "r_ohm": {
+      "row": 0.05501749999396033,
+      "bit": 0.3985683750000213,
+      "gate": 34.28570000000401
+     },
+     "c_fF": {
+      "row": 0.55952501705,
+      "bit": 0.5110004,
+      "gate": 0.10298476454999994
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0011854999999999997,
+       "bottom_electrode": 0.029157860000000053,
+       "gate": 0.0028514570499999998,
+       "bit": 0.0117577,
+       "row": 0.5145725
+      },
+      "bit": {
+       "substrate": 0.019268437500000003,
+       "bottom_electrode": 0.267331625,
+       "row": 0.012153887499999997,
+       "gate": 0.025493950000000015,
+       "bit": 0.1867525
+      },
+      "gate": {
+       "substrate": 0.0423784375,
+       "bottom_electrode": 0.018706919999999985,
+       "bit": 0.025049199999999956,
+       "row": 0.0028514570499999998,
+       "gate": 0.01399875
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 144.63352499983853,
+       "bit": 68.79165999999934,
+       "gate_fingers": [
+        2198.099900000029,
+        2198.0999000000147
+       ]
+      },
+      "64": {
+       "row": 146.39408499964526,
+       "bit": 81.54584800000002,
+       "gate_fingers": [
+        4392.384700000252,
+        4392.384700000304
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.055017543859649125,
+      "bit": 0.3985681818181818,
+      "bit_no_tap": 0.3781818181818182,
+      "gate": 34.285714285714285,
+      "drain_stack": 52.5,
+      "source_via": 22.5,
+      "squares": {
+       "row": 1.1228070175438596,
+       "bit": 3.8323863636363638,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000007973042906,
+      "bit": 0.9999995153106679,
+      "gate": 1.0000004166667231
+     }
+    },
+    "rl_cl": {
+     "r_ohm": {
+      "row": 0.03480699999999985,
+      "bit": 0.2912617500000258,
+      "gate": 2.285715000146789
+     },
+     "c_fF": {
+      "row": 0.55952501705,
+      "bit": 0.5110003999999997,
+      "gate": 0.10298476454999993
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0011854999999999997,
+       "bottom_electrode": 0.02915786000000004,
+       "bit": 0.0117577,
+       "row": 0.5145725,
+       "gate": 0.0028514570499999998
+      },
+      "bit": {
+       "substrate": 0.019268437500000003,
+       "bottom_electrode": 0.2673316249999997,
+       "gate": 0.025493950000000012,
+       "row": 0.012153887499999993,
+       "bit": 0.1867525
+      },
+      "gate": {
+       "substrate": 0.0423784375,
+       "bottom_electrode": 0.018706919999999967,
+       "bit": 0.025049199999999966,
+       "row": 0.0028514570499999998,
+       "gate": 0.01399875
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 1.5990169999999986,
+       "bit": 10.130527000000592,
+       "gate_fingers": [
+        145.54373000056313,
+        145.5437300005635
+       ]
+      },
+      "64": {
+       "row": 2.712840999999994,
+       "bit": 19.450903000001418,
+       "gate_fingers": [
+        291.8294900099569,
+        291.8294900099587
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.03480701754385965,
+      "bit": 0.2912613636363636,
+      "bit_no_tap": 0.27636363636363637,
+      "gate": 2.2857142857142856,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 1.1228070175438596,
+       "bit": 3.8323863636363638,
+       "gate_per_finger": 4.571428571428571
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000005040325164,
+      "bit": 0.9999986734830022,
+      "gate": 0.9999996874358774
+     }
+    }
+   },
+   "r_high_corner_hot": {
+    "85C": {
+     "row": 0.06723138499261952,
+     "bit": 0.4782023363250255
+    },
+    "125C": {
+     "row": 0.07537397499172566,
+     "bit": 0.5312916438750284
+    }
+   },
+   "gate_line_64_cells": {
+    "r_ohm": 1067.884799999853,
+    "c_fF": 199.9085882292,
+    "elmore_ns": 0.10673967137969612
+   },
+   "em": {
+    "full_load_mA": 1.28,
+    "row": {
+     "width_um": 1.14,
+     "limit_mA_per_um": 1.21,
+     "limit_mA": 1.3794,
+     "full_load_over_limit": 0.9279396839205453,
+     "cells_at_100uS_allowed": 68,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 0.4682000000000001,
+        "over_limit": 0.339422937509062
+       },
+       "mean": {
+        "mA": 0.2289749725977348,
+        "over_limit": 0.16599606538910744
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 0.5756857142857144,
+        "over_limit": 0.4173450154311399
+       },
+       "mean": {
+        "mA": 0.2577007518796993,
+        "over_limit": 0.186820901754168
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.5573000000000001,
+        "over_limit": 0.4040162389444687
+       },
+       "mean": {
+        "mA": 0.3668943571428573,
+        "over_limit": 0.2659811201557614
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.6435714285714287,
+        "over_limit": 0.466558959381926
+       },
+       "mean": {
+        "mA": 0.43378171428571444,
+        "over_limit": 0.3144713022224985
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.5721500000000002,
+        "over_limit": 0.4147817891837032
+       },
+       "mean": {
+        "mA": 0.3922991071428572,
+        "over_limit": 0.28439836678473046
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.632257142857143,
+        "over_limit": 0.4583566353901283
+       },
+       "mean": {
+        "mA": 0.4816065714285715,
+        "over_limit": 0.349142070051161
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.0578512396694215
+    },
+    "bit": {
+     "width_um": 0.44,
+     "limit_mA_per_um": 0.67,
+     "limit_mA": 0.2948,
+     "full_load_over_limit": 4.341926729986431,
+     "cells_at_100uS_allowed": 14,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 1.0715142857142845,
+        "over_limit": 3.634716030238414
+       },
+       "mean": {
+        "mA": 0.47639650000000006,
+        "over_limit": 1.6159989823609229
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 1.0203999999999989,
+        "over_limit": 3.4613297150610545
+       },
+       "mean": {
+        "mA": 0.3963754107142858,
+        "over_limit": 1.344557024132584
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.3884857142857143,
+        "over_limit": 1.3177941461523552
+       },
+       "mean": {
+        "mA": 0.08058414285714287,
+        "over_limit": 0.2733519092847451
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.4943428571428572,
+        "over_limit": 1.6768753634425277
+       },
+       "mean": {
+        "mA": 0.08325417857142858,
+        "over_limit": 0.2824090182205854
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.42202857142857153,
+        "over_limit": 1.4315758867997677
+       },
+       "mean": {
+        "mA": 0.13283825,
+        "over_limit": 0.45060464721845317
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.5224285714285716,
+        "over_limit": 1.7721457646830785
+       },
+       "mean": {
+        "mA": 0.1412645714285714,
+        "over_limit": 0.4791878270982748
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.9104477611940298
+    }
+   }
+  },
+  "1f_min": {
+   "pitch_um": [
+    2.28,
+    1.12
+   ],
+   "area_um2": 2.5536,
+   "tap_every_rows": 32,
+   "tap_row_height_um": 0.74,
+   "area_with_taps_um2": 2.606325,
+   "tile_um": [
+    145.92,
+    73.16
+   ],
+   "tile_gate_end_um": 0.49,
+   "widths_um": {
+    "row": 0.44,
+    "bit": 0.28,
+    "gate": 0.28
+   },
+   "magic_drc": {
+    "one": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr4": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr16": {
+     "errors": 0,
+     "rules": []
+    },
+    "tile": {
+     "errors": 0,
+     "rules": []
+    },
+    "probe": {
+     "errors": 0,
+     "rules": []
+    }
+   },
+   "magic_drc_must_fail": {
+    "row": {
+     "errors": 4,
+     "rules": [
+      "Metal5 width < 0.44um (MT.1)"
+     ]
+    },
+    "bit": {
+     "errors": 20,
+     "rules": [
+      "Metal2 overlap of Via1 < 0.01um (V1.4)",
+      "Metal2 width < 0.28um (M2.1)"
+     ]
+    }
+   },
+   "klayout_drc": {
+    "one": {
+     "main": {
+      "rules": 651,
+      "violations": {
+       "DF.14_LV": 1
+      }
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 6,
+      "violations": {
+       "M1.4": 2,
+       "M2.4": 2,
+       "M3.4": 1,
+       "M4.4": 1,
+       "M5.4": 1,
+       "MT.3": 1
+      }
+     }
+    },
+    "arr4": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M2.4": 20,
+       "M3.4": 16,
+       "M4.4": 16
+      }
+     }
+    },
+    "arr16": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M2.4": 272,
+       "M3.4": 256,
+       "M4.4": 256
+      }
+     }
+    },
+    "tile": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M2.4": 4160,
+       "M3.4": 4096,
+       "M4.4": 4096
+      }
+     }
+    }
+   },
+   "geometry_check": {
+    "one": {
+     "bbox_um": [
+      -0.09,
+      -0.02,
+      2.37,
+      1.46
+     ],
+     "placeholders": 1,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 1,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 1,
+     "farthest_n_active_to_tap_um": null
+    },
+    "arr4": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      9.21,
+      5.24
+     ],
+     "placeholders": 16,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 16,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 4,
+     "farthest_n_active_to_tap_um": 2.29
+    },
+    "arr16": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      36.57,
+      18.68
+     ],
+     "placeholders": 256,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 256,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 16,
+     "farthest_n_active_to_tap_um": 9.01
+    },
+    "tile": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      146.01,
+      73.18
+     ],
+     "placeholders": 4096,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 4096,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 64,
+     "farthest_n_active_to_tap_um": 17.98
+    }
+   },
+   "lvs": {
+    "one": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      1,
+      1
+     ]
+    },
+    "arr4": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "arr16": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      256,
+      256
+     ]
+    },
+    "arr4_via4_in_place_of_memristor": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "tile": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      4096,
+      4096
+     ]
+    },
+    "must_fail_width_1.9um": {
+     "match": false,
+     "final": "Circuits match uniquely.",
+     "flags": [
+      "Property errors"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "must_fail_two_cells_on_swapped_bit_lines": {
+     "match": false,
+     "final": "Netlists do not match.",
+     "flags": [
+      "do not match",
+      "Mismatch"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    }
+   },
+   "rc": {
+    "nominal": {
+     "r_ohm": {
+      "row": 0.20727300000000004,
+      "bit": 0.36743303124985494,
+      "gate": 59.44289999999886
+     },
+     "c_fF": {
+      "row": 0.8268783155625,
+      "bit": 0.37576266562500005,
+      "gate": 0.08572690456249997
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0021916249999999996,
+       "bottom_electrode": 0.04409342100000004,
+       "bit": 0.007859950000000027,
+       "gate": 0.0024958195625,
+       "row": 0.7702374999999999
+      },
+      "bit": {
+       "substrate": 0.006897812499999999,
+       "row": 0.007923190625000026,
+       "gate": 0.025011999999999944,
+       "bottom_electrode": 0.25917716250000006,
+       "bit": 0.07675250000000002
+      },
+      "gate": {
+       "substrate": 0.02725415625,
+       "bit": 0.024511400000000055,
+       "bottom_electrode": 0.02205449749999991,
+       "row": 0.0024958195625,
+       "gate": 0.00941103125
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 47.68798999999985,
+       "bit": 24.95816699999894,
+       "gate_fingers": [
+        1887.2345999999895
+       ]
+      },
+      "64": {
+       "row": 54.32072599999985,
+       "bit": 36.7160239999943,
+       "gate_fingers": [
+        3789.407399999953
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.20727272727272728,
+      "bit": 0.3674330357142857,
+      "bit_no_tap": 0.36,
+      "gate": 59.442857142857136,
+      "drain_stack": 15.075,
+      "source_via": 6.075,
+      "squares": {
+       "row": 5.181818181818182,
+       "bit": 4.082589285714286,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999986842122575,
+      "bit": 1.000000012150325,
+      "gate": 0.9999992790200054
+     }
+    },
+    "rh_ch": {
+     "r_ohm": {
+      "row": 0.2539089999999309,
+      "bit": 0.42458937499985794,
+      "gate": 122.143
+     },
+     "c_fF": {
+      "row": 0.93650083803125,
+      "bit": 0.3783246718750001,
+      "gate": 0.09788270108124977
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.00247859375,
+       "bottom_electrode": 0.052420572,
+       "bit": 0.008921650000000001,
+       "row": 0.86995,
+       "gate": 0.0027300222812499998
+      },
+      "bit": {
+       "substrate": 0.0076996875,
+       "bottom_electrode": 0.2548202625000001,
+       "gate": 0.029412299999999964,
+       "row": 0.008994296875000002,
+       "bit": 0.077398125
+      },
+      "gate": {
+       "substrate": 0.031073124999999997,
+       "bottom_electrode": 0.02624835379999986,
+       "bit": 0.028983199999999914,
+       "gate": 0.008848000000000002,
+       "row": 0.0027300222812499998
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 139.82846999998966,
+       "bit": 54.309459999997685,
+       "gate_fingers": [
+        3876.4384999999997
+       ]
+      },
+      "64": {
+       "row": 147.95355799998745,
+       "bit": 67.89631999999314,
+       "gate_fingers": [
+        7785.014499999999
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.2539090909090909,
+      "bit": 0.42458928571428567,
+      "bit_no_tap": 0.416,
+      "gate": 122.14285714285714,
+      "drain_stack": 48.75,
+      "source_via": 18.75,
+      "squares": {
+       "row": 5.181818181818182,
+       "bit": 4.082589285714286,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000003580383525,
+      "bit": 0.9999997897131263,
+      "gate": 0.9999988304107247
+     }
+    },
+    "rl_ch": {
+     "r_ohm": {
+      "row": 0.1606360000000205,
+      "bit": 0.31027678124989766,
+      "gate": 8.142859999999828
+     },
+     "c_fF": {
+      "row": 0.93650083803125,
+      "bit": 0.37832467187500013,
+      "gate": 0.09788270108124981
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.00247859375,
+       "bottom_electrode": 0.05242057199999999,
+       "bit": 0.008921650000000001,
+       "row": 0.86995,
+       "gate": 0.00273002228125
+      },
+      "bit": {
+       "substrate": 0.0076996875,
+       "row": 0.008994296875,
+       "bit": 0.077398125,
+       "bottom_electrode": 0.25482026250000017,
+       "gate": 0.029412299999999964
+      },
+      "gate": {
+       "substrate": 0.031073124999999997,
+       "bottom_electrode": 0.026248353799999905,
+       "bit": 0.028983199999999917,
+       "row": 0.00273002228125,
+       "gate": 0.008848000000000002
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 5.3493560000001485,
+       "bit": 9.580856999999707,
+       "gate_fingers": [
+        257.43265999999824
+       ]
+      },
+      "64": {
+       "row": 10.489708000000805,
+       "bit": 19.509713999996432,
+       "gate_fingers": [
+        518.0041799999927
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.16063636363636363,
+      "bit": 0.3102767857142857,
+      "bit_no_tap": 0.304,
+      "gate": 8.142857142857142,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 5.181818181818182,
+       "bit": 4.082589285714286,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000022637288224,
+      "bit": 1.0000000143884051,
+      "gate": 0.9999996491229511
+     }
+    },
+    "rh_cl": {
+     "r_ohm": {
+      "row": 0.2539089999999309,
+      "bit": 0.42458937499985794,
+      "gate": 122.143
+     },
+     "c_fF": {
+      "row": 0.669748144375,
+      "bit": 0.33095794624999997,
+      "gate": 0.07646627254999992
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.002011478125,
+       "bottom_electrode": 0.03834570699999996,
+       "bit": 0.007042550000000008,
+       "gate": 0.00230653425,
+       "row": 0.620041875
+      },
+      "bit": {
+       "substrate": 0.006253000000000001,
+       "row": 0.007098483750000007,
+       "bottom_electrode": 0.22690846249999996,
+       "gate": 0.02151549999999998,
+       "bit": 0.06918250000000001
+      },
+      "gate": {
+       "substrate": 0.024348124999999998,
+       "bottom_electrode": 0.018801288299999958,
+       "bit": 0.02104719999999997,
+       "row": 0.00230653425,
+       "gate": 0.009963124999999998
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 139.82846999998966,
+       "bit": 54.309459999997685,
+       "gate_fingers": [
+        3876.4384999999997
+       ]
+      },
+      "64": {
+       "row": 147.95355799998745,
+       "bit": 67.89631999999314,
+       "gate_fingers": [
+        7785.014499999999
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.2539090909090909,
+      "bit": 0.42458928571428567,
+      "bit_no_tap": 0.416,
+      "gate": 122.14285714285714,
+      "drain_stack": 48.75,
+      "source_via": 18.75,
+      "squares": {
+       "row": 5.181818181818182,
+       "bit": 4.082589285714286,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000003580383525,
+      "bit": 0.9999997897131263,
+      "gate": 0.9999988304107247
+     }
+    },
+    "rl_cl": {
+     "r_ohm": {
+      "row": 0.1606360000000205,
+      "bit": 0.31027678124989766,
+      "gate": 8.142859999999828
+     },
+     "c_fF": {
+      "row": 0.669748144375,
+      "bit": 0.33095794624999986,
+      "gate": 0.07646627254999995
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.002011478125,
+       "bottom_electrode": 0.03834570699999997,
+       "bit": 0.007042550000000006,
+       "row": 0.620041875,
+       "gate": 0.00230653425
+      },
+      "bit": {
+       "substrate": 0.006253000000000001,
+       "row": 0.007098483750000006,
+       "bottom_electrode": 0.22690846249999988,
+       "gate": 0.02151549999999998,
+       "bit": 0.06918250000000001
+      },
+      "gate": {
+       "substrate": 0.024348124999999998,
+       "bottom_electrode": 0.018801288299999976,
+       "bit": 0.021047199999999978,
+       "gate": 0.009963124999999998,
+       "row": 0.00230653425
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 5.3493560000001485,
+       "bit": 9.580856999999707,
+       "gate_fingers": [
+        257.43265999999824
+       ]
+      },
+      "64": {
+       "row": 10.489708000000805,
+       "bit": 19.509713999996432,
+       "gate_fingers": [
+        518.0041799999927
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.16063636363636363,
+      "bit": 0.3102767857142857,
+      "bit_no_tap": 0.304,
+      "gate": 8.142857142857142,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 5.181818181818182,
+       "bit": 4.082589285714286,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 1.0000022637288224,
+      "bit": 1.0000000143884051,
+      "gate": 0.9999996491229511
+     }
+    }
+   },
+   "r_high_corner_hot": {
+    "85C": {
+     "row": 0.31027679799991553,
+     "bit": 0.5094223321248296
+    },
+    "125C": {
+     "row": 0.3478553299999053,
+     "bit": 0.5659776368748106
+    }
+   },
+   "gate_line_64_cells": {
+    "r_ohm": 3804.345599999927,
+    "c_fF": 197.99813789200002,
+    "elmore_ns": 0.3766266723488045
+   },
+   "em": {
+    "full_load_mA": 1.28,
+    "row": {
+     "width_um": 0.44,
+     "limit_mA_per_um": 1.21,
+     "limit_mA": 0.5324,
+     "full_load_over_limit": 2.404207362885049,
+     "cells_at_100uS_allowed": 26,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 0.4682000000000001,
+        "over_limit": 0.879413974455297
+       },
+       "mean": {
+        "mA": 0.2289749725977348,
+        "over_limit": 0.4300807148717784
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 0.5756857142857144,
+        "over_limit": 1.0813029945261352
+       },
+       "mean": {
+        "mA": 0.2577007518796993,
+        "over_limit": 0.48403597272670795
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.5573000000000001,
+        "over_limit": 1.0467693463561234
+       },
+       "mean": {
+        "mA": 0.3668943571428573,
+        "over_limit": 0.6891329022217455
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.6435714285714287,
+        "over_limit": 1.2088118493077173
+       },
+       "mean": {
+        "mA": 0.43378171428571444,
+        "over_limit": 0.8147665557582916
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.5721500000000002,
+        "over_limit": 1.0746619083395945
+       },
+       "mean": {
+        "mA": 0.3922991071428572,
+        "over_limit": 0.7368503139422562
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.632257142857143,
+        "over_limit": 1.187560373510787
+       },
+       "mean": {
+        "mA": 0.4816065714285715,
+        "over_limit": 0.9045953633143717
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.0578512396694215
+    },
+    "bit": {
+     "width_um": 0.28,
+     "limit_mA_per_um": 0.67,
+     "limit_mA": 0.18760000000000002,
+     "full_load_over_limit": 6.823027718550106,
+     "cells_at_100uS_allowed": 9,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 1.0715142857142845,
+        "over_limit": 5.711696618946079
+       },
+       "mean": {
+        "mA": 0.47639650000000006,
+        "over_limit": 2.5394269722814498
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 1.0203999999999989,
+        "over_limit": 5.439232409381656
+       },
+       "mean": {
+        "mA": 0.3963754107142858,
+        "over_limit": 2.1128753236369175
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.3884857142857143,
+        "over_limit": 2.0708193725251296
+       },
+       "mean": {
+        "mA": 0.08058414285714287,
+        "over_limit": 0.4295530003045995
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.4943428571428572,
+        "over_limit": 2.635089856838258
+       },
+       "mean": {
+        "mA": 0.08325417857142858,
+        "over_limit": 0.44378560006091994
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.42202857142857153,
+        "over_limit": 2.249619250685349
+       },
+       "mean": {
+        "mA": 0.13283825,
+        "over_limit": 0.7080930170575692
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.5224285714285716,
+        "over_limit": 2.7848004873591234
+       },
+       "mean": {
+        "mA": 0.1412645714285714,
+        "over_limit": 0.7530094425830032
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.9104477611940298
+    }
+   }
+  },
+  "1f_wide": {
+   "pitch_um": [
+    2.28,
+    1.12
+   ],
+   "area_um2": 2.5536,
+   "tap_every_rows": 32,
+   "tap_row_height_um": 0.74,
+   "area_with_taps_um2": 2.606325,
+   "tile_um": [
+    145.92,
+    73.16
+   ],
+   "tile_gate_end_um": 0.49,
+   "widths_um": {
+    "row": 0.66,
+    "bit": 1.44,
+    "gate": 0.28
+   },
+   "magic_drc": {
+    "one": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr4": {
+     "errors": 0,
+     "rules": []
+    },
+    "arr16": {
+     "errors": 0,
+     "rules": []
+    },
+    "tile": {
+     "errors": 0,
+     "rules": []
+    },
+    "probe": {
+     "errors": 0,
+     "rules": []
+    }
+   },
+   "magic_drc_must_fail": {
+    "row": {
+     "errors": 2,
+     "rules": [
+      "Metal5 spacing < 0.46um (MT.2a)"
+     ]
+    },
+    "bit": {
+     "errors": 44,
+     "rules": [
+      "Metal2 spacing < 0.28um (M2.2a)"
+     ]
+    }
+   },
+   "klayout_drc": {
+    "one": {
+     "main": {
+      "rules": 651,
+      "violations": {
+       "DF.14_LV": 1
+      }
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 3,
+      "violations": {
+       "M1.4": 2,
+       "M3.4": 1,
+       "M4.4": 1
+      }
+     }
+    },
+    "arr4": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 2,
+      "violations": {
+       "M3.4": 16,
+       "M4.4": 16
+      }
+     }
+    },
+    "arr16": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 2,
+      "violations": {
+       "M3.4": 256,
+       "M4.4": 256
+      }
+     }
+    },
+    "tile": {
+     "main": {
+      "rules": 651,
+      "violations": {}
+     },
+     "antenna": {
+      "rules": 21,
+      "violations": {}
+     },
+     "density": {
+      "rules": 2,
+      "violations": {
+       "M3.4": 4096,
+       "M4.4": 4096
+      }
+     }
+    }
+   },
+   "geometry_check": {
+    "one": {
+     "bbox_um": [
+      -0.09,
+      -0.02,
+      2.37,
+      1.46
+     ],
+     "placeholders": 1,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 1,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 1,
+     "farthest_n_active_to_tap_um": null
+    },
+    "arr4": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      9.21,
+      5.24
+     ],
+     "placeholders": 16,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 16,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 4,
+     "farthest_n_active_to_tap_um": 2.29
+    },
+    "arr16": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      36.57,
+      18.68
+     ],
+     "placeholders": 256,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 256,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 16,
+     "farthest_n_active_to_tap_um": 9.01
+    },
+    "tile": {
+     "bbox_um": [
+      -0.49,
+      -0.02,
+      146.01,
+      73.18
+     ],
+     "placeholders": 4096,
+     "placeholder_outside_m4": 0,
+     "placeholder_outside_m5": 0,
+     "m4_pads": 4096,
+     "m4_pads_without_placeholder": 0,
+     "via4": 0,
+     "rows_m5": 64,
+     "farthest_n_active_to_tap_um": 17.98
+    }
+   },
+   "lvs": {
+    "one": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      1,
+      1
+     ]
+    },
+    "arr4": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "arr16": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      256,
+      256
+     ]
+    },
+    "arr4_via4_in_place_of_memristor": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "tile": {
+     "match": true,
+     "final": "Circuits match uniquely.",
+     "flags": [],
+     "devices": [
+      4096,
+      4096
+     ]
+    },
+    "must_fail_width_1.9um": {
+     "match": false,
+     "final": "Circuits match uniquely.",
+     "flags": [
+      "Property errors"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    },
+    "must_fail_two_cells_on_swapped_bit_lines": {
+     "match": false,
+     "final": "Netlists do not match.",
+     "flags": [
+      "do not match",
+      "Mismatch"
+     ],
+     "devices": [
+      16,
+      16
+     ]
+    }
+   },
+   "rc": {
+    "nominal": {
+     "r_ohm": {
+      "row": 0.13818199999998715,
+      "bit": 0.07144531250002084,
+      "gate": 59.44289999999886
+     },
+     "c_fF": {
+      "row": 1.2077548411656251,
+      "bit": 0.5308536125000011,
+      "gate": 0.08430896116562502
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0013699749999999996,
+       "bottom_electrode": 0.04899459000000017,
+       "bit": 0.017897200000000026,
+       "row": 1.1386125,
+       "gate": 0.0008805761656249999
+      },
+      "bit": {
+       "substrate": 0.009956,
+       "bottom_electrode": 0.37141861250000113,
+       "row": 0.018229068750000025,
+       "gate": 0.028269306249999928,
+       "bit": 0.10298062499999999
+      },
+      "gate": {
+       "substrate": 0.02725415625,
+       "bottom_electrode": 0.01980479750000003,
+       "bit": 0.02695839999999998,
+       "row": 0.0008805761656249999,
+       "gate": 0.00941103125
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 45.546159999999425,
+       "bit": 16.066560000000297,
+       "gate_fingers": [
+        1887.2345999999895
+       ]
+      },
+      "64": {
+       "row": 49.967983999999014,
+       "bit": 18.352810000000964,
+       "gate_fingers": [
+        3789.407399999953
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.13818181818181818,
+      "bit": 0.0714453125,
+      "bit_no_tap": 0.06999999999999999,
+      "gate": 59.442857142857136,
+      "drain_stack": 15.075,
+      "source_via": 6.075,
+      "squares": {
+       "row": 3.4545454545454546,
+       "bit": 0.7938368055555556,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999986842123506,
+      "bit": 0.9999999999997082,
+      "gate": 0.9999992790200054
+     }
+    },
+    "rh_ch": {
+     "r_ohm": {
+      "row": 0.16927299999998002,
+      "bit": 0.08255912499997242,
+      "gate": 122.143
+     },
+     "c_fF": {
+      "row": 1.36699066601875,
+      "bit": 0.6728701749999997,
+      "gate": 0.09628060856874991
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0015314062499999998,
+       "bottom_electrode": 0.05839622000000006,
+       "bit": 0.020096099999999978,
+       "gate": 0.0009481897687499999,
+       "row": 1.28601875
+      },
+      "bit": {
+       "substrate": 0.01133971875,
+       "row": 0.020478749999999976,
+       "bottom_electrode": 0.48682443749999976,
+       "gate": 0.03285351874999995,
+       "bit": 0.12137374999999999
+      },
+      "gate": {
+       "substrate": 0.031073124999999997,
+       "bit": 0.03166830000000004,
+       "bottom_electrode": 0.023742993799999876,
+       "row": 0.0009481897687499999,
+       "gate": 0.008848000000000002
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 137.2047899999964,
+       "bit": 44.034736000001246,
+       "gate_fingers": [
+        3876.4384999999997
+       ]
+      },
+      "64": {
+       "row": 142.62152599999575,
+       "bit": 46.67662800000036,
+       "gate_fingers": [
+        7785.014499999999
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.16927272727272727,
+      "bit": 0.08255902777777778,
+      "bit_no_tap": 0.08088888888888889,
+      "gate": 122.14285714285714,
+      "drain_stack": 48.75,
+      "source_via": 18.75,
+      "squares": {
+       "row": 3.4545454545454546,
+       "bit": 0.7938368055555556,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999983888319297,
+      "bit": 0.9999988223931074,
+      "gate": 0.9999988304107247
+     }
+    },
+    "rl_ch": {
+     "r_ohm": {
+      "row": 0.10709099999999605,
+      "bit": 0.06033150000000123,
+      "gate": 8.142859999999828
+     },
+     "c_fF": {
+      "row": 1.36699066601875,
+      "bit": 0.6728701749999999,
+      "gate": 0.09628060856874991
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0015314062499999998,
+       "bottom_electrode": 0.058396220000000054,
+       "gate": 0.0009481897687499999,
+       "bit": 0.020096099999999985,
+       "row": 1.28601875
+      },
+      "bit": {
+       "substrate": 0.01133971875,
+       "row": 0.02047874999999998,
+       "bottom_electrode": 0.4868244375,
+       "gate": 0.032853518749999935,
+       "bit": 0.12137374999999999
+      },
+      "gate": {
+       "substrate": 0.031073124999999997,
+       "bottom_electrode": 0.023742993799999865,
+       "bit": 0.031668300000000045,
+       "row": 0.00094818976875,
+       "gate": 0.008848000000000002
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 3.6894609999999615,
+       "bit": 2.072386000000006,
+       "gate_fingers": [
+        257.43265999999824
+       ]
+      },
+      "64": {
+       "row": 7.116372999999835,
+       "bit": 4.0029940000000455,
+       "gate_fingers": [
+        518.0041799999927
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.1070909090909091,
+      "bit": 0.06033159722222222,
+      "bit_no_tap": 0.05911111111111111,
+      "gate": 8.142857142857142,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 3.4545454545454546,
+       "bit": 0.7938368055555556,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999991511043229,
+      "bit": 1.0000016114669947,
+      "gate": 0.9999996491229511
+     }
+    },
+    "rh_cl": {
+     "r_ohm": {
+      "row": 0.16927299999998002,
+      "bit": 0.08255912499997242,
+      "gate": 122.143
+     },
+     "c_fF": {
+      "row": 0.9773690109625,
+      "bit": 0.46460781250000077,
+      "gate": 0.07523721263750002
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0012625406250000003,
+       "bit": 0.016146600000000032,
+       "bottom_electrode": 0.042556829999999976,
+       "gate": 0.0008217903375,
+       "row": 0.9165812499999999
+      },
+      "bit": {
+       "substrate": 0.008881437499999999,
+       "row": 0.016439268750000034,
+       "bottom_electrode": 0.32206193750000073,
+       "gate": 0.02464641875000002,
+       "bit": 0.09257875000000002
+      },
+      "gate": {
+       "substrate": 0.024348124999999998,
+       "bit": 0.023318500000000044,
+       "bottom_electrode": 0.016785672299999988,
+       "row": 0.0008217903375,
+       "gate": 0.009963124999999998
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 137.2047899999964,
+       "bit": 44.034736000001246,
+       "gate_fingers": [
+        3876.4384999999997
+       ]
+      },
+      "64": {
+       "row": 142.62152599999575,
+       "bit": 46.67662800000036,
+       "gate_fingers": [
+        7785.014499999999
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.16927272727272727,
+      "bit": 0.08255902777777778,
+      "bit_no_tap": 0.08088888888888889,
+      "gate": 122.14285714285714,
+      "drain_stack": 48.75,
+      "source_via": 18.75,
+      "squares": {
+       "row": 3.4545454545454546,
+       "bit": 0.7938368055555556,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999983888319297,
+      "bit": 0.9999988223931074,
+      "gate": 0.9999988304107247
+     }
+    },
+    "rl_cl": {
+     "r_ohm": {
+      "row": 0.10709099999999605,
+      "bit": 0.06033150000000123,
+      "gate": 8.142859999999828
+     },
+     "c_fF": {
+      "row": 0.9773690109625,
+      "bit": 0.4646078125000007,
+      "gate": 0.07523721263750004
+     },
+     "c_split_fF": {
+      "row": {
+       "substrate": 0.0012625406250000003,
+       "bottom_electrode": 0.042556829999999976,
+       "bit": 0.016146600000000032,
+       "row": 0.9165812499999999,
+       "gate": 0.0008217903375
+      },
+      "bit": {
+       "substrate": 0.008881437499999999,
+       "row": 0.016439268750000027,
+       "bottom_electrode": 0.3220619375000007,
+       "gate": 0.02464641875000002,
+       "bit": 0.09257875000000002
+      },
+      "gate": {
+       "substrate": 0.024348124999999998,
+       "bit": 0.02331850000000004,
+       "bottom_electrode": 0.0167856723,
+       "row": 0.0008217903375,
+       "gate": 0.009963124999999998
+      }
+     },
+     "line_r_ohm": {
+      "32": {
+       "row": 3.6894609999999615,
+       "bit": 2.072386000000006,
+       "gate_fingers": [
+        257.43265999999824
+       ]
+      },
+      "64": {
+       "row": 7.116372999999835,
+       "bit": 4.0029940000000455,
+       "gate_fingers": [
+        518.0041799999927
+       ]
+      }
+     },
+     "hand_r_ohm": {
+      "row": 0.1070909090909091,
+      "bit": 0.06033159722222222,
+      "bit_no_tap": 0.05911111111111111,
+      "gate": 8.142857142857142,
+      "drain_stack": 0.0,
+      "source_via": 0.0,
+      "squares": {
+       "row": 3.4545454545454546,
+       "bit": 0.7938368055555556,
+       "gate_per_finger": 8.142857142857142
+      }
+     },
+     "hand_over_extracted": {
+      "row": 0.9999991511043229,
+      "bit": 1.0000016114669947,
+      "gate": 0.9999996491229511
+     }
+    }
+   },
+   "r_high_corner_hot": {
+    "85C": {
+     "row": 0.2068516059999756,
+     "bit": 0.09905443817496691
+    },
+    "125C": {
+     "row": 0.23190400999997265,
+     "bit": 0.11005131362496323
+    }
+   },
+   "gate_line_64_cells": {
+    "r_ohm": 3804.345599999927,
+    "c_fF": 197.90738951460003,
+    "elmore_ns": 0.37645405325367015
+   },
+   "em": {
+    "full_load_mA": 1.28,
+    "row": {
+     "width_um": 0.66,
+     "limit_mA_per_um": 1.21,
+     "limit_mA": 0.7986,
+     "full_load_over_limit": 1.6028049085900327,
+     "cells_at_100uS_allowed": 39,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 0.4682000000000001,
+        "over_limit": 0.586275982970198
+       },
+       "mean": {
+        "mA": 0.2289749725977348,
+        "over_limit": 0.2867204765811856
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 0.5756857142857144,
+        "over_limit": 0.7208686630174235
+       },
+       "mean": {
+        "mA": 0.2577007518796993,
+        "over_limit": 0.322690648484472
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.5573000000000001,
+        "over_limit": 0.6978462309040824
+       },
+       "mean": {
+        "mA": 0.3668943571428573,
+        "over_limit": 0.459421934814497
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.6435714285714287,
+        "over_limit": 0.8058745662051449
+       },
+       "mean": {
+        "mA": 0.43378171428571444,
+        "over_limit": 0.5431777038388611
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.5721500000000002,
+        "over_limit": 0.7164412722263964
+       },
+       "mean": {
+        "mA": 0.3922991071428572,
+        "over_limit": 0.4912335426281708
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.632257142857143,
+        "over_limit": 0.791706915673858
+       },
+       "mean": {
+        "mA": 0.4816065714285715,
+        "over_limit": 0.6030635755429145
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.0578512396694215
+    },
+    "bit": {
+     "width_um": 1.44,
+     "limit_mA_per_um": 0.67,
+     "limit_mA": 0.9648000000000001,
+     "full_load_over_limit": 1.3266998341625207,
+     "cells_at_100uS_allowed": 48,
+     "real": {
+      "BR8_8k_abs2": {
+       "peak": {
+        "mA": 1.0715142857142845,
+        "over_limit": 1.110607675906182
+       },
+       "mean": {
+        "mA": 0.47639650000000006,
+        "over_limit": 0.4937774668325042
+       }
+      },
+      "BR8W_abs2x4": {
+       "peak": {
+        "mA": 1.0203999999999989,
+        "over_limit": 1.0576285240464331
+       },
+       "mean": {
+        "mA": 0.3963754107142858,
+        "over_limit": 0.4108368684849562
+       }
+      },
+      "TC4_abs2x4": {
+       "peak": {
+        "mA": 0.3884857142857143,
+        "over_limit": 0.40265932243544184
+       },
+       "mean": {
+        "mA": 0.08058414285714287,
+        "over_limit": 0.08352419450367211
+       }
+      },
+      "TC4W_abs2x4": {
+       "peak": {
+        "mA": 0.4943428571428572,
+        "over_limit": 0.5123785832741057
+       },
+       "mean": {
+        "mA": 0.08325417857142858,
+        "over_limit": 0.08629164445628998
+       }
+      },
+      "TC4_abs2r5x4": {
+       "peak": {
+        "mA": 0.42202857142857153,
+        "over_limit": 0.4374259654110401
+       },
+       "mean": {
+        "mA": 0.13283825,
+        "over_limit": 0.13768475331674956
+       }
+      },
+      "TC4W_abs2r5x4": {
+       "peak": {
+        "mA": 0.5224285714285716,
+        "over_limit": 0.5414889836531629
+       },
+       "mean": {
+        "mA": 0.1412645714285714,
+        "over_limit": 0.14641850272447285
+       }
+      }
+     },
+     "width_needed_for_full_load_um": 1.9104477611940298
+    }
+   }
+  }
+ },
+ "alternatives_by_hand_ohm": {
+  "row_on_M4_memristor_between_M3_M4": {
+   "min": 0.41142857142857137,
+   "wide": 0.08727272727272727
+  },
+  "bit_on_M1": {
+   "min": 0.6598369565217391,
+   "wide": 0.27100446428571423
+  }
+ },
+ "tech_lines": {
+  "nominal": {
+   "poly": {
+    "milliohm": 7300.0,
+    "line": 3052
+   },
+   "m1": {
+    "milliohm": 90.0,
+    "line": 3069
+   },
+   "m2": {
+    "milliohm": 90.0,
+    "line": 3070
+   },
+   "m4": {
+    "milliohm": 90.0,
+    "line": 3073
+   },
+   "m5": {
+    "milliohm": 40.0,
+    "line": 3075
+   },
+   "ndc": {
+    "milliohm": 6300.0,
+    "line": 3078
+   },
+   "pc": {
+    "milliohm": 8000.0,
+    "line": 3082
+   },
+   "via1": {
+    "milliohm": 4500.0,
+    "line": 3083
+   },
+   "via2": {
+    "milliohm": 4500.0,
+    "line": 3084
+   },
+   "via3": {
+    "milliohm": 4500.0,
+    "line": 3085
+   }
+  },
+  "rh_ch": {
+   "poly": {
+    "milliohm": 15000.0,
+    "line": 3101
+   },
+   "m1": {
+    "milliohm": 104.0,
+    "line": 3118
+   },
+   "m2": {
+    "milliohm": 104.0,
+    "line": 3119
+   },
+   "m4": {
+    "milliohm": 104.0,
+    "line": 3122
+   },
+   "m5": {
+    "milliohm": 49.0,
+    "line": 3124
+   },
+   "ndc": {
+    "milliohm": 15000.0,
+    "line": 3127
+   },
+   "pc": {
+    "milliohm": 15000.0,
+    "line": 3131
+   },
+   "via1": {
+    "milliohm": 15000.0,
+    "line": 3132
+   },
+   "via2": {
+    "milliohm": 15000.0,
+    "line": 3133
+   },
+   "via3": {
+    "milliohm": 15000.0,
+    "line": 3134
+   }
+  },
+  "rl_ch": {
+   "poly": {
+    "milliohm": 1000.0,
+    "line": 3150
+   },
+   "m1": {
+    "milliohm": 76.0,
+    "line": 3167
+   },
+   "m2": {
+    "milliohm": 76.0,
+    "line": 3168
+   },
+   "m4": {
+    "milliohm": 76.0,
+    "line": 3171
+   },
+   "m5": {
+    "milliohm": 31.0,
+    "line": 3173
+   },
+   "ndc": {
+    "milliohm": 0.0,
+    "line": 3176
+   },
+   "pc": {
+    "milliohm": 0.0,
+    "line": 3180
+   },
+   "via1": {
+    "milliohm": 0.0,
+    "line": 3181
+   },
+   "via2": {
+    "milliohm": 0.0,
+    "line": 3182
+   },
+   "via3": {
+    "milliohm": 0.0,
+    "line": 3183
+   }
+  },
+  "rh_cl": {
+   "poly": {
+    "milliohm": 15000.0,
+    "line": 3101
+   },
+   "m1": {
+    "milliohm": 104.0,
+    "line": 3118
+   },
+   "m2": {
+    "milliohm": 104.0,
+    "line": 3119
+   },
+   "m4": {
+    "milliohm": 104.0,
+    "line": 3122
+   },
+   "m5": {
+    "milliohm": 49.0,
+    "line": 3124
+   },
+   "ndc": {
+    "milliohm": 15000.0,
+    "line": 3127
+   },
+   "pc": {
+    "milliohm": 15000.0,
+    "line": 3131
+   },
+   "via1": {
+    "milliohm": 15000.0,
+    "line": 3132
+   },
+   "via2": {
+    "milliohm": 15000.0,
+    "line": 3133
+   },
+   "via3": {
+    "milliohm": 15000.0,
+    "line": 3134
+   }
+  },
+  "rl_cl": {
+   "poly": {
+    "milliohm": 1000.0,
+    "line": 3150
+   },
+   "m1": {
+    "milliohm": 76.0,
+    "line": 3167
+   },
+   "m2": {
+    "milliohm": 76.0,
+    "line": 3168
+   },
+   "m4": {
+    "milliohm": 76.0,
+    "line": 3171
+   },
+   "m5": {
+    "milliohm": 31.0,
+    "line": 3173
+   },
+   "ndc": {
+    "milliohm": 0.0,
+    "line": 3176
+   },
+   "pc": {
+    "milliohm": 0.0,
+    "line": 3180
+   },
+   "via1": {
+    "milliohm": 0.0,
+    "line": 3181
+   },
+   "via2": {
+    "milliohm": 0.0,
+    "line": 3182
+   },
+   "via3": {
+    "milliohm": 0.0,
+    "line": 3183
+   }
+  }
+ },
+ "tlef_limits": {
+  "file": "libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef",
+  "values": {
+   "Metal1": [
+    0.67,
+    98
+   ],
+   "Metal1_rpersq": [
+    0.09,
+    102
+   ],
+   "Via1": [
+    0.18,
+    125
+   ],
+   "Metal2": [
+    0.67,
+    149
+   ],
+   "Metal2_rpersq": [
+    0.09,
+    153
+   ],
+   "Via2": [
+    0.18,
+    177
+   ],
+   "Metal3": [
+    0.67,
+    201
+   ],
+   "Metal3_rpersq": [
+    0.09,
+    205
+   ],
+   "Via3": [
+    0.18,
+    229
+   ],
+   "Metal4": [
+    0.67,
+    253
+   ],
+   "Metal4_rpersq": [
+    0.09,
+    257
+   ],
+   "Via4": [
+    0.18,
+    282
+   ],
+   "Metal5": [
+    1.21,
+    303
+   ],
+   "Metal5_rpersq": [
+    0.06,
+    305
+   ]
+  }
+ },
+ "temperature_coefficient": {
+  "bit": 0.00333,
+  "row": 0.0037
+ },
+ "openrcx_check": {
+  "bit": {
+   "width_um": 0.28,
+   "ohm_per_um": 0.325036,
+   "line": 234,
+   "magic_ohm_per_um": 0.3214285714285714
+  },
+  "row": {
+   "width_um": 0.44,
+   "ohm_per_um": 0.0932048,
+   "line": 982,
+   "magic_ohm_per_um": 0.09090909090909091
+  }
+ },
+ "device_caps": {
+  "gate_fF": 3.007994,
+  "bitline_side_fF": 2.242729
+ },
+ "spice": {
+  "sampled": {
+   "2f_min 16x16": {
+    "spice": [
+     0.0009199735609595835,
+     0.0026379691690795746
+    ],
+    "model": [
+     0.0007642222602852912,
+     0.002491041576680389
+    ],
+    "diff": [
+     9.443962395990846e-05,
+     0.00017197736928455505
+    ],
+    "diff_over_spice": [
+     0.0499025825947789,
+     0.18656507542978282
+    ],
+    "wire_diff": [
+     0.0004752433810910263,
+     0.0016104965733179251
+    ],
+    "model_max": [
+     0.0017407270841523703,
+     0.0035360223298282444
+    ],
+    "max_over_model": [
+     1.34151043904941,
+     2.5863145949801694
+    ]
+   },
+   "2f_wide 16x16": {
+    "spice": [
+     0.000581155472229974,
+     0.0016737863399515836
+    ],
+    "model": [
+     0.0004237620874414162,
+     0.0015268550166684645
+    ],
+    "diff": [
+     9.438929360791108e-05,
+     0.00017175273775342785
+    ],
+    "diff_over_spice": [
+     0.08156852034948978,
+     0.2948756261335355
+    ],
+    "wire_diff": [
+     0.00054636072257547,
+     0.0017166647745941127
+    ],
+    "model_max": [
+     0.0011085122926038677,
+     0.002252991793003524
+    ],
+    "max_over_model": [
+     1.391425498539584,
+     3.09023071326592
+    ]
+   },
+   "1f_min 16x16": {
+    "spice": [
+     0.0009610052693698156,
+     0.0021095466566578005
+    ],
+    "model": [
+     0.0008079586534812034,
+     0.0019615123567269057
+    ],
+    "diff": [
+     9.428341966037258e-05,
+     0.0001714175439200971
+    ],
+    "diff_over_spice": [
+     0.0603551548115588,
+     0.17806944922158285
+    ],
+    "wire_diff": [
+     0.0002875422134400899,
+     0.0013136111959527392
+    ],
+    "model_max": [
+     0.0011807875584109366,
+     0.002399739035370681
+    ],
+    "max_over_model": [
+     1.1667355031905258,
+     1.5235853323717183
+    ]
+   },
+   "1f_wide 16x16": {
+    "spice": [
+     0.0004849205142604092,
+     0.0008192478615794936
+    ],
+    "model": [
+     0.00038762216404778345,
+     0.0006737561612010684
+    ],
+    "diff": [
+     9.419234345442818e-05,
+     0.0001709875449150573
+    ],
+    "diff_over_spice": [
+     0.17504301734515276,
+     0.31679776927175707
+    ],
+    "wire_diff": [
+     0.00026657612758323025,
+     0.0008132791464856349
+    ],
+    "model_max": [
+     0.0004444258226790556,
+     0.000903785088982573
+    ],
+    "max_over_model": [
+     1.1093991447263418,
+     1.471316014184576
+    ]
+   },
+   "2f_min 64x64": {
+    "spice": [
+     0.004998578184879302,
+     0.033285603675380644
+    ],
+    "model": [
+     0.004844576362884004,
+     0.03313398803320831
+    ],
+    "diff": [
+     0.0001057533916214111,
+     0.00018329241314212822
+    ],
+    "diff_over_spice": [
+     0.004335145300272215,
+     0.03638838312093428
+    ],
+    "wire_diff": [
+     0.0001784070420536801,
+     0.0015620060469713416
+    ],
+    "model_max": [
+     0.015975051018829633,
+     0.04582013093095185
+    ],
+    "max_over_model": [
+     1.2833008292057964,
+     3.6729459053184756
+    ]
+   },
+   "2f_wide 64x64": {
+    "spice": [
+     0.002500442598342608,
+     0.020891846947877886
+    ],
+    "model": [
+     0.002342696042392562,
+     0.020742114670245324
+    ],
+    "diff": [
+     0.00010676275336014924,
+     0.0001827545437986469
+    ],
+    "diff_over_spice": [
+     0.007243965888161285,
+     0.07268380118211025
+    ],
+    "wire_diff": [
+     0.00021095849220238618,
+     0.0017044724344533293
+    ],
+    "model_max": [
+     0.010236873274805967,
+     0.029603493999366
+    ],
+    "max_over_model": [
+     1.325418124160196,
+     5.196032574134971
+    ]
+   },
+   "1f_min 64x64": {
+    "spice": [
+     0.006811568481681169,
+     0.025720286122699148
+    ],
+    "model": [
+     0.006668057599410423,
+     0.025571243039335945
+    ],
+    "diff": [
+     0.0001049091998424069,
+     0.0001800086473188279
+    ],
+    "diff_over_spice": [
+     0.005004381630657167,
+     0.02626747050211003
+    ],
+    "wire_diff": [
+     0.00015216827754543222,
+     0.0011996069967812185
+    ],
+    "model_max": [
+     0.010896503569962654,
+     0.031481262660532895
+    ],
+    "max_over_model": [
+     1.1432094265341275,
+     1.6766986644274446
+    ]
+   },
+   "1f_wide 64x64": {
+    "spice": [
+     0.004071859148411553,
+     0.009060786100312032
+    ],
+    "model": [
+     0.0039342101895821786,
+     0.008926206826085347
+    ],
+    "diff": [
+     0.00010614285937010089,
+     0.0001782145743015277
+    ],
+    "diff_over_spice": [
+     0.013759758566347391,
+     0.04370594423473671
+    ],
+    "wire_diff": [
+     0.0003174717502083728,
+     0.0006819323188023868
+    ],
+    "model_max": [
+     0.004131424224732507,
+     0.012052918481721565
+    ],
+    "max_over_model": [
+     1.0306589851286752,
+     1.498505933745059
+    ]
+   }
+  },
+  "transistor_only_r0": {
+   "16": [
+    9.423556397478999e-05,
+    0.00017653876562094106
+   ],
+   "64": [
+    0.0001281383482070026,
+    0.00025167296534396946
+   ]
+  },
+  "full_load_single_ended": {
+   "2f_min 16x16": {
+    "spice": 0.00635342070046279,
+    "model": 0.006129404153598497,
+    "model_max": 0.010228980944182129
+   },
+   "2f_wide 16x16": {
+    "spice": 0.0038546763232957513,
+    "model": 0.003633879342955791,
+    "model_max": 0.006535652955871868
+   },
+   "1f_min 16x16": {
+    "spice": 0.0056167658414701446,
+    "model": 0.00539913593616507,
+    "model_max": 0.006959123965394897
+   },
+   "1f_wide 16x16": {
+    "spice": 0.0022323347305102867,
+    "model": 0.0020249365879829273,
+    "model_max": 0.0026295000541909333
+   },
+   "r≈0 16x16": {
+    "spice": 0.00023260055618734161,
+    "model": 1.908317200903062e-05,
+    "model_max": 1.908317200903062e-05
+   },
+   "2f_min 64x64": {
+    "spice": 0.08387810634322324,
+    "model": 0.08354875650974934,
+    "model_max": 0.13268156817105758
+   },
+   "2f_wide 64x64": {
+    "spice": 0.05162812149189352,
+    "model": 0.051326072937765414,
+    "model_max": 0.08909316261963868
+   },
+   "1f_min 64x64": {
+    "spice": 0.07490406869228365,
+    "model": 0.0746269502616849,
+    "model_max": 0.09431401010043364
+   },
+   "1f_wide 64x64": {
+    "spice": 0.02971063018833451,
+    "model": 0.029503813523804427,
+    "model_max": 0.0378956111063903
+   },
+   "r≈0 64x64": {
+    "spice": 0.0004972147376396125,
+    "model": 0.0002860002708945951,
+    "model_max": 0.0002860002708945951
+   }
+  },
+  "self_check": {
+   "vs_solve_wires_equal_r": 9.369254026231161e-15,
+   "vs_dense_unequal_r": 4.589300765061521e-15,
+   "vs_ngspice_linear_cells": 1.46206854231385e-09
+  },
+  "r_on": 791.0308
+ },
+ "klayout_deck_run": true,
+ "all_checks": {
+  "magic_drc_errors": [],
+  "counter_examples_not_caught": [],
+  "lvs_wrong": [],
+  "geometry_wrong": [],
+  "klayout_main_deck_on_arrays_and_tiles": []
+ }
+}
