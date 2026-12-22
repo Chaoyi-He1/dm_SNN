@@ -1,0 +1,9 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire --lines BR8_8k_abs2 --points w32o=0.5,w32o=1.0 --out results/stress/wire/noise/BR8_8k_abs2_w32o.json
+# gpu 0 start 2026-12-22 03:50:20
+BR8_s0_8k_abs2 w32o=0.5 掉 0.25 / 1.24 → 0.25 / 1.32 过 
+BR8_s0_8k_abs2 w32o=1.0 掉 0.33 / 2.02 → 0.33 / 1.99 过   ← 判定变了
+BR8_s1_8k_abs2 w32o=0.5 掉 0.11 / 1.31 → 0.08 / 1.44 过 
+BR8_s1_8k_abs2 w32o=1.0 掉 0.17 / 1.99 → 0.14 / 2.04 不过   ← 判定变了
+BR8_s2_8k_abs2 w32o=0.5 掉 0.20 / 1.60 → 0.21 / 1.60 过 
+BR8_s2_8k_abs2 w32o=1.0 掉 0.31 / 2.69 → 0.32 / 2.58 不过 
+# rc 0 end 2026-12-22 04:14:47
