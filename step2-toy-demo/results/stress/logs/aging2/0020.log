@@ -1,0 +1,25 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s2_8k_abs2 --run results/noise4/BR8_s2_abs2_8k --ref results/quant4/BR8_s2_int4 --axes pcmfs,pcmfi,hold --chips 20 --chip-seed 760 --no-alone --out results/stress/aging2_recheck
+# gpu 4 start 2026-12-22 15:20:03
+BR8_s2_abs2_8k hold=0.001: acc 0.8407 整句 0.979 | 以基准计掉 0.17 / 1.2 过
+BR8_s2_abs2_8k hold=0.002: acc 0.8407 整句 0.981 | 以基准计掉 0.18 / 1.0 过
+BR8_s2_abs2_8k hold=0.005: acc 0.8404 整句 0.979 | 以基准计掉 0.20 / 1.2 过
+BR8_s2_abs2_8k hold=0.01: acc 0.8403 整句 0.977 | 以基准计掉 0.21 / 1.4 过
+BR8_s2_abs2_8k hold=0.02: acc 0.8399 整句 0.970 | 以基准计掉 0.25 / 2.1 不过
+BR8_s2_abs2_8k hold=0.03: acc 0.8390 整句 0.957 | 以基准计掉 0.34 / 3.4 不过
+BR8_s2_abs2_8k hold=0.05: acc 0.8349 整句 0.904 | 以基准计掉 0.76 / 8.7 不过
+BR8_s2_abs2_8k hold=0.1: acc 0.8049 整句 0.648 | 以基准计掉 3.76 / 34.2 不过
+BR8_s2_abs2_8k hold=0.2: acc 0.6884 整句 0.241 | 以基准计掉 15.40 / 74.9 不过
+BR8_s2_abs2_8k pcmfs=100.0: acc 0.8288 整句 0.852 | 以基准计掉 1.37 / 13.9 不过
+BR8_s2_abs2_8k pcmfs=1000.0: acc 0.8247 整句 0.815 | 以基准计掉 1.77 / 17.6 不过
+BR8_s2_abs2_8k pcmfs=3600.0: acc 0.8213 整句 0.779 | 以基准计掉 2.11 / 21.2 不过
+BR8_s2_abs2_8k pcmfs=86400.0: acc 0.8044 整句 0.645 | 以基准计掉 3.81 / 34.6 不过
+BR8_s2_abs2_8k pcmfs=604800.0: acc 0.7889 整句 0.541 | 以基准计掉 5.35 / 45.0 不过
+BR8_s2_abs2_8k pcmfs=2592000.0: acc 0.7732 整句 0.459 | 以基准计掉 6.92 / 53.2 不过
+BR8_s2_abs2_8k pcmfs=31536000.0: acc 0.7396 整句 0.335 | 以基准计掉 10.28 / 65.5 不过
+BR8_s2_abs2_8k pcmfi=1000.0: acc 0.8060 整句 0.656 | 以基准计掉 3.65 / 33.4 不过
+BR8_s2_abs2_8k pcmfi=3600.0: acc 0.8004 整句 0.614 | 以基准计掉 4.20 / 37.7 不过
+BR8_s2_abs2_8k pcmfi=86400.0: acc 0.7797 整句 0.497 | 以基准计掉 6.27 / 49.4 不过
+BR8_s2_abs2_8k pcmfi=604800.0: acc 0.7619 整句 0.412 | 以基准计掉 8.05 / 57.9 不过
+BR8_s2_abs2_8k pcmfi=2592000.0: acc 0.7462 整句 0.353 | 以基准计掉 9.63 / 63.8 不过
+BR8_s2_abs2_8k pcmfi=31536000.0: acc 0.7139 整句 0.264 | 以基准计掉 12.85 / 72.7 不过
+# rc 0 end 2026-12-22 15:41:09

@@ -1,0 +1,16 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --axes pcmfs,pcmfi --chips 20 --chip-seed 760 --no-alone --out results/stress/aging2_recheck
+# gpu 6 start 2026-12-22 15:30:12
+BR8W_s1_abs2_x4_b64 pcmfs=100.0: acc 0.8438 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+BR8W_s1_abs2_x4_b64 pcmfs=1000.0: acc 0.8435 整句 0.999 | 以基准计掉 0.07 / 0.1 过
+BR8W_s1_abs2_x4_b64 pcmfs=3600.0: acc 0.8434 整句 0.999 | 以基准计掉 0.07 / 0.1 过
+BR8W_s1_abs2_x4_b64 pcmfs=86400.0: acc 0.8431 整句 0.996 | 以基准计掉 0.11 / 0.4 过
+BR8W_s1_abs2_x4_b64 pcmfs=604800.0: acc 0.8423 整句 0.991 | 以基准计掉 0.19 / 0.9 过
+BR8W_s1_abs2_x4_b64 pcmfs=2592000.0: acc 0.8418 整句 0.984 | 以基准计掉 0.24 / 1.6 过
+BR8W_s1_abs2_x4_b64 pcmfs=31536000.0: acc 0.8396 整句 0.958 | 以基准计掉 0.45 / 4.2 不过
+BR8W_s1_abs2_x4_b64 pcmfi=1000.0: acc 0.8433 整句 0.995 | 以基准计掉 0.09 / 0.5 过
+BR8W_s1_abs2_x4_b64 pcmfi=3600.0: acc 0.8430 整句 0.993 | 以基准计掉 0.12 / 0.7 过
+BR8W_s1_abs2_x4_b64 pcmfi=86400.0: acc 0.8419 整句 0.984 | 以基准计掉 0.23 / 1.6 过
+BR8W_s1_abs2_x4_b64 pcmfi=604800.0: acc 0.8408 整句 0.971 | 以基准计掉 0.34 / 2.9 不过
+BR8W_s1_abs2_x4_b64 pcmfi=2592000.0: acc 0.8395 整句 0.956 | 以基准计掉 0.47 / 4.4 不过
+BR8W_s1_abs2_x4_b64 pcmfi=31536000.0: acc 0.8359 整句 0.917 | 以基准计掉 0.82 / 8.3 不过
+# rc 0 end 2026-12-22 15:50:50

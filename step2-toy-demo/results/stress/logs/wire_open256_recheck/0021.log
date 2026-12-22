@@ -1,0 +1,12 @@
+# .venv/bin/python experiments/diag/wire_noise.py --lines BR8W_abs2x4 --points w256o=0.1,w256co=0.2,w256co=0.5 --out results/stress/logs/wire_open256_recheck/noise_BR8W_abs2x4.json
+# gpu 5 start 2026-12-22 11:09:34
+BR8W_s0_abs2x4 w256o=0.1 掉 1.81 / 18.13 → 1.81 / 18.12 不过 
+BR8W_s0_abs2x4 w256co=0.2 掉 0.10 / 0.02 → 0.10 / 0.02 过 
+BR8W_s0_abs2x4 w256co=0.5 掉 0.60 / 3.68 → 0.59 / 3.81 不过 
+BR8W_s1_abs2x4 w256o=0.1 掉 1.54 / 16.39 → 1.56 / 16.56 不过 
+BR8W_s1_abs2x4 w256co=0.2 掉 -0.00 / 0.03 → 0.02 / 0.02 过 
+BR8W_s1_abs2x4 w256co=0.5 掉 0.42 / 3.04 → 0.43 / 3.22 不过 
+BR8W_s2_abs2x4 w256o=0.1 掉 1.79 / 19.04 → 1.81 / 19.42 不过 
+BR8W_s2_abs2x4 w256co=0.2 掉 0.05 / 0.01 → 0.05 / 0.02 过 
+BR8W_s2_abs2x4 w256co=0.5 掉 0.47 / 3.43 → 0.48 / 3.59 不过 
+# rc 0 end 2026-12-22 14:51:12
