@@ -395,6 +395,8 @@ class CrossbarModel:
                 raise ValueError("按器件建模时要给 n_full,不能给 n_levels")
             if prog not in ("rel", "abs") and prog not in PROG_CURVES:
                 raise ValueError(prog)
+            if (ends[1] or ends[2]) and not r_wire:
+                raise ValueError("驱动器、钳位有电阻时 r_wire 不能是 0")
             if r_wire or tile_cal or age:
                 if int(pairs) != 1:
                     raise ValueError("线电阻、增益校准和漂移目前只支持 pairs = 1")
