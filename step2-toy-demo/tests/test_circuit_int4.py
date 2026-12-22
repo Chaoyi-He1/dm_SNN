@@ -340,7 +340,23 @@ def test_head_readout_options(cfg, sl):
     a, b = (ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, read_noise=0.0, head_gain=g), seed=3) for g in (0.0, 0.1))
     ya, yb = a.step(tok[:, 0], a.init_state(3))[0], b.step(tok[:, 0], b.init_state(3))[0]
     assert torch.allclose(yb, ya * b.col_gain, atol=1e-6) and 0.05 < (b.col_gain - 1).std() < 0.15
-    for bad in (dict(tree=0.1), dict(tree=0.1, wta=0.1), dict(adc_bits=4, adc_fs="fixed")):
+    # 传电压的误差:加在赢的电压上,到下一级才起作用;比较器的失调不因为多了这一项而变
+    p0 = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree_pass=0.0), seed=3, wta_ref=1.0)
+    assert torch.equal(p0._tree(z + y[0, :1]), tree._tree(z + y[0, :1])) and p0.tree_sigma == 0 and all((t == 0).all() for t in p0.tree)
+    both = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree=50.0, tree_pass=50.0), seed=3, wta_ref=1.0)
+    only = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, tree=50.0), seed=3, wta_ref=1.0)
+    assert all(torch.equal(s, t) for s, t in zip(both.tree, only.tree)) and [len(t) for t in both.tree_pass] == [len(t) for t in both.tree]
+    p0.tree_pass = [torch.zeros_like(t) for t in p0.tree_pass]; p0.tree_pass[0][0] = -2.0     # 第 0 级第 0 个比较器的赢家传下去时少 2
+    x = torch.full((3, sl.vocab_size), -9.0)
+    x[0, 0], x[0, 1] = 1.5, 0.0                                 # 同一个比较器里比:不受影响
+    x[1, 1], x[1, 2] = 1.5, 0.0                                 # 下一级比:1.5 − 2 < 0,第 2 路赢
+    x[2, 1], x[2, 2] = 2.5, 0.0
+    assert p0._tree(x).argmax(-1).tolist() == [0, 2, 1]
+    # 量程留余量:下端低于 0 时两端都留,下端是 0 时只留上端;只能用在固定参考上
+    g = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, adc_bits=4, adc_fs="fixed", adc_margin=0.2), seed=3, adc_range=(-1.0, 2.0))
+    h = ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, adc_bits=4, adc_fs="fixed", adc_margin=0.2), seed=3, adc_range=(0.0, 2.0))
+    assert g.adc_range == pytest.approx((-1.6, 2.6)) and h.adc_range == pytest.approx((0.0, 2.4)) and f.adc_range == (-1.0, 2.0)
+    for bad in (dict(tree=0.1), dict(tree_pass=0.1), dict(adc_bits=4, adc_fs="top", adc_margin=0.2), dict(tree=0.1, wta=0.1), dict(adc_bits=4, adc_fs="fixed")):
         with pytest.raises(ValueError):
             ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, **bad), seed=3)
 
@@ -374,6 +390,22 @@ def test_aging_model():
     assert torch.allclose(interp(T(0.0, 1.5, 9.0), ((1.0, 10.0), (2.0, 20.0), (3.0, 0.0))), T(10.0, 15.0, 0.0))
     with pytest.raises(ValueError):
         aged(g, g, "nope", 1.0, z)
+
+
+def test_followup_aging_axes():
+    """2026-12-22 05:30 PT 补充的 8 条轴:和原来的轴只差写明的那一项。"""
+    from dataclasses import asdict
+    from experiments.stress4 import stress_jobs
+    j = stress_jobs()
+    diff = lambda a, b: {k for k, v in asdict(j[a][2]).items() if v != asdict(j[b][2])[k]}
+    assert diff("pcmn=3600.0", "pcmf=3600.0") == diff("hermn=0.0", "hermf=0.0") == {"age"}
+    assert (j["pcmn=3600.0"][2].age, j["hermn=0.0"][2].age) == ("pcm", "hermes")
+    assert diff("pcmfs=3600.0", "pcmf=3600.0") == {"read_noise", "thr_sigma"}
+    assert j["pcmfs=3600.0"][2].read_noise == j["pcms=3600.0"][2].read_noise and j["pcmfs=3600.0"][2].thr_sigma == j["pcms=3600.0"][2].thr_sigma
+    assert abs(j["pcmfs=31536000.0"][2].read_noise / 0.01 - 2.04) < 0.01
+    assert diff("pcmfi=3600.0", "pcmf=3600.0") == {"age_x", "age_cal"} and (j["pcmfi=3600.0"][2].age_x, j["pcmfi=3600.0"][2].age_cal) == (7200.0, 3600.0)
+    assert diff("rtmpgb=40.0", "rtmpg=40.0") == diff("rtmpgx=40.0", "rtmpg=40.0") == {"age"}
+    assert diff("rtmpr=40.0", "rtmpg=40.0") == diff("ptmpr=40.0", "ptmpg=40.0") == {"age_comp"}
 
 
 def test_aging_in_the_circuit(cfg, sl):

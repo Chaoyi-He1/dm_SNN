@@ -14,6 +14,10 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
  输出头读出(2026-12-21 17:25 PT 补充):read_a6 / read_a5 / read_t5 / read_t4 / read_w = 读噪声轴,读出换成 6、5 位 ADC(满量程取最大绝对值)、
  5、4 位 ADC(满量程取最大 logit)、赢者通吃(每一列静态失调 0.5%),read_a8 / read_a7 / read_t7 只给现在最好的模型;hgain = 输出头每一列增益不同;adcf = 固定参考的 ADC(量程存在结果的 adc_range),adcu = 上端换成每次最大的 logit、其余同 adcf;
  tree / treen = 比较器树的静态失调 / 动态噪声(单位同 wta)。
+ 2026-12-22 01:45 PT 补充:adcm = 固定参考的 ADC,量程两端各留 20% 余量(下端只在低于 0 时留);read_m7 / read_m6 / read_m5 = 读噪声轴,读出换成这种 ADC 的 7、6、5 位;
+ treep = 比较器树把赢的电压传到下一级时的静态误差;treeq = 比较器失调和传电压的误差一样大、同时有。
+2026-12-22 05:30 PT 补充:pcmn / hermn = 整套公开模型去掉 1/f 噪声;pcmfs = pcmf 再把读噪声和阈值失配按补偿的倍数放大;pcmfi = 整套模型在 t 时测的增益用到 2t;
+ rtmpgb / rtmpgx = rtmpg 换另外两组温度系数;rtmpr / ptmpr = 重测增益时按回归斜率定(rtmpg / ptmpg 按绝对值的平均)。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 """
@@ -83,7 +87,19 @@ AGING = {
     "ptmp": (AGE_K, age("pcm_t")), "ptmpg": (AGE_K, age("pcm_t", "mean")),
     "hold": ([0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.10, 0.20], lambda base, v: replace(base, eps_hold=1.0 - v)),
 }
+# 2026-12-22 05:30 PT 补充(结论 18 审查之后加的,只有"其余误差在 N1 值"的口径)
+FULL_PCM = dict(prog="pcm", sigma_g=1.0)
+AGING.update({
+    "pcmn": ([0.0] + AGE_T, age("pcm", "mean", **FULL_PCM)), "hermn": ([0.0] + AGE_T, age("hermes", "fit", prog="hermes", sigma_g=1.0)),      # 整套模型去掉 1/f 噪声
+    "pcmfs": (AGE_T, lambda base, v: replace(louder(base, v), age="pcm_full", **FULL_PCM)),                                                    # 整套模型,读噪声和阈值失配也放大
+    "pcmfi": (AGE_T[1:], lambda base, v: replace(age("pcm_full", "mean", **FULL_PCM)(base, 2 * v), age_cal=v)),                                # 整套模型,在 v 时测的增益用到 2v
+    "rtmpgb": (AGE_KR, age("rram_t_b", "mean")), "rtmpgx": (AGE_KR, age("rram_t_x", "mean")),                                                  # 重测增益,另外两组系数
+    "rtmpr": (AGE_KR, age("rram_t", "fit")), "ptmpr": (AGE_K, age("pcm_t", "fit")),                                                            # 重测增益,增益按回归斜率定
+})
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
+
+FIXM = dict(adc_fs="fixed", adc_margin=0.2)
+TREE = [0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06]
 
 # 轴:(大小,按加大误差的方向排;把一个大小变成 N1 里的误差;把它变成单独一项的误差,None = 没有单独口径)
 AXES = {
@@ -117,6 +133,11 @@ AXES = {
     "adcu": ([8, 7, 6, 5, 4, 3, 2], lambda v: replace(N1, adc_bits=v, adc_fs="topu"), lambda v: replace(IDEAL, adc_bits=v, adc_fs="topu")),
     **{f"tree{s}": ([0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06],
                     lambda v, k=k: replace(N1, **{k: v}), lambda v, k=k: replace(IDEAL, **{k: v})) for s, k in (("", "tree"), ("n", "tree_noise"))},
+    # 2026-12-22 01:45 PT 补充:固定参考的量程两端各留 20%,和大读噪声一起测;比较器树传电压的误差(只有它、和比较器失调一样大)
+    "adcm": ([10, 9, 8, 7, 6, 5, 4], lambda v: replace(N1, adc_bits=v, **FIXM), lambda v: replace(IDEAL, adc_bits=v, **FIXM)),
+    **{f"read_m{b}": ([0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.10], lambda v, b=b: replace(N1, read_noise=v, adc_bits=b, **FIXM), None) for b in (7, 6, 5)},
+    "treep": (TREE, lambda v: replace(N1, tree_pass=v), lambda v: replace(IDEAL, tree_pass=v)),
+    "treeq": (TREE, lambda v: replace(N1, tree=v, tree_pass=v), lambda v: replace(IDEAL, tree=v, tree_pass=v)),
     "pcm": ([0.25, 0.5, 0.75, 1.0, 1.25], lambda v: replace(N1, prog="pcm", sigma_g=v), None),
     "rram1s": ([0.25, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1s", sigma_g=v), None),
     **{f"w{n}{'c' if cal else ''}{'o' if op else ''}": (
@@ -157,7 +178,7 @@ def variant_fields(spec):
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
     return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
-                or e.tree or e.tree_noise or e.head_gain
+                or e.tree or e.tree_noise or e.tree_pass or e.head_gain
                 or (e.age and (e.age.endswith("_full") or (e.age_x and e.age not in STATIC))))
 
 
@@ -205,6 +226,7 @@ def main(argv=None):
     ap.add_argument("--out", default="results/stress/eval")
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
     ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
+    ap.add_argument("--upto", type=float, default=None, help="每条轴只跑到这个大小(误差越大值越大的轴才能用;复核时省掉早就不过的档)")
     ap.add_argument("--no-alone", action="store_true", help="不跑只开这一项的点(复核用)")
     ap.add_argument("--range-sentences", type=int, default=512, help="固定参考的 ADC 的量程用前几句定(0 = 全部)")
     args = ap.parse_args(argv)
@@ -221,7 +243,7 @@ def main(argv=None):
     m, cfg, info, packed = build(args.run)
     sets = eval_sets(sl, cfg)
     wta_ref, adc_range = {}, {}
-    one_hot = lambda e: e.wta is not None or e.tree is not None or e.tree_noise is not None
+    one_hot = lambda e: any(x is not None for x in (e.wta, e.tree, e.tree_noise, e.tree_pass))
 
     def go(model, pk, e, seed):
         if not one_hot(e):
@@ -250,6 +272,10 @@ def main(argv=None):
     res.update(run=args.run, ref_run=args.ref, variant=args.variant, kind=info["kind"], levels=info["levels"], chips=args.chips,
                chip_seed=args.chip_seed, axes=axes, ideal=ideal, ref_ideal=ref)
     jobs = stress_jobs(args.axes.split(",") if args.axes else None, not args.no_alone)
+    if args.upto is not None:
+        if any(AXES[a.removesuffix("_alone")][0][0] > AXES[a.removesuffix("_alone")][0][-1] for a, _, _ in jobs.values()):
+            raise ValueError("--upto 不能用在从大到小排的轴上")
+        jobs = {k: j for k, j in jobs.items() if j[1] <= args.upto}
     if any(e.adc_fs in ("fixed", "topu") for _, _, e in jobs.values()):
         adc_range.update(fixed_range(Int4CircuitLM(m, packed, IDEAL, 0), tokens, args.range_sentences or len(tokens)))
         old = res.get("adc_range")
