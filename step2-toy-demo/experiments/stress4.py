@@ -128,7 +128,7 @@ def layout_wires(n, cal, ends=()):
     return f
 
 
-LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R, layout_wires(n, cal)) for n, cal in ((32, False), (64, False), (64, True), (128, True), (256, True))},
+LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, layout_wires(n, cal)) for n, cal in ((32, False), (64, False), (64, True), (128, True), (256, True))},
           **{f"{a}64{'c' if cal else ''}o": (LAY_END, layout_wires(64, cal, k)) for a, k in (("drv", ("wire_drive",)), ("clp", ("wire_clamp",)), ("end", ("wire_drive", "wire_clamp")))
              for cal in (False, True)}}
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
@@ -181,7 +181,7 @@ AXES = {
         lambda v, n=n, cal=cal, op=op: replace(IDEAL, side=True, r_wire=v, tile=n, tile_cal=cal, emb_open=op))
        for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
     **{a: (vals, lambda v, f=f: f(N1, v), (lambda v, f=f: f(replace(IDEAL, side=True), v)) if a in AGE_ALONE else None) for a, (vals, f) in AGING.items()},
-    **{a: (vals, lambda v, f=f: f(N1, v), lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in LAYOUT.items()},
+    **{a: (vals, lambda v, f=f: f(N1, v), None if a == "l256co" else lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in LAYOUT.items()},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
