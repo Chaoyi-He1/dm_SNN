@@ -1,5 +1,6 @@
 """导线电阻让信号变小时,读噪声的相对大小要跟着变大:N1 的读噪声是输出的 1%,线电阻的评估里仍按变小后的输出的 1% 算。
 这里改成每个输出的读噪声标准差 = 1% / 斜率(斜率 = 不校准时这个输出实际对名义的回归斜率,即信号剩下几成),其余(同一块芯片、同一批随机数)不变,重算指定的点。
+--scale all(2026-12-22 10:10 PT 补充,只用于带校准的切法):校准把信号放大 1 / 斜率 倍,由这个输出驱动的神经元的阈值失配、嵌入表后面比较器的失调也放大同样的倍数。
 
     .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire --points w64o=1.0,w128co=0.5 [--lines TC4_abs2x4,...] [--out ...]
 
@@ -24,6 +25,9 @@ from snn_spec.circuit import CrossbarModel                         # noqa: E402
 from toy_demo.circuit_int4 import Errors                           # noqa: E402
 
 
+DRIVES = dict(Wq="q", Wk="k", Wv="v", Wo="out", W1="g", W3="u", W2="y2")          # 突触矩阵 → 它驱动的神经元(注意力读出的 pre 由 gain cell 驱动,不经过校准)
+
+
 def crossbars(ckt):
     """芯片上所有 crossbar,顺序固定。"""
     out = []
@@ -39,7 +43,9 @@ def noisy(self, y):
 
 
 @torch.no_grad()
-def scaled_chip(m, packed, e, seed, ideal):
+def scaled_chip(m, packed, e, seed, ideal, scale="read"):
+    if scale == "all" and not e.tile_cal:
+        raise ValueError("--scale all 只用于带校准的切法:不校准时信号没有放大")
     ckt = Int4CircuitLM(m, packed, e, seed)
     raw = Int4CircuitLM(m, packed, replace(e, tile_cal=False), seed) if e.tile_cal else ckt
     for x, r, n in zip(crossbars(ckt), crossbars(raw), crossbars(ideal)):
@@ -48,6 +54,14 @@ def scaled_chip(m, packed, e, seed, ideal):
         p = (b * b).sum(dim)
         slope = torch.where(p > 0, (a * b).sum(dim) / p.clamp(min=1e-30), torch.ones_like(p)).clamp(min=0.05, max=1.0)
         x.noise_scale = (1.0 / slope).float()
+    if scale == "all":
+        for sim in ckt.sims:
+            for w, n in DRIVES.items():
+                nn, k = sim.neu[n], sim.xb[w].noise_scale
+                if getattr(nn, "sigma", 0.0):
+                    nn.init_state((1, k.numel()), k.device)             # 先抽好这块芯片的失配(按同一个种子,只抽一次),再放大
+                    nn.th = nn.thr * (1.0 + (nn.th / nn.thr - 1.0) * k)
+        ckt.errors = replace(ckt.errors, offset=e.offset * ckt.emb_xb.noise_scale)      # 每个输出一个倍数
     return ckt
 
 
@@ -57,6 +71,8 @@ def main(argv=None):
     ap.add_argument("--points", required=True, help="<轴>=<大小>,逗号分隔(其余误差在 N1 值)")
     ap.add_argument("--lines", default="", help="线名(模型_训练),逗号分隔;默认全部")
     ap.add_argument("--chips", type=int, default=None, help="默认同结果文件")
+    ap.add_argument("--scale", choices=("read", "all"), default="read", help="read = 只放大读噪声;all = 阈值失配和比较器的失调也放大")
+    ap.add_argument("--seeds", default="", help="只算这些种子,逗号分隔;默认全部")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     CrossbarModel.noisy = noisy
@@ -67,7 +83,7 @@ def main(argv=None):
     for f in sorted(Path(args.eval).glob("*_s?_*.json")):
         model, seed_name, train = f.stem.split("_", 2)
         line = f"{model}_{train}"
-        if want and line not in want:
+        if (want and line not in want) or (args.seeds and seed_name[1:] not in args.seeds.split(",")):
             continue
         old = json.loads(f.read_text(encoding="utf-8"))
         m, cfg, _ = load_model(Path(old["run"]) / "model.pt", sl, dev)
@@ -81,7 +97,7 @@ def main(argv=None):
                 continue
             row = old["rows"][f"{axis}={float(v)}"]
             e = AXES[axis][1](float(v))
-            chips = [evaluate_chip(scaled_chip(m, packed, e, old["chip_seed"] + s, ideal), sl, cfg, demo, sets, tokens) for s in range(n)]
+            chips = [evaluate_chip(scaled_chip(m, packed, e, old["chip_seed"] + s, ideal, args.scale), sl, cfg, demo, sets, tokens) for s in range(n)]
             new = with_ref(summarise(chips, old["ideal"]), old["ref_ideal"])
             was = with_ref(summarise(row["chips"][:n], old["ideal"]), old["ref_ideal"])
             keep = ("ref_acc_drop_pt", "ref_recall_drop_pt", "ref_meets")

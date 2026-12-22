@@ -18,6 +18,8 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
  treep = 比较器树把赢的电压传到下一级时的静态误差;treeq = 比较器失调和传电压的误差一样大、同时有。
 2026-12-22 05:30 PT 补充:pcmn / hermn = 整套公开模型去掉 1/f 噪声;pcmfs = pcmf 再把读噪声和阈值失配按补偿的倍数放大;pcmfi = 整套模型在 t 时测的增益用到 2t;
  rtmpgb / rtmpgx = rtmpg 换另外两组温度系数;rtmpr / ptmpr = 重测增益时按回归斜率定(rtmpg / ptmpg 按绝对值的平均)。
+2026-12-22 10:10 PT 补充:pcmfa = pcmfs 再把比较器的失调也按补偿的倍数放大,时间的网格加密;pcmi20 / pcmi15 / pcmi12 = 同样全放大,在 t 时测的增益用到 2t / 1.5t / 1.2t;
+ rtmprb / rtmprx = rtmpr 换另外两组温度系数。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 """
@@ -95,6 +97,22 @@ AGING.update({
     "pcmfi": (AGE_T[1:], lambda base, v: replace(age("pcm_full", "mean", **FULL_PCM)(base, 2 * v), age_cal=v)),                                # 整套模型,在 v 时测的增益用到 2v
     "rtmpgb": (AGE_KR, age("rram_t_b", "mean")), "rtmpgx": (AGE_KR, age("rram_t_x", "mean")),                                                  # 重测增益,另外两组系数
     "rtmpr": (AGE_KR, age("rram_t", "fit")), "ptmpr": (AGE_K, age("pcm_t", "fit")),                                                            # 重测增益,增益按回归斜率定
+})
+# 2026-12-22 10:10 PT 补充(再一次审查之后加的):重测增益时读噪声、阈值失配、比较器的失调一起放大,时间的网格加密
+AGE_F = [100.0, 1000.0, 3600.0, 7200.0, 21600.0, 43200.0, 86400.0, 172800.0, 604800.0, 1209600.0, 2592000.0, 7776000.0, 31536000.0]
+
+
+def loudest(base, t, use=None):
+    """整套 90 nm 模型,在 t 时重测增益、用到 use(None = 就在 t);读噪声、阈值失配和比较器的失调都放大到 t 时补偿的倍数。"""
+    k = ((t + 20.0) / 20.0) ** 0.05
+    e = replace(base, read_noise=base.read_noise * k, thr_sigma=base.thr_sigma * k, offset=base.offset * k)
+    return replace(age("pcm_full", "mean", **FULL_PCM)(e, use or t), age_cal=t if use else None)
+
+
+AGING.update({
+    "pcmfa": (AGE_F, loudest),
+    **{f"pcmi{round(10 * m)}": (AGE_F[1:], lambda base, v, m=m: loudest(base, v, m * v)) for m in (2.0, 1.5, 1.2)},
+    "rtmprb": (AGE_KR, age("rram_t_b", "fit")), "rtmprx": (AGE_KR, age("rram_t_x", "fit")),
 })
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
