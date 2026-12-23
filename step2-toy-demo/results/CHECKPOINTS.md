@@ -489,3 +489,36 @@ print(model.generate(sl.ids[0][:5], 40))
 | `stress/train/TC4W_s2_abs3_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.03,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8442 | 11.33 MiB | `59b39bca917056a7` |
 | `stress/train/TC4W_s2_abs4_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8447 | 1.42 MiB | `57507f2ddfa4636c` |
 | `stress/train/TC4W_s2_abs4_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8447 | 11.33 MiB | `b35d83deccb89150` |
+
+## 加宽的模型注入 6%,和同时注入 5% 读噪声(2026-12-23)
+
+`stress/README.md` 结论 20 新产生的检查点:二值加宽(BR8W)注入 6%,三值加宽(TC4W)注入 4% + 读噪声 5%(`--noise-read 0.05`)、6%、6% + 读噪声 5%;其余配方同上一节(run_stress4_inject2.sh),三个种子。格式同上一节。
+
+| 文件 | 说明 | 大小 | sha256 |
+|---|---|---|---|
+| `stress/train/BR8W_s0_abs6_x4_b64/int4.pt` | 4 bit(整数码),二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_c/model.pt`,token 准确率 0.8448 | 1.42 MiB | `048a84cdfaf091d6` |
+| `stress/train/BR8W_s0_abs6_x4_b64/model.pt` | 4 bit,二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_c/model.pt`,token 准确率 0.8448 | 11.33 MiB | `4296269526eedd11` |
+| `stress/train/BR8W_s1_abs6_x4_b64/int4.pt` | 4 bit(整数码),二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_s1_c/model.pt`,token 准确率 0.8447 | 1.42 MiB | `9cf4619a727ac232` |
+| `stress/train/BR8W_s1_abs6_x4_b64/model.pt` | 4 bit,二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_s1_c/model.pt`,token 准确率 0.8447 | 11.33 MiB | `d9183f3f9d580ea8` |
+| `stress/train/BR8W_s2_abs6_x4_b64/int4.pt` | 4 bit(整数码),二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_s2_c/model.pt`,token 准确率 0.8445 | 1.42 MiB | `536850889de4ae03` |
+| `stress/train/BR8W_s2_abs6_x4_b64/model.pt` | 4 bit,二值残差,src,T=8,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/binres_src_T8_W_s2_c/model.pt`,token 准确率 0.8445 | 11.33 MiB | `713155db03b255ae` |
+| `stress/train/TC4W_s0_abs4r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8441 | 1.42 MiB | `6a7b0624dd282670` |
+| `stress/train/TC4W_s0_abs4r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8441 | 11.33 MiB | `1c0d373fc59bc8ff` |
+| `stress/train/TC4W_s0_abs6_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8444 | 1.42 MiB | `a82bb522cf67a4b9` |
+| `stress/train/TC4W_s0_abs6_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8444 | 11.33 MiB | `ba73972c916cf024` |
+| `stress/train/TC4W_s0_abs6r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8441 | 1.42 MiB | `703c81cfb5851c10` |
+| `stress/train/TC4W_s0_abs6r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_c/model.pt`,token 准确率 0.8441 | 11.33 MiB | `00ef31b3a10e68fa` |
+| `stress/train/TC4W_s1_abs4r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8446 | 1.42 MiB | `6807a66b7e1ec4cf` |
+| `stress/train/TC4W_s1_abs4r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8446 | 11.33 MiB | `50af178002d240c7` |
+| `stress/train/TC4W_s1_abs6_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8443 | 1.42 MiB | `74df08b6e053dd27` |
+| `stress/train/TC4W_s1_abs6_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8443 | 11.33 MiB | `352967c7a0b34f33` |
+| `stress/train/TC4W_s1_abs6r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8442 | 1.42 MiB | `279b4f91ecfe4bf5` |
+| `stress/train/TC4W_s1_abs6r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s1_c/model.pt`,token 准确率 0.8442 | 11.33 MiB | `c6b4e2a679285ee3` |
+| `stress/train/TC4W_s2_abs4r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8438 | 1.42 MiB | `5655533cf7a569b7` |
+| `stress/train/TC4W_s2_abs4r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.04 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8438 | 11.33 MiB | `827379098b1686a0` |
+| `stress/train/TC4W_s2_abs6_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8447 | 1.42 MiB | `6775ff401c2f10d5` |
+| `stress/train/TC4W_s2_abs6_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8447 | 11.33 MiB | `64780d2cbb970837` |
+| `stress/train/TC4W_s2_abs6r5_x4_b64/int4.pt` | 4 bit(整数码),三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8440 | 1.42 MiB | `0fe8682a03164ae1` |
+| `stress/train/TC4W_s2_abs6r5_x4_b64/model.pt` | 4 bit,三值残差,satc,T=4,d=256,32000 步 × 每步 64 句,注入 abs × 0.06 加读噪声 5%,起点 `improve/ternres_satc_T4_W_s2_c/model.pt`,token 准确率 0.8440 | 11.33 MiB | `c018488ac596b6e6` |
+
+本节 24 个文件,153.0 MiB。
