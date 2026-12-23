@@ -1,5 +1,5 @@
-"""多久重测一次增益:要用到"刚测过增益"时的上限,每过多久测一次够不够。时间网格上没有的几个点:在 t 时测的增益用到 2t、1.5t 或 1.2t,正好用到那条线刚测过增益时的上限。
-90 nm PCM 整套公开模型,重测时放大的电路误差全算上(stress4.py 的 loudest);其余误差在 N1 值。审查时发现要这样比之后补的(设计 2026-12-22 17:50 PT 补充)。
+"""多久重测一次增益:要用到"刚测过增益"时的上限,每过多久测一次够不够。时间网格上没有的几个点:在 t 时测的增益用到 2t、1.5t、1.2t 或 1.1t,正好用到那条线刚测过增益时的上限。
+90 nm PCM 整套公开模型,重测时放大的电路误差全算上(stress4.py 的 loudest);其余误差在 N1 值。审查时发现要这样比之后补的(设计 2026-12-22 17:50、18:05 PT 补充)。
 
     .venv/bin/python experiments/diag/remeasure_points.py --lines TC4W_abs2x4 --out results/stress/logs/aging3/between_TC4W_abs2x4.json
     .venv/bin/python experiments/diag/remeasure_points.py --merge            # 把各条线的结果并成 results/stress/aging/between.json
@@ -24,7 +24,7 @@ HOUR, DAY = 3600.0, 86400.0
 POINTS = {                                                          # 线:(倍数, 用的那一刻 = 刚测过增益时的上限)
     "TC4_abs2x4": [(1.5, HOUR)], "TC4_abs2r5x4": [(1.5, 2 * HOUR)],
     "TC4W_abs2x4": [(2.0, 30 * DAY)], "TC4W_abs2r5x4": [(2.0, 90 * DAY)],
-    "BR8W_abs2x4": [(1.2, 14 * DAY)],
+    "BR8W_abs2x4": [(1.2, 14 * DAY), (1.1, 14 * DAY)],                # 1.1 是 18:05 PT 补充加的
 }
 SETS = (("results/stress/aging3", 100, 10), ("results/stress/aging3_recheck", 760, 20))
 PARTS = Path("results/stress/logs/aging3")
