@@ -29,7 +29,7 @@ ALONE = ["prog_alone", "read_alone", "thr_alone", "state_alone", "offset_alone",
 READOUT = ["read_a8", "read_a7", "read_a6", "read_a5", "read_t7", "read_t5", "read_t4", "read_w", "hgain", "adcf", "adcu", "tree", "treen"]      # 输出头读出(2026-12-21 17:25 PT 补充)
 READOUT2 = ["adcm", "read_m7", "read_m6", "read_m5", "treep", "treeq"]     # 2026-12-22 01:45 PT 补充
 WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 128, 256)] \
-    + ["l32o", "l64o", "l64co", "l128co", "l256co"] + [f"{e}64{c}o" for e in ("drv", "clp", "end") for c in ("", "c")]      # 版图的线、驱动器和钳位(2026-12-22 14:40 PT 补充)
+    + ["l32o", "l64o", "l64co", "l128co", "l256co"] + [f"{e}64{c}o" for e in ("drv", "clp", "end") for c in ("", "c")] + ["end32o", "end32co"]      # 版图的线、驱动器和钳位(2026-12-22 14:40、2026-12-23 04:20 PT 补充)
 AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop",      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
          "pcmn", "hermn", "pcmfs", "pcmfi",                                 # 2026-12-22 05:30 PT 补充(温差的 rtmpgb 到 ptmpr 也是)
          "pcmfa", "pcmi20", "pcmi15", "pcmi12"]                             # 2026-12-22 10:10 PT 补充(温差的最后两条也是)

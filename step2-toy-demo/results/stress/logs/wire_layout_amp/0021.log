@@ -1,0 +1,12 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire_layout_recheck --scale all --lines BR8W_abs2x4 --seeds 0 --points l64co=3.0,l64co=5.0,l64co=10.0,l128co=1.0,l128co=1.5,l128co=2.0,end64co=100.0,end64co=200.0,end64co=500.0 --out results/stress/logs/wire_layout_amp/amp_recheck_BR8W_abs2x4_s0.json
+# gpu 7 start 2026-12-23 10:48:41
+BR8W_s0_abs2x4 l64co=3.0 掉 0.12 / 0.01 → 0.13 / 0.02 过 
+BR8W_s0_abs2x4 l64co=5.0 掉 0.19 / 0.15 → 0.20 / 0.16 过 
+BR8W_s0_abs2x4 l64co=10.0 掉 1.06 / 9.57 → 1.09 / 9.93 不过 
+BR8W_s0_abs2x4 l128co=1.0 掉 0.18 / 0.05 → 0.19 / 0.07 过 
+BR8W_s0_abs2x4 l128co=1.5 掉 0.32 / 0.67 → 0.33 / 0.68 过 
+BR8W_s0_abs2x4 l128co=2.0 掉 0.61 / 3.70 → 0.63 / 3.86 不过 
+BR8W_s0_abs2x4 end64co=100.0 掉 0.15 / 0.02 → 0.16 / 0.02 过 
+BR8W_s0_abs2x4 end64co=200.0 掉 0.25 / 0.45 → 0.28 / 0.58 过 
+BR8W_s0_abs2x4 end64co=500.0 掉 2.20 / 21.00 → 2.78 / 26.02 不过 
+# rc 0 end 2026-12-23 11:21:44

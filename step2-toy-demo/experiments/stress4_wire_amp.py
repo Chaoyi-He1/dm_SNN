@@ -23,13 +23,14 @@ KINDS = {
     "table6": ("results/stress/logs/aging3", [("report", "results/stress/wire", "芯片 100–109"), ("recheck", "results/stress/wire_open_recheck", "新芯片 720–739")],
                [("w32co", "32 见方"), ("w64co", "64 见方"), ("w128co", "128 见方"), ("w256co", "256 见方")]),
     "layout": ("results/stress/logs/wire_layout_amp", [("report", "results/stress/wire_layout", "芯片 100–109"), ("recheck", "results/stress/wire_layout_recheck", "新芯片 820–839")],
-               [("l64co", "64 见方,位线电阻"), ("l128co", "128 见方,位线电阻"), ("l256co", "256 见方,位线电阻"), ("end64co", "64 见方,驱动器和钳位"), ("drv64co", "64 见方,驱动器"), ("clp64co", "64 见方,钳位")]),
+               [("l64co", "64 见方,位线电阻"), ("l128co", "128 见方,位线电阻"), ("l256co", "256 见方,位线电阻"), ("end64co", "64 见方,驱动器和钳位"), ("drv64co", "64 见方,驱动器"), ("clp64co", "64 见方,钳位"), ("end32co", "32 见方,驱动器和钳位")]),
 }
 
 
 def collect(logs, tag):
+    """合并 logs/<tag>_*.json(tag 例如 amp_report)。"""
     out = {}
-    for f in sorted(Path(logs).glob(f"amp_{tag}_*.json")):
+    for f in sorted(Path(logs).glob(f"{tag}_*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         assert not out.keys() & d.keys(), f
         out.update(d)
@@ -71,7 +72,7 @@ def main(argv=None):
          "嵌入表没有输入的行断开,其余误差在 N1 值。\"原来\" = 只有信号变小,读噪声按变小后的输出的 1% 算;\"全放大\" = 每个输出的读噪声、它驱动的神经元的阈值失配、嵌入表后面比较器的失调都乘 1 / 斜率(校准的放大倍数)。",
          "只重算了原来的上限和上下各一档。掉幅是准确率 / 整句,百分点,以基准计,三个种子;粗体 = 判定变了。", ""]
     for tag, folder, chips in SETS:
-        amp = collect(logs, tag)
+        amp = collect(logs, f"amp_{tag}")
         Path(folder, "amp_scaled.json").write_text(json.dumps(amp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         R = load(folder)
         p += [f"## {chips}:上限(Ω),原来 → 全放大", "", "| 线 | " + " | ".join(t for _, t in TILES) + " |", "|" + "---|" * (1 + len(TILES))]
@@ -95,6 +96,14 @@ def main(argv=None):
             if any(c != "—" for c in cells):
                 p.append(f"| {name} | " + " | ".join(cells) + " |")
         p += ["", f"### {chips}:逐点", "", "| 线 | 切法 | Ω | 原来 | 全放大 |", "|---|---|---|---|---|", *detail, ""]
+    noise = collect(logs, "noise")          # 不校准的切法:只有读噪声按每个输出剩下几成放大(--scale read)
+    if noise:
+        Path(SETS[0][1], "noise_scaled.json").write_text(json.dumps(noise, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        p += ["## 不校准的切法:读噪声不随信号变小(芯片 100–109)", "", "只重算了上限和下一档(第一档就不过的只算第一档)。判定变了的点:", ""]
+        flips = [(k, r) for k, r in noise.items() if r["as_run"]["ref_meets"] != r["noise_scaled"]["ref_meets"]]
+        p += [f"- {k}:整句掉 {r['as_run']['ref_recall_drop_pt']:.2f} → {r['noise_scaled']['ref_recall_drop_pt']:.2f}" for k, r in flips] or ["- 没有"]
+        d = [r["noise_scaled"]["ref_recall_drop_pt"] - r["as_run"]["ref_recall_drop_pt"] for r in noise.values() if r["as_run"]["ref_recall_drop_pt"] < 5]
+        p += ["", f"共 {len(noise)} 个点;原来整句掉幅小于 5 的 {len(d)} 个点里,掉幅变了 {min(d):+.2f} 到 {max(d):+.2f} 个百分点。", ""]
     Path(SETS[0][1], "amp.md").write_text("\n".join(p), encoding="utf-8")
     print("\n".join(p))
 
