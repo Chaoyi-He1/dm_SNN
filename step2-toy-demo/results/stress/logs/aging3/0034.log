@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire --scale all --lines BR8_8k_abs2 --seeds 0 --points w32co=3.0,w32co=5.0,w32co=10.0,w64co=0.5,w64co=1.0,w64co=2.0,w128co=0.1,w128co=0.2,w128co=0.5,w256co=0.1,w256co=0.2,w256co=0.5 --out results/stress/logs/aging3/amp_report_BR8_8k_abs2_s0.json
+# gpu 5 start 2026-12-22 19:39:20
+BR8_s0_8k_abs2 w32co=3.0 掉 0.24 / 1.35 → 0.25 / 1.36 过 
+BR8_s0_8k_abs2 w32co=5.0 掉 0.32 / 1.85 → 0.30 / 1.93 过 
+BR8_s0_8k_abs2 w32co=10.0 掉 0.61 / 5.57 → 0.69 / 6.10 不过 
+BR8_s0_8k_abs2 w64co=0.5 掉 0.22 / 1.08 → 0.21 / 1.12 过 
+BR8_s0_8k_abs2 w64co=1.0 掉 0.27 / 1.52 → 0.27 / 1.64 过 
+BR8_s0_8k_abs2 w64co=2.0 掉 0.42 / 3.46 → 0.44 / 3.65 不过 
+BR8_s0_8k_abs2 w128co=0.1 掉 0.22 / 1.14 → 0.23 / 1.04 过 
+BR8_s0_8k_abs2 w128co=0.2 掉 0.25 / 1.22 → 0.25 / 1.35 过 
+BR8_s0_8k_abs2 w128co=0.5 掉 0.39 / 3.41 → 0.43 / 3.54 不过 
+BR8_s0_8k_abs2 w256co=0.1 掉 0.24 / 1.13 → 0.23 / 1.15 过 
+BR8_s0_8k_abs2 w256co=0.2 掉 0.22 / 1.39 → 0.24 / 1.59 过 
+BR8_s0_8k_abs2 w256co=0.5 掉 0.50 / 4.31 → 0.57 / 5.14 不过 
+# rc 0 end 2026-12-22 20:16:40
