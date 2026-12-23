@@ -321,6 +321,8 @@ def test_layout_wire_axes(cfg, sl):
     assert (e.r_wire, e.wire_row, e.tile, e.tile_cal, e.emb_open, e.wire_drive, e.wire_clamp) == (0.55, LAY_ROW, 64, True, True, 0.0, 0.0)
     e = AXES["end64o"][1](20.0)
     assert (e.r_wire, e.tile_cal, e.wire_drive, e.wire_clamp) == (LAY_BIT, False, 20.0, 20.0)
+    for a, cal in (("end32o", False), ("end32co", True)):
+        assert AXES[a][1](20.0) == ci.replace(AXES["end64o"][1](20.0), tile=32, tile_cal=cal)
     m, packed = _model("binres", cfg, sl)
     big = lambda **kw: ci.Int4CircuitLM(m, packed, ci.replace(ci.IDEAL, side=True, r_wire=50.0, tile=16, emb_open=True, **kw), seed=3)
     ideal, same = ci.Int4CircuitLM(m, packed, ci.Errors(side=True), seed=3), big()

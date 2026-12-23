@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire_layout --lines BR8W_abs2x4 --seeds 2 --points l32o=5.0,l32o=10.0,l64o=1.5,l64o=2.0,end64o=10.0,end64o=20.0,drv64o=20.0,drv64o=50.0,clp64o=20.0,clp64o=50.0,end32o=20.0,end32o=50.0 --out results/stress/logs/wire_layout_amp/noise_BR8W_abs2x4_s2.json
+# gpu 3 start 2026-12-23 13:11:35
+BR8W_s2_abs2x4 l32o=5.0 掉 0.02 / 0.27 → 0.04 / 0.23 过 
+BR8W_s2_abs2x4 l32o=10.0 掉 2.18 / 23.70 → 2.16 / 23.78 不过 
+BR8W_s2_abs2x4 l64o=1.5 掉 0.03 / 0.42 → 0.05 / 0.48 过 
+BR8W_s2_abs2x4 l64o=2.0 掉 0.29 / 3.56 → 0.30 / 3.49 不过 
+BR8W_s2_abs2x4 end64o=10.0 掉 0.04 / 0.16 → 0.03 / 0.18 过 
+BR8W_s2_abs2x4 end64o=20.0 掉 0.38 / 4.69 → 0.36 / 4.52 不过 
+BR8W_s2_abs2x4 drv64o=20.0 掉 0.03 / 0.20 → 0.02 / 0.23 过 
+BR8W_s2_abs2x4 drv64o=50.0 掉 1.94 / 21.71 → 1.95 / 21.62 不过 
+BR8W_s2_abs2x4 clp64o=20.0 掉 0.02 / 0.13 → 0.03 / 0.13 过 
+BR8W_s2_abs2x4 clp64o=50.0 掉 0.82 / 10.09 → 0.82 / 10.01 不过 
+BR8W_s2_abs2x4 end32o=20.0 掉 0.01 / 0.02 → 0.00 / 0.02 过 
+BR8W_s2_abs2x4 end32o=50.0 掉 0.57 / 6.59 → 0.56 / 6.80 不过 
+# rc 0 end 2026-12-23 14:02:25

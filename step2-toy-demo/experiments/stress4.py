@@ -23,7 +23,8 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是位线每个单元的电阻,行线固定是它的 0.21 倍(版图量出来的比例);
- drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω)。
+ drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω);
+ end32(c)o(2026-12-23 04:10 PT 补充)= 同 end64(c)o,小块 32 见方。
 """
 import argparse
 import json
@@ -132,7 +133,8 @@ def layout_wires(n, cal, ends=()):
 
 LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, layout_wires(n, cal)) for n, cal in ((32, False), (64, False), (64, True), (128, True), (256, True))},
           **{f"{a}64{'c' if cal else ''}o": (LAY_END, layout_wires(64, cal, k)) for a, k in (("drv", ("wire_drive",)), ("clp", ("wire_clamp",)), ("end", ("wire_drive", "wire_clamp")))
-             for cal in (False, True)}}
+             for cal in (False, True)},
+          **{f"end32{'c' if cal else ''}o": (LAY_END, layout_wires(32, cal, ("wire_drive", "wire_clamp"))) for cal in (False, True)}}
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
 FIXM = dict(adc_fs="fixed", adc_margin=0.2)

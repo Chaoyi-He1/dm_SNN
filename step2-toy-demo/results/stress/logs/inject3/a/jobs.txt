@@ -1,0 +1,12 @@
+bash run_stress4_inject2.sh more BR8W_s0_abs6x4 results/stress/train/BR8W_s0_abs6_x4_b64 results/stress/train/BR8W_s0_int4
+bash run_stress4_inject2.sh more TC4W_s0_abs6x4 results/stress/train/TC4W_s0_abs6_x4_b64 results/stress/train/TC4W_s0_int4
+bash run_stress4_inject2.sh more BR8W_s1_abs6x4 results/stress/train/BR8W_s1_abs6_x4_b64 results/stress/train/BR8W_s1_int4
+bash run_stress4_inject2.sh more TC4W_s1_abs6x4 results/stress/train/TC4W_s1_abs6_x4_b64 results/stress/train/TC4W_s1_int4
+bash run_stress4_inject2.sh more BR8W_s2_abs6x4 results/stress/train/BR8W_s2_abs6_x4_b64 results/stress/train/BR8W_s2_int4
+bash run_stress4_inject2.sh more TC4W_s2_abs6x4 results/stress/train/TC4W_s2_abs6_x4_b64 results/stress/train/TC4W_s2_int4
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs4r5x4 --run results/stress/train/TC4W_s0_abs4r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes l32o,l64o,l64co,l128co,end64co,end64o,drv64co,clp64co,drv64o,clp64o,end32o,end32co,l256co --out results/stress/wire_layout
+.venv/bin/python experiments/stress4.py --name TC4W_s0_abs4r5x4 --run results/stress/train/TC4W_s0_abs4r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes l32o,l64o,l64co,l128co,end64co,end32o --chips 20 --chip-seed 820 --no-alone --out results/stress/wire_layout_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs4r5x4 --run results/stress/train/TC4W_s1_abs4r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes l32o,l64o,l64co,l128co,end64co,end64o,drv64co,clp64co,drv64o,clp64o,end32o,end32co,l256co --out results/stress/wire_layout
+.venv/bin/python experiments/stress4.py --name TC4W_s1_abs4r5x4 --run results/stress/train/TC4W_s1_abs4r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --axes l32o,l64o,l64co,l128co,end64co,end32o --chips 20 --chip-seed 820 --no-alone --out results/stress/wire_layout_recheck
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs4r5x4 --run results/stress/train/TC4W_s2_abs4r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes l32o,l64o,l64co,l128co,end64co,end64o,drv64co,clp64co,drv64o,clp64o,end32o,end32co,l256co --out results/stress/wire_layout
+.venv/bin/python experiments/stress4.py --name TC4W_s2_abs4r5x4 --run results/stress/train/TC4W_s2_abs4r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes l32o,l64o,l64co,l128co,end64co,end32o --chips 20 --chip-seed 820 --no-alone --out results/stress/wire_layout_recheck

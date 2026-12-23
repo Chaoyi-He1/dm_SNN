@@ -21,7 +21,7 @@ fin() { rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; [ $rc = 0 ] || ex
 more() {                                                       # 三组:导线电阻、输出头读出、漂移和温度,各有报告用和复核芯片
   ev --axes w32co,w64o,w64co,w128co,w256co --out $S/wire
   ev --axes adcm,read_m6,read_m5,wta,treeq,hgain --out $S/readout2
-  ev --axes pcmfa,pcmi20,pcmi15,pcmi12,hermf,cmo,cmoz,cmop,rtmp,rtmpb,rtmpx,rtmpr,rtmprb,rtmprx,ptmp,ptmpr,state --out $S/aging3
+  ev --axes pcmfa,pcmi20,pcmi15,pcmi12,hermf,cmo,cmoz,cmop,rtmp,rtmpb,rtmpx,rtmpr,rtmprb,rtmprx,ptmp,ptmpr,hold --out $S/aging3   # 2026-12-23 06:16 PT 以前这里误写成 state,hold 由 run_stress4_hold.sh 补测
   fin
   ev --axes w64co,w128co,w256co --chips 20 --chip-seed 720 --no-alone --out $S/wire_open_recheck
   ev --axes adcm,read_m6,wta --chips 20 --chip-seed 780 --no-alone --out $S/readout2_recheck

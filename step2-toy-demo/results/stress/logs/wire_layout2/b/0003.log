@@ -1,0 +1,12 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire_layout --lines BR8_8k_abs2 --seeds 1 --points l32o=1.0,l32o=1.5,l64o=0.35,l64o=0.55,end64o=1.0,drv64o=1.0,clp64o=1.0,end32o=5.0,end32o=10.0 --out results/stress/logs/wire_layout_amp/noise_BR8_8k_abs2_s1.json
+# gpu 3 start 2026-12-23 13:11:19
+BR8_s1_8k_abs2 l32o=1.0 掉 0.09 / 1.41 → 0.10 / 1.38 过 
+BR8_s1_8k_abs2 l32o=1.5 掉 0.14 / 1.83 → 0.12 / 1.84 过 
+BR8_s1_8k_abs2 l64o=0.35 掉 0.12 / 1.56 → 0.12 / 1.63 过 
+BR8_s1_8k_abs2 l64o=0.55 掉 0.21 / 2.58 → 0.21 / 2.61 不过 
+BR8_s1_8k_abs2 end64o=1.0 掉 0.26 / 2.99 → 0.27 / 3.15 不过 
+BR8_s1_8k_abs2 drv64o=1.0 掉 0.20 / 2.74 → 0.23 / 2.84 不过 
+BR8_s1_8k_abs2 clp64o=1.0 掉 0.21 / 2.89 → 0.23 / 2.77 不过 
+BR8_s1_8k_abs2 end32o=5.0 掉 0.10 / 1.69 → 0.11 / 1.74 过 
+BR8_s1_8k_abs2 end32o=10.0 掉 0.22 / 2.52 → 0.20 / 2.68 不过 
+# rc 0 end 2026-12-23 13:45:34
