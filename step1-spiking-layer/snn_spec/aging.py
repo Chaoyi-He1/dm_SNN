@@ -14,10 +14,11 @@ RRAM_ALPHA_B = ((10.2, -0.51), (23.0, -0.24), (35.8, -0.078), (48.6, -0.018), (6
 RRAM_ALPHA_SD = ((16.0, 0.05), (20.0, 0.06), (23.5, 0.11), (27.5, 0.09), (33.0, 0.15), (39.0, 0.14), (48.0, 0.09))
 # PCM 导通的激活能(eV)随编程后的 g(按图里最高一级 13.7 µS 归一),Syed 等 2025 图 8a,从图上量(33 → 70 °C)
 PCM_EA = ((0.01, 0.20), (0.048, 0.112), (0.15, 0.060), (0.255, 0.042), (0.36, 0.035))
-# 两块公开的 PCM 芯片(AIHWKit 的 PCMLikeNoiseModel、HermesNoiseModel 一个器件):(t0, t_read),秒
-PCM_T = {"pcm": (20.0, 250e-9), "hermes": (200.0, 512e-9)}
-KINDS = ("pcm", "pcm_mean", "pcm_full", "hermes", "hermes_mean", "hermes_full", "cmo", "cmo_off", "rram_t", "rram_t_b", "rram_t_x", "pcm_t")
-STATIC = ("pcm_mean", "hermes_mean", "pcm_t")       # 没有随机数的
+# 两块公开的 PCM 芯片(AIHWKit 的 PCMLikeNoiseModel、HermesNoiseModel):(t0, t_read),秒。hermes = 每个极性一个器件的拟合,
+# hermes2 = 每个极性两个器件并联、一起编程的拟合(num_devices = 2;每个权重 4 个器件,和 2 对器件一样多)
+PCM_T = {"pcm": (20.0, 250e-9), "hermes": (200.0, 512e-9), "hermes2": (300.0, 512e-9)}
+KINDS = ("pcm", "pcm_mean", "pcm_full", "hermes", "hermes_mean", "hermes_full", "hermes2", "hermes2_mean", "hermes2_full", "cmo", "cmo_off", "rram_t", "rram_t_b", "rram_t_x", "pcm_t")
+STATIC = ("pcm_mean", "hermes_mean", "hermes2_mean", "pcm_t")       # 没有随机数的
 
 
 def interp(x, pts):
@@ -34,7 +35,10 @@ def drift_exponent(chip, g):
     if chip == "pcm":
         return (-0.0155 * ln + 0.0244).clamp(0.049, 0.1), (-0.0125 * ln - 0.0059).clamp(0.008, 0.045)
     mu = torch.where(g < 0.0945, (-0.0387 * ln - 0.0182).clamp(0.072, 0.13), -0.0436 * g ** 2 - 0.0126 * g + 0.0736)
-    sd = torch.where(g < 0.3039, (-0.0120 * ln - 0.0023).clamp(0.0124, 0.04), -0.0165 * g ** 2 + 0.0116 * g + 0.0104)
+    if chip == "hermes2":
+        sd = torch.where(g < 0.3055, (-0.0117 * ln - 0.0057).clamp(0.0091, 0.04), -0.0118 * g ** 2 + 0.0093 * g + 0.0073)
+    else:
+        sd = torch.where(g < 0.3039, (-0.0120 * ln - 0.0023).clamp(0.0124, 0.04), -0.0165 * g ** 2 + 0.0116 * g + 0.0104)
     return mu, sd
 
 
@@ -43,12 +47,14 @@ def flicker(chip, g):
     if chip == "pcm":
         return (0.0088 / (g ** 0.65).clamp(min=1e-3)).clamp(max=0.2)
     ln = g.clamp(min=1e-7).log()
+    if chip == "hermes2":
+        return torch.where(g < 0.16, (-0.0117 * ln - 0.0069).clamp(0.015, 0.04), 0.0069 * g ** 3 - 0.0280 * g ** 2 + 0.0211 * g + 0.0123)
     return torch.where(g < 0.1591, (-0.0078 * ln + 0.0038).clamp(0.0179, 0.04), 0.0664 * g ** 3 - 0.1352 * g ** 2 + 0.0768 * g + 0.0088)
 
 
 def aged(g_prog, g_target, kind, x, noise, noise2=None):
     """g_prog:编程后的电导,g_target:目标电导,都以 G_on 为 1;noise、noise2:每个器件各一个标准高斯(同形状)。返回变化后的电导。
-    kind(x = 编程结束后的秒数):"pcm"、"hermes" 两块 PCM 芯片的漂移;"…_mean" 器件间没有差异;"…_full" 再加每个器件的 1/f 噪声(noise2,编程刚结束时就有);
+    kind(x = 编程结束后的秒数):"pcm"、"hermes"、"hermes2" 三组 PCM 芯片参数的漂移;"…_mean" 器件间没有差异;"…_full" 再加每个器件的 1/f 噪声(noise2,编程刚结束时就有);
     "cmo" CMO/HfOx 的 RRAM;"cmo_off" 同,但目标是 G_off 的器件不整体移。
     kind(x = 比校准时高多少 K):"rram_t" HfOx,"rram_t_b" 换同一论文另一张图的系数,"rram_t_x" 目标是 G_off 的器件每 K 涨 3%,"pcm_t" PCM。"""
     if kind not in KINDS:

@@ -550,4 +550,64 @@ def test_aging_in_the_circuit(cfg, sl):
     drift = CrossbarModel(codes, **kw, age=("cmo", 3600.0)).W_eff - codes - prog
     assert abs(torch.corrcoef(torch.stack((prog.flatten(), drift.flatten())))[0, 1]) < 0.25 and drift.std() > 0.05                 # 截在 0 以上带来一点相关
     with pytest.raises(ValueError):
-        chip(age="pcm", age_x=1.0, pairs=2)
+        chip(age="pcm", age_x=1.0, pairs=2, tile=64, tile_cal=True)
+
+
+def test_pairs_age_independently(cfg, sl):
+    """每个器件各自编程、各自漂移,k 对取平均,增益按平均之后的定;pairs = 1 不变,不漂时等于原来的 pairs。"""
+    from snn_spec.aging import aged
+    from snn_spec.circuit import AGE_SEED, G_OFF_RATIO, program_pair
+    n = torch.randint(-7, 8, (40, 50)).float()
+    kw = dict(step=1.0, n_full=7, prog="hermes", sigma_g=1.0, seed=11)
+    xb = lambda **k: CrossbarModel(n, **kw, **k).W_eff
+    assert torch.equal(xb(age=("hermes_full", 3600.0), age_comp="fit"), xb(age=("hermes_full", 3600.0), age_comp="fit", pairs=1))
+    assert torch.allclose(xb(pairs=3), xb(pairs=3, age=("pcm", 0.0)), atol=1e-5)
+    # 另写一遍:两对器件,编程误差从同一个发生器依次抽,漂移的随机数从另一个依次抽
+    gen, drift = torch.Generator().manual_seed(11), torch.Generator().manual_seed(11 + AGE_SEED)
+    g_off = 7 * G_OFF_RATIO
+    g_on, total = 7 + g_off, 0
+    made = [program_pair(n, 7.0, 1.0, "hermes", gen=gen, split=True) for _ in range(2)]
+    for g in made:
+        for sign, x in ((1, g[0]), (-1, g[1])):
+            a, b = torch.randn(n.shape, generator=drift), torch.randn(n.shape, generator=drift)
+            total = total + sign * aged(x / g_on, ((sign * n).clamp(min=0) + g_off) / g_on, "hermes_full", 86400.0, a, b) * g_on / 2
+    want = total * (n * n).sum() / (total * n).sum()
+    assert torch.allclose(xb(pairs=2, age=("hermes_full", 86400.0), age_comp="fit"), want, atol=1e-4)
+    # 器件之间独立的部分按 1/√k 变小;所有器件一样的部分(不同电导漂得不一样)不变
+    big = torch.randint(-7, 8, (300, 300)).float()
+    res = lambda k, kind: (CrossbarModel(big, **{**kw, "sigma_g": 0.0}, pairs=k, age=(kind, 86400.0), age_comp="fit").W_eff - big)
+    common = res(1, "hermes_mean")
+    assert torch.allclose(common, res(4, "hermes_mean"), atol=1e-4)
+    assert (res(4, "hermes") - common).std() / (res(1, "hermes") - common).std() == pytest.approx(0.5, abs=0.03)
+    m, packed = _model("ternres", cfg, sl)
+    one, two = (ci.Int4CircuitLM(m, packed, ci.replace(ci.N1, pairs=k, age="hermes_full", age_x=3600.0, age_comp="fit", prog="hermes", sigma_g=1.0), seed=3) for k in (1, 2))
+    ideal = ci.Int4CircuitLM(m, packed, ci.IDEAL, seed=3)
+    err = lambda c: (c.head_xb.W_eff - ideal.head_xb.W_eff).std() + (c.emb_xb.W_eff - ideal.emb_xb.W_eff).std()
+    assert err(two) < 0.85 * err(one)
+
+
+def test_two_device_hermes_fit():
+    """每个极性两个器件的 HERMES 参数:和 AIHWKit HermesNoiseModel(num_devices = 2) 的式子逐点比(系数照抄源码);轴只差写明的那几项。"""
+    import math
+    from dataclasses import asdict
+    from experiments.stress4 import stress_jobs
+    from snn_spec.aging import PCM_T, drift_exponent, flicker
+    from snn_spec.circuit import PROG_CURVES
+    assert PCM_T["hermes2"] == (300.0, 512e-9)
+    for g in (0.01, 0.05, 0.12, 0.2, 0.35, 0.7, 1.0):
+        mu, sd = (v.item() for v in drift_exponent("hermes2", torch.tensor([g])))
+        assert mu == pytest.approx(min(max(-0.0387 * math.log(g) - 0.0182, 0.072), 0.13) if g < 0.0945 else -0.0436 * g * g - 0.0126 * g + 0.0736, rel=1e-4)
+        assert sd == pytest.approx(min(max(-0.0117 * math.log(g) - 0.0057, 0.0091), 0.04) if g < 0.3055 else -0.0118 * g * g + 0.0093 * g + 0.0073, rel=1e-4)
+        want = min(max(-0.0117 * math.log(g) - 0.0069, 0.015), 0.04) if g < 0.16 else 0.0069 * g ** 3 - 0.0280 * g ** 2 + 0.0211 * g + 0.0123
+        assert flicker("hermes2", torch.tensor([g])).item() == pytest.approx(want, rel=1e-4)
+    c, ref = PROG_CURVES["hermes2"]
+    assert (c, ref) == ((0.16603222, 4.71806468, -8.48101252, 4.68961419), 20.7)
+    j = stress_jobs()
+    diff = lambda a, b: {k for k, v in asdict(j[a][2]).items() if v != asdict(j[b][2])[k]}
+    assert diff("hermfa=0.0", "hermf=0.0") == set() and diff("hermfa=3600.0", "hermf=3600.0") == {"read_noise", "thr_sigma", "offset"}
+    assert diff("herm2fa=3600.0", "hermfa=3600.0") == {"age", "prog", "read_noise", "thr_sigma", "offset"}                 # t0 不同,放大的倍数也不同
+    e, n1 = j["herm2fa=86400.0"][2], ci.N1
+    assert e.offset / n1.offset == pytest.approx(e.read_noise / n1.read_noise) == pytest.approx(e.thr_sigma / n1.thr_sigma) == pytest.approx((86700.0 / 300.0) ** 0.04)
+    assert (e.age, e.prog, e.sigma_g, e.age_comp, e.age_cal) == ("hermes2_full", "hermes2", 1.0, "fit", None)
+    for a in ("herm", "herm2"):
+        assert diff(f"{a}i20=3600.0", f"{a}fa=3600.0") == {"age_x", "age_cal"} and (j[f"{a}i20=3600.0"][2].age_x, j[f"{a}i20=3600.0"][2].age_cal) == (7200.0, 3600.0)
