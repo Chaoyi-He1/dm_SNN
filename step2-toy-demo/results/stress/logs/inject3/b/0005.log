@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire --scale all --lines TC4W_abs6x4 --seeds 2 --points w32co=5.0,w32co=10.0,w64co=5.0,w64co=10.0,w128co=2.0,w128co=3.0,w128co=5.0,w256co=0.2,w256co=0.5,w256co=1.0 --out results/stress/logs/inject2_amp/amp_report_TC4W_abs6x4_s2.json
+# gpu 5 start 2026-12-23 18:24:18
+TC4W_s2_abs6x4 w32co=5.0 掉 -0.01 / -0.05 → 0.04 / -0.06 过 
+TC4W_s2_abs6x4 w32co=10.0 掉 0.03 / -0.06 → 0.04 / -0.06 过 
+TC4W_s2_abs6x4 w64co=5.0 掉 0.03 / -0.04 → 0.02 / -0.04 过 
+TC4W_s2_abs6x4 w64co=10.0 掉 0.12 / 0.42 → 0.18 / 0.54 过 
+TC4W_s2_abs6x4 w128co=2.0 掉 0.08 / 0.07 → 0.13 / 0.10 过 
+TC4W_s2_abs6x4 w128co=3.0 掉 0.23 / 1.19 → 0.33 / 1.64 过 
+TC4W_s2_abs6x4 w128co=5.0 掉 2.00 / 21.39 → 2.67 / 26.67 不过 
+TC4W_s2_abs6x4 w256co=0.2 掉 -0.01 / -0.05 → -0.01 / -0.04 过 
+TC4W_s2_abs6x4 w256co=0.5 掉 0.06 / 0.06 → 0.12 / 0.10 过 
+TC4W_s2_abs6x4 w256co=1.0 掉 0.72 / 7.27 → 0.95 / 9.05 不过 
+# rc 0 end 2026-12-23 18:45:50
