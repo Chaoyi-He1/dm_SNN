@@ -77,9 +77,10 @@ def main(argv=None):
     p = ["# 导线电阻,带校准:电路误差跟着放大之后(experiments/stress4_wire_amp.py 生成)", "",
          "嵌入表没有输入的行断开,其余误差在 N1 值。\"原来\" = 只有信号变小,读噪声按变小后的输出的 1% 算;\"全放大\" = 每个输出的读噪声、它驱动的神经元的阈值失配、嵌入表后面比较器的失调都乘 1 / 斜率(校准的放大倍数)。",
          "只重算了原来的上限和上下各一档。掉幅是准确率 / 整句,百分点,以基准计,三个种子;粗体 = 判定变了。", ""]
+    out = {}
     for tag, folder, chips in SETS:
         amp = collect(logs, f"amp_{tag}")
-        Path(folder, f"amp_scaled{tail}.json").write_text(json.dumps(amp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        out[Path(folder, f"amp_scaled{tail}.json")] = amp
         R = load(folder)
         p += [f"## {chips}:上限(Ω),原来 → 全放大", "", "| 线 | " + " | ".join(t for _, t in TILES) + " |", "|" + "---|" * (1 + len(TILES))]
         detail = []
@@ -91,6 +92,9 @@ def main(argv=None):
                     cells.append("—")
                     continue
                 was, (now, low) = limit(R[line], a)[0], amp_limit(c)
+                v = [x for x in axis_values(a) if f"{a}={x}" in R[line][0]["rows"]]
+                i = -1 if was is None else v.index(was)
+                assert all(len(c.get(float(x), [])) == 3 for x in v[max(i, 0):i + 2]), f"上限和下一档的重算没有齐:{line} {a}"
                 assert amp_limit(c, "as_run")[0] == was, (line, a)
                 last = axis_values(a)[-1]
                 top = lambda v: f"<{axis_values(a)[0]:g}" if v is None else f"{'≥' if v == last else ''}{v:g}"
@@ -104,12 +108,14 @@ def main(argv=None):
         p += ["", f"### {chips}:逐点", "", "| 线 | 切法 | Ω | 原来 | 全放大 |", "|---|---|---|---|---|", *detail, ""]
     noise = collect(logs, "noise")          # 不校准的切法:只有读噪声按每个输出剩下几成放大(--scale read)
     if noise:
-        Path(SETS[0][1], "noise_scaled.json").write_text(json.dumps(noise, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        out[Path(SETS[0][1], "noise_scaled.json")] = noise
         p += ["## 不校准的切法:读噪声不随信号变小(芯片 100–109)", "", "只重算了上限和下一档(第一档就不过的只算第一档)。判定变了的点:", ""]
         flips = [(k, r) for k, r in noise.items() if r["as_run"]["ref_meets"] != r["noise_scaled"]["ref_meets"]]
         p += [f"- {k}:整句掉 {r['as_run']['ref_recall_drop_pt']:.2f} → {r['noise_scaled']['ref_recall_drop_pt']:.2f}" for k, r in flips] or ["- 没有"]
         d = [r["noise_scaled"]["ref_recall_drop_pt"] - r["as_run"]["ref_recall_drop_pt"] for r in noise.values() if r["as_run"]["ref_recall_drop_pt"] < 5]
         p += ["", f"共 {len(noise)} 个点;原来整句掉幅小于 5 的 {len(d)} 个点里,掉幅变了 {min(d):+.2f} 到 {max(d):+.2f} 个百分点。", ""]
+    for f, d in out.items():                 # 全部齐了才写,免得把没跑完的数写进去
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     Path(SETS[0][1], f"amp{tail}.md").write_text("\n".join(p), encoding="utf-8")
     print("\n".join(p))
 
