@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire_layout --lines TC4_abs2x4 --seeds 0 --points l32o=5.0,l32o=10.0,l64o=1.5,l64o=2.0,end64o=10.0,end64o=20.0,drv64o=20.0,drv64o=50.0,clp64o=20.0,clp64o=50.0,end32o=20.0,end32o=50.0 --out results/stress/logs/wire_layout_amp/noise_TC4_abs2x4_s0.json
+# gpu 5 start 2026-12-23 13:11:39
+TC4_s0_abs2x4 l32o=5.0 掉 0.01 / -0.61 → 0.04 / -0.57 过 
+TC4_s0_abs2x4 l32o=10.0 掉 1.14 / 11.62 → 1.11 / 11.84 不过 
+TC4_s0_abs2x4 l64o=1.5 掉 0.03 / -0.15 → 0.02 / -0.15 过 
+TC4_s0_abs2x4 l64o=2.0 掉 0.26 / 2.51 → 0.26 / 2.47 不过 
+TC4_s0_abs2x4 end64o=10.0 掉 -0.04 / -0.66 → -0.02 / -0.73 过 
+TC4_s0_abs2x4 end64o=20.0 掉 0.24 / 2.62 → 0.25 / 2.74 不过 
+TC4_s0_abs2x4 drv64o=20.0 掉 -0.01 / -0.63 → -0.03 / -0.63 过 
+TC4_s0_abs2x4 drv64o=50.0 掉 1.50 / 16.76 → 1.53 / 16.64 不过 
+TC4_s0_abs2x4 clp64o=20.0 掉 -0.05 / -0.77 → -0.03 / -0.65 过 
+TC4_s0_abs2x4 clp64o=50.0 掉 0.57 / 6.07 → 0.60 / 6.02 不过 
+TC4_s0_abs2x4 end32o=20.0 掉 -0.08 / -1.18 → -0.08 / -1.09 过 
+TC4_s0_abs2x4 end32o=50.0 掉 0.33 / 3.55 → 0.35 / 3.40 不过 
+# rc 0 end 2026-12-23 13:55:00

@@ -1,0 +1,23 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes l32o,end32o --chips 20 --chip-seed 820 --no-alone --out results/stress/wire_layout_recheck
+# gpu 4 start 2026-12-23 12:24:54
+TC4W_s2_abs2_x4_b64 l32o=0.1: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=0.2: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=0.35: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=0.55: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=0.85: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=1.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=1.5: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=2.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=3.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 l32o=5.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s2_abs2_x4_b64 l32o=10.0: acc 0.8423 整句 0.988 | 以基准计掉 0.15 / 1.2 过
+TC4W_s2_abs2_x4_b64 end32o=1.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=2.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=5.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=10.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=20.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=50.0: acc 0.8441 整句 0.997 | 以基准计掉 -0.03 / 0.2 过
+TC4W_s2_abs2_x4_b64 end32o=100.0: acc 0.8208 整句 0.753 | 以基准计掉 2.30 / 24.6 不过
+TC4W_s2_abs2_x4_b64 end32o=200.0: acc 0.4249 整句 0.016 | 以基准计掉 41.89 / 98.3 不过
+TC4W_s2_abs2_x4_b64 end32o=500.0: acc 0.2415 整句 0.005 | 以基准计掉 60.23 / 99.5 不过
+# rc 0 end 2026-12-23 12:52:09

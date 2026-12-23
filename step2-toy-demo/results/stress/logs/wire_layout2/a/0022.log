@@ -1,0 +1,23 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --axes l32o,end32o --chips 20 --chip-seed 820 --no-alone --out results/stress/wire_layout_recheck
+# gpu 6 start 2026-12-23 12:12:18
+BR8W_s1_abs2_x4_b64 l32o=0.1: acc 0.8446 整句 1.000 | 以基准计掉 -0.04 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=0.2: acc 0.8445 整句 1.000 | 以基准计掉 -0.04 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=0.35: acc 0.8444 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=0.55: acc 0.8445 整句 1.000 | 以基准计掉 -0.04 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=0.85: acc 0.8444 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=1.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=1.5: acc 0.8447 整句 1.000 | 以基准计掉 -0.05 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=2.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=3.0: acc 0.8442 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 l32o=5.0: acc 0.8442 整句 0.998 | 以基准计掉 -0.00 / 0.2 过
+BR8W_s1_abs2_x4_b64 l32o=10.0: acc 0.8240 整句 0.783 | 以基准计掉 2.02 / 21.7 不过
+BR8W_s1_abs2_x4_b64 end32o=1.0: acc 0.8445 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 end32o=2.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 end32o=5.0: acc 0.8446 整句 1.000 | 以基准计掉 -0.04 / 0.0 过
+BR8W_s1_abs2_x4_b64 end32o=10.0: acc 0.8445 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 end32o=20.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 end32o=50.0: acc 0.8396 整句 0.947 | 以基准计掉 0.45 / 5.3 不过
+BR8W_s1_abs2_x4_b64 end32o=100.0: acc 0.6871 整句 0.161 | 以基准计掉 15.70 / 83.9 不过
+BR8W_s1_abs2_x4_b64 end32o=200.0: acc 0.3524 整句 0.009 | 以基准计掉 49.18 / 99.1 不过
+BR8W_s1_abs2_x4_b64 end32o=500.0: acc 0.2360 整句 0.005 | 以基准计掉 60.82 / 99.5 不过
+# rc 0 end 2026-12-23 12:39:57

@@ -1,0 +1,39 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes end32o,end32co --out results/stress/wire_layout
+# gpu 3 start 2026-12-23 12:11:56
+TC4W_s2_abs2_x4_b64 end32o=1.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o_alone=1.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=2.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o_alone=2.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=5.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o_alone=5.0: acc 0.8447 整句 1.000 | 以基准计掉 -0.09 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=10.0: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o_alone=10.0: acc 0.8450 整句 1.000 | 以基准计掉 -0.12 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=20.0: acc 0.8448 整句 1.000 | 以基准计掉 -0.10 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o_alone=20.0: acc 0.8447 整句 1.000 | 以基准计掉 -0.09 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32o=50.0: acc 0.8439 整句 0.997 | 以基准计掉 -0.01 / 0.2 过
+TC4W_s2_abs2_x4_b64 end32o_alone=50.0: acc 0.8445 整句 0.999 | 以基准计掉 -0.07 / 0.1 过
+TC4W_s2_abs2_x4_b64 end32o=100.0: acc 0.8212 整句 0.752 | 以基准计掉 2.26 / 24.8 不过
+TC4W_s2_abs2_x4_b64 end32o_alone=100.0: acc 0.8350 整句 0.892 | 以基准计掉 0.88 / 10.7 不过
+TC4W_s2_abs2_x4_b64 end32o=200.0: acc 0.4261 整句 0.016 | 以基准计掉 41.77 / 98.3 不过
+TC4W_s2_abs2_x4_b64 end32o_alone=200.0: acc 0.4455 整句 0.019 | 以基准计掉 39.83 / 98.0 不过
+TC4W_s2_abs2_x4_b64 end32o=500.0: acc 0.2417 整句 0.005 | 以基准计掉 60.21 / 99.5 不过
+TC4W_s2_abs2_x4_b64 end32o_alone=500.0: acc 0.2389 整句 0.005 | 以基准计掉 60.49 / 99.5 不过
+TC4W_s2_abs2_x4_b64 end32co=1.0: acc 0.8446 整句 1.000 | 以基准计掉 -0.08 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=1.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=2.0: acc 0.8446 整句 1.000 | 以基准计掉 -0.08 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=2.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=5.0: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=5.0: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=10.0: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=10.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=20.0: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=20.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=50.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=50.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=100.0: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=100.0: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=200.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co_alone=200.0: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 end32co=500.0: acc 0.8438 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s2_abs2_x4_b64 end32co_alone=500.0: acc 0.8441 整句 0.999 | 以基准计掉 -0.03 / 0.0 过
+# rc 0 end 2026-12-23 12:26:14
