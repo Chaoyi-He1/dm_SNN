@@ -403,6 +403,8 @@ class CrossbarModel:
                 k = int(pairs)
                 if k != 1 and (r_wire or tile_cal):
                     raise ValueError("线电阻和增益校准目前只支持 pairs = 1")
+                if age and stuck:
+                    raise ValueError("漂移和温度目前不能和坏点一起用:坏点和补偿它的器件,目标电导不是名义的")
                 n = W / step
                 if sigma_g or stuck:
                     made = [program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp, split=True) for _ in range(k)]

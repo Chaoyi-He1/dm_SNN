@@ -551,6 +551,8 @@ def test_aging_in_the_circuit(cfg, sl):
     assert abs(torch.corrcoef(torch.stack((prog.flatten(), drift.flatten())))[0, 1]) < 0.25 and drift.std() > 0.05                 # 截在 0 以上带来一点相关
     with pytest.raises(ValueError):
         chip(age="pcm", age_x=1.0, pairs=2, tile=64, tile_cal=True)
+    with pytest.raises(ValueError):
+        chip(age="pcm", age_x=1.0, stuck=0.001)
 
 
 def test_pairs_age_independently(cfg, sl):
