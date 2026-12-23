@@ -1,7 +1,7 @@
 """导线电阻带校准的切法:校准把变小的信号放大,读噪声、阈值失配、比较器的失调也跟着放大之后的上限(设计 2026-12-22 10:10 PT 补充第 4 条)。
 
     .venv/bin/python experiments/stress4_wire_amp.py                    # 表 6 的切法
-    .venv/bin/python experiments/stress4_wire_amp.py --kind inject2     # 表 6 的切法,加宽、注入 4%(和 4% + 读噪声 5%)的三条线(同日 14:10 PT 补充第 4 条),写 amp_inject.md、amp_scaled_inject.json
+    .venv/bin/python experiments/stress4_wire_amp.py --kind inject2     # 表 6 的切法,加宽、注入 4%、6% 和 4% + 读噪声 5% 的五条线(同日 14:10、次日 04:45 PT 补充),写 amp_inject.md、amp_scaled_inject.json
     .venv/bin/python experiments/stress4_wire_amp.py --kind layout      # 版图量出来的线、驱动器和钳位的电阻(设计 2026-12-22 14:40、15:10 PT 补充)
 
 把 logs 里 amp_<批>_<线>_s<种子>.json(experiments/diag/wire_noise.py --scale all)合成 wire/amp_scaled.json(芯片 100–109)和 wire_open_recheck/amp_scaled.json(720–739),
@@ -20,7 +20,8 @@ sys.path.insert(0, str(STEP2))
 from experiments.stress4_readout_tables import NAMES               # noqa: E402
 from experiments.stress4_tables import axis_values, limit, load                 # noqa: E402
 
-INJECT = {"BR8W_abs4x4": "二值加宽,注入 4%", "TC4W_abs4x4": "三值加宽,注入 4%", "TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%"}
+INJECT = {"BR8W_abs4x4": "二值加宽,注入 4%", "BR8W_abs6x4": "二值加宽,注入 6%", "TC4W_abs4x4": "三值加宽,注入 4%", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%"}
+LAYOUT = {**NAMES, "TC4W_abs4r5x4": INJECT["TC4W_abs4r5x4"]}          # 版图的导线:6 条主要的线和后来推荐的这条(2026-12-23 04:45 PT 补充)
 KINDS = {
     "table6": ("results/stress/logs/aging3", [("report", "results/stress/wire", "芯片 100–109"), ("recheck", "results/stress/wire_open_recheck", "新芯片 720–739")],
                [("w32co", "32 见方"), ("w64co", "64 见方"), ("w128co", "128 见方"), ("w256co", "256 见方")]),
@@ -72,7 +73,7 @@ def main(argv=None):
     ap.add_argument("--logs", default=None)
     args = ap.parse_args(argv)
     logs, SETS, TILES = KINDS[args.kind]
-    logs, lines, tail = args.logs or logs, INJECT if args.kind == "inject2" else NAMES, "_inject" if args.kind == "inject2" else ""
+    logs, lines, tail = args.logs or logs, {"inject2": INJECT, "layout": LAYOUT}.get(args.kind, NAMES), "_inject" if args.kind == "inject2" else ""
     p = ["# 导线电阻,带校准:电路误差跟着放大之后(experiments/stress4_wire_amp.py 生成)", "",
          "嵌入表没有输入的行断开,其余误差在 N1 值。\"原来\" = 只有信号变小,读噪声按变小后的输出的 1% 算;\"全放大\" = 每个输出的读噪声、它驱动的神经元的阈值失配、嵌入表后面比较器的失调都乘 1 / 斜率(校准的放大倍数)。",
          "只重算了原来的上限和上下各一档。掉幅是准确率 / 整句,百分点,以基准计,三个种子;粗体 = 判定变了。", ""]

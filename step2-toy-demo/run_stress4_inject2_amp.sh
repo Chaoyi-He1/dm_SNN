@@ -9,11 +9,11 @@ LOGS=results/stress/logs/inject2_amp; mkdir -p $LOGS
 J=$LOGS/jobs.txt
 [ -f $J ] || .venv/bin/python - > $J <<'PYEOF' || { rm -f $J; exit 1; }
 from experiments.stress4_tables import axis_values, limit, load
-from experiments.stress4_wire_amp import INJECT, KINDS
+from experiments.stress4_wire_amp import KINDS
 logs, sets, axes = KINDS["inject2"]
 for tag, folder, _ in sets:
     R = load(folder)
-    for name in INJECT:
+    for name in ("BR8W_abs4x4", "TC4W_abs4x4", "TC4W_abs4r5x4"):
         pts = []
         for a, _ in axes:
             v = [x for x in axis_values(a) if f"{a}={x}" in R[name][0]["rows"]]
