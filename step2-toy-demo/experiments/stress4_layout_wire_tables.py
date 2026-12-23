@@ -13,8 +13,8 @@ STEP2 = Path(__file__).resolve().parents[1]
 os.chdir(STEP2)
 sys.path.insert(0, str(STEP2))
 
-from experiments.stress4_readout_tables import NAMES                              # noqa: E402
 from experiments.stress4_tables import axis_values, crossing, limit, limit_cell, load, point, ran  # noqa: E402
+from experiments.stress4_wire_amp import LAYOUT as NAMES                           # noqa: E402
 
 TILES = [("l32o", "w32o", "32"), ("l64o", "w64o", "64"), ("l64co", "w64co", "64 + 校准"), ("l128co", "w128co", "128 + 校准"), ("l256co", "w256co", "256 + 校准")]
 ENDS = [(f"{a}64{c}o", f"{t},{'加校准' if c else '不校准'}") for c in ("c", "") for a, t in (("end", "两个都有"), ("drv", "只有驱动器"), ("clp", "只有钳位"))] + [("end32co", "32 见方,两个都有,加校准"), ("end32o", "32 见方,两个都有,不校准")]
@@ -73,6 +73,9 @@ def main(argv=None):
     for k in L:
         cells = []
         for a, w, _ in TILES:
+            if not ran(W[k], w):                      # 注入 4% + 读噪声 5% 的线没有测表 6 不校准的 32 见方
+                cells.append("表 6 没测")
+                continue
             f = first_fail(W[k], w)
             now = limit(P[k], a)[0]
             top = axis_values(a)[-1]

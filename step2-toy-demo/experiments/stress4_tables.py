@@ -69,6 +69,9 @@ def ran(seeds, axis):
     for r in seeds.values():
         if "axes" in r:
             if r["axes"] is None or base in r["axes"]:
+                have = {k.split("=")[0] for k in r["rows"]}
+                if axis != base and base in have and axis not in have:       # 用 --no-alone 跑的:这条轴有数,"只开"的没有跑
+                    continue
                 return True
         elif not r.get("variant") or any(k.split("=")[0] == axis for k in r["rows"]):
             return True
