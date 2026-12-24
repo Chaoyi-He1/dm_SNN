@@ -1,0 +1,29 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes herm2fa,herm2i20 --no-alone --chips 20 --chip-seed 760 --out results/stress/aging4_recheck
+# gpu 3 start 2026-12-24 00:04:57
+TC4W_s0_abs2_x4_b64 herm2fa=0.0: acc 0.8431 整句 0.999 | 以基准计掉 0.11 / 0.1 过
+TC4W_s0_abs2_x4_b64 herm2fa=100.0: acc 0.8432 整句 0.999 | 以基准计掉 0.11 / 0.1 过
+TC4W_s0_abs2_x4_b64 herm2fa=1000.0: acc 0.8431 整句 0.999 | 以基准计掉 0.11 / 0.1 过
+TC4W_s0_abs2_x4_b64 herm2fa=3600.0: acc 0.8430 整句 0.998 | 以基准计掉 0.13 / 0.1 过
+TC4W_s0_abs2_x4_b64 herm2fa=7200.0: acc 0.8429 整句 0.998 | 以基准计掉 0.14 / 0.2 过
+TC4W_s0_abs2_x4_b64 herm2fa=21600.0: acc 0.8422 整句 0.996 | 以基准计掉 0.20 / 0.3 过
+TC4W_s0_abs2_x4_b64 herm2fa=43200.0: acc 0.8418 整句 0.995 | 以基准计掉 0.24 / 0.5 过
+TC4W_s0_abs2_x4_b64 herm2fa=86400.0: acc 0.8413 整句 0.992 | 以基准计掉 0.29 / 0.8 过
+TC4W_s0_abs2_x4_b64 herm2fa=172800.0: acc 0.8405 整句 0.987 | 以基准计掉 0.38 / 1.2 过
+TC4W_s0_abs2_x4_b64 herm2fa=604800.0: acc 0.8386 整句 0.973 | 以基准计掉 0.57 / 2.7 不过
+TC4W_s0_abs2_x4_b64 herm2fa=1209600.0: acc 0.8370 整句 0.960 | 以基准计掉 0.72 / 4.0 不过
+TC4W_s0_abs2_x4_b64 herm2fa=2592000.0: acc 0.8347 整句 0.941 | 以基准计掉 0.96 / 5.8 不过
+TC4W_s0_abs2_x4_b64 herm2fa=7776000.0: acc 0.8309 整句 0.900 | 以基准计掉 1.34 / 10.0 不过
+TC4W_s0_abs2_x4_b64 herm2fa=31536000.0: acc 0.8237 整句 0.825 | 以基准计掉 2.05 / 17.4 不过
+TC4W_s0_abs2_x4_b64 herm2i20=1000.0: acc 0.8429 整句 0.999 | 以基准计掉 0.13 / 0.1 过
+TC4W_s0_abs2_x4_b64 herm2i20=3600.0: acc 0.8427 整句 0.998 | 以基准计掉 0.15 / 0.2 过
+TC4W_s0_abs2_x4_b64 herm2i20=7200.0: acc 0.8424 整句 0.996 | 以基准计掉 0.18 / 0.3 过
+TC4W_s0_abs2_x4_b64 herm2i20=21600.0: acc 0.8416 整句 0.994 | 以基准计掉 0.26 / 0.6 过
+TC4W_s0_abs2_x4_b64 herm2i20=43200.0: acc 0.8412 整句 0.989 | 以基准计掉 0.31 / 1.0 过
+TC4W_s0_abs2_x4_b64 herm2i20=86400.0: acc 0.8404 整句 0.985 | 以基准计掉 0.39 / 1.4 过
+TC4W_s0_abs2_x4_b64 herm2i20=172800.0: acc 0.8393 整句 0.978 | 以基准计掉 0.49 / 2.2 不过
+TC4W_s0_abs2_x4_b64 herm2i20=604800.0: acc 0.8366 整句 0.956 | 以基准计掉 0.77 / 4.4 不过
+TC4W_s0_abs2_x4_b64 herm2i20=1209600.0: acc 0.8345 整句 0.936 | 以基准计掉 0.97 / 6.4 不过
+TC4W_s0_abs2_x4_b64 herm2i20=2592000.0: acc 0.8317 整句 0.911 | 以基准计掉 1.25 / 8.9 不过
+TC4W_s0_abs2_x4_b64 herm2i20=7776000.0: acc 0.8264 整句 0.860 | 以基准计掉 1.78 / 14.0 不过
+TC4W_s0_abs2_x4_b64 herm2i20=31536000.0: acc 0.8179 整句 0.774 | 以基准计掉 2.64 / 22.6 不过
+# rc 0 end 2026-12-24 00:30:51

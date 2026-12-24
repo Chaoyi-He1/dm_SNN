@@ -1,0 +1,43 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s1_abs4r5x4 --run results/stress/train/TC4W_s1_abs4r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --variant pairs2 --axes thr,state,offset,gain_lo,gain_hi,adc --no-alone --out results/stress/eval
+# gpu 3 start 2026-12-23 22:17:50
+TC4W_s1_abs4r5_x4_b64 thr=0.02: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.04: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.05: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.06: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.07: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.08: acc 0.8440 整句 1.000 | 以基准计掉 -0.00 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.09: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 thr=0.1: acc 0.8443 整句 0.999 | 以基准计掉 -0.03 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.02: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.05: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.1: acc 0.8439 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.125: acc 0.8439 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.15: acc 0.8440 整句 1.000 | 以基准计掉 -0.00 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.175: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 state=0.2: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.02: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.03: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.04: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.05: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.06: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.07: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 offset=0.08: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.98: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.97: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.96: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.95: acc 0.8443 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.94: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.92: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_lo=0.9: acc 0.8437 整句 0.996 | 以基准计掉 0.03 / 0.4 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.01: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.02: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.03: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.04: acc 0.8441 整句 0.999 | 以基准计掉 -0.01 / 0.1 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.05: acc 0.8438 整句 0.996 | 以基准计掉 0.02 / 0.4 过
+TC4W_s1_abs4r5_x4_b64 gain_hi=1.07: acc 0.8426 整句 0.984 | 以基准计掉 0.14 / 1.5 过
+TC4W_s1_abs4r5_x4_b64 adc=8: acc 0.8442 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 adc=7: acc 0.8438 整句 1.000 | 以基准计掉 0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 adc=6: acc 0.8434 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 adc=5: acc 0.8415 整句 1.000 | 以基准计掉 0.25 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 adc=4: acc 0.8337 整句 1.000 | 以基准计掉 1.03 / -0.0 不过
+# rc 0 end 2026-12-23 22:35:55

@@ -1,0 +1,29 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s0_abs2x4 --run results/stress/train/BR8W_s0_abs2_x4_b64 --ref results/stress/train/BR8W_s0_int4 --axes herm2fa,herm2i20 --no-alone --chips 20 --chip-seed 760 --out results/stress/aging4_recheck
+# gpu 5 start 2026-12-23 23:55:37
+BR8W_s0_abs2_x4_b64 herm2fa=0.0: acc 0.8427 整句 0.997 | 以基准计掉 0.20 / 0.3 过
+BR8W_s0_abs2_x4_b64 herm2fa=100.0: acc 0.8427 整句 0.997 | 以基准计掉 0.20 / 0.3 过
+BR8W_s0_abs2_x4_b64 herm2fa=1000.0: acc 0.8426 整句 0.997 | 以基准计掉 0.21 / 0.3 过
+BR8W_s0_abs2_x4_b64 herm2fa=3600.0: acc 0.8424 整句 0.996 | 以基准计掉 0.23 / 0.4 过
+BR8W_s0_abs2_x4_b64 herm2fa=7200.0: acc 0.8422 整句 0.994 | 以基准计掉 0.25 / 0.6 过
+BR8W_s0_abs2_x4_b64 herm2fa=21600.0: acc 0.8419 整句 0.991 | 以基准计掉 0.28 / 0.9 过
+BR8W_s0_abs2_x4_b64 herm2fa=43200.0: acc 0.8411 整句 0.985 | 以基准计掉 0.36 / 1.5 过
+BR8W_s0_abs2_x4_b64 herm2fa=86400.0: acc 0.8406 整句 0.979 | 以基准计掉 0.41 / 2.1 不过
+BR8W_s0_abs2_x4_b64 herm2fa=172800.0: acc 0.8396 整句 0.968 | 以基准计掉 0.51 / 3.2 不过
+BR8W_s0_abs2_x4_b64 herm2fa=604800.0: acc 0.8367 整句 0.934 | 以基准计掉 0.80 / 6.6 不过
+BR8W_s0_abs2_x4_b64 herm2fa=1209600.0: acc 0.8343 整句 0.906 | 以基准计掉 1.04 / 9.4 不过
+BR8W_s0_abs2_x4_b64 herm2fa=2592000.0: acc 0.8309 整句 0.865 | 以基准计掉 1.38 / 13.5 不过
+BR8W_s0_abs2_x4_b64 herm2fa=7776000.0: acc 0.8234 整句 0.790 | 以基准计掉 2.13 / 21.0 不过
+BR8W_s0_abs2_x4_b64 herm2fa=31536000.0: acc 0.8094 整句 0.666 | 以基准计掉 3.53 / 33.4 不过
+BR8W_s0_abs2_x4_b64 herm2i20=1000.0: acc 0.8423 整句 0.994 | 以基准计掉 0.24 / 0.6 过
+BR8W_s0_abs2_x4_b64 herm2i20=3600.0: acc 0.8417 整句 0.989 | 以基准计掉 0.30 / 1.1 过
+BR8W_s0_abs2_x4_b64 herm2i20=7200.0: acc 0.8411 整句 0.985 | 以基准计掉 0.36 / 1.5 过
+BR8W_s0_abs2_x4_b64 herm2i20=21600.0: acc 0.8399 整句 0.972 | 以基准计掉 0.48 / 2.8 不过
+BR8W_s0_abs2_x4_b64 herm2i20=43200.0: acc 0.8390 整句 0.958 | 以基准计掉 0.57 / 4.2 不过
+BR8W_s0_abs2_x4_b64 herm2i20=86400.0: acc 0.8374 整句 0.941 | 以基准计掉 0.72 / 5.9 不过
+BR8W_s0_abs2_x4_b64 herm2i20=172800.0: acc 0.8352 整句 0.918 | 以基准计掉 0.95 / 8.2 不过
+BR8W_s0_abs2_x4_b64 herm2i20=604800.0: acc 0.8296 整句 0.856 | 以基准计掉 1.51 / 14.4 不过
+BR8W_s0_abs2_x4_b64 herm2i20=1209600.0: acc 0.8251 整句 0.808 | 以基准计掉 1.96 / 19.2 不过
+BR8W_s0_abs2_x4_b64 herm2i20=2592000.0: acc 0.8189 整句 0.754 | 以基准计掉 2.58 / 24.6 不过
+BR8W_s0_abs2_x4_b64 herm2i20=7776000.0: acc 0.8077 整句 0.659 | 以基准计掉 3.70 / 34.1 不过
+BR8W_s0_abs2_x4_b64 herm2i20=31536000.0: acc 0.7889 整句 0.532 | 以基准计掉 5.58 / 46.8 不过
+# rc 0 end 2026-12-24 00:26:46

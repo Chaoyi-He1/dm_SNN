@@ -242,6 +242,7 @@ PROG_CURVES = {"pcm": ((0.26348, 1.9650, -1.1731), 25.0),
                "rram_1s": ((0.348, 16.030, -43.853, 45.393, -16.815), 40.0),
                "rram_1d": ((0.701, 22.086, -50.773, 47.095, -16.458), 40.0),
                "hermes": ((0.15781817, 2.32443916, -2.16310839, 0.68841818), 10.35),     # AIHWKit HermesNoiseModel,一个器件
+               "hermes2": ((0.16603222, 4.71806468, -8.48101252, 4.68961419), 20.7),     # 同上,每个极性两个器件(num_devices = 2)
                "cmo": ((0.00081107, 0.106879), 100.0)}                                   # AIHWKit ReRamCMONoiseModel,0.2% 接受范围
 AGE_SEED = 1 << 31                       # 漂移的随机数和编程、读噪声的错开;CPU 的发生器只用种子的低 32 位,不能更大
 
@@ -378,6 +379,7 @@ class CrossbarModel:
     ("abs"、2% 时约 31% 的 G_off 器件被截,它们的实际标准差约为窗口的 1.5%)。
     stuck:坏点比例,一半卡在 G_on、一半卡在 G_off。不再量化。
     pairs(只用于按器件建模):每个权重用几对器件(各自独立编程成同一个码,取平均);1 = 原来的做法,随机数序列不变。
+    和 age 一起用时每个器件各自漂移,增益按平均之后的有效权重定(一个矩阵仍只有一个);不能和线电阻、每个输出的增益校准一起用。
     stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。
     r_wire(Ω / 单元)、tile、tile_cal、ends:导线电阻、切块、增益校准、行线位线不同和驱动器钳位的电阻,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
     by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。
@@ -398,21 +400,26 @@ class CrossbarModel:
             if (ends[1] or ends[2]) and not r_wire:
                 raise ValueError("驱动器、钳位有电阻时 r_wire 不能是 0")
             if r_wire or tile_cal or age:
-                if int(pairs) != 1:
-                    raise ValueError("线电阻、增益校准和漂移目前只支持 pairs = 1")
+                k = int(pairs)
+                if k != 1 and (r_wire or tile_cal):
+                    raise ValueError("线电阻和增益校准目前只支持 pairs = 1")
+                if age and stuck:
+                    raise ValueError("漂移和温度目前不能和坏点一起用:坏点和补偿它的器件,目标电导不是名义的")
                 n = W / step
                 if sigma_g or stuck:
-                    g_p, g_n = program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp, split=True)
+                    made = [program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp, split=True) for _ in range(k)]
                 else:
                     g0 = n_full * G_OFF_RATIO
-                    g_p, g_n = n.clamp(min=0) + g0, (-n).clamp(min=0) + g0
+                    made = [(n.clamp(min=0) + g0, (-n).clamp(min=0) + g0)] * k
+                mean = lambda gs: gs[0] if k == 1 else sum(gs) / k           # k 对器件的电流相加后按 1/k 读
+                g_p, g_n = (mean([m[i] for m in made]) for i in range(2))
                 scale = 1.0
                 if age:
                     g_off, fresh = n_full * G_OFF_RATIO, g_p - g_n
                     g_on, gen = n_full + g_off, torch.Generator(device=W.device).manual_seed(seed + AGE_SEED)
-                    draws = [[torch.randn(n.shape, generator=gen, device=W.device) for _ in range(2)] for _ in range(2)]
-                    at = lambda x: [aged(g / g_on, (s.clamp(min=0) + g_off) / g_on, age[0], x, *d) * g_on
-                                    for g, s, d in ((g_p, n, draws[0]), (g_n, -n, draws[1]))]
+                    draws = [[[torch.randn(n.shape, generator=gen, device=W.device) for _ in range(2)] for _ in range(2)] for _ in range(k)]
+                    at = lambda x: [mean([aged(m[i] / g_on, (s.clamp(min=0) + g_off) / g_on, age[0], x, *d[i]) * g_on for m, d in zip(made, draws)])
+                                    for i, s in enumerate((n, -n))]
                     now = at(age[1])
                     cal = now if age_cal is None else at(age_cal)
                     if age_comp == "mean":

@@ -32,7 +32,8 @@ WIRE = [f"w{n}{c}{o}" for o in ("", "o") for c in ("", "c") for n in (32, 64, 12
     + ["l32o", "l64o", "l64co", "l128co", "l256co"] + [f"{e}64{c}o" for e in ("drv", "clp", "end") for c in ("", "c")] + ["end32o", "end32co"]      # 版图的线、驱动器和钳位(2026-12-22 14:40、2026-12-23 04:10 PT 补充)
 AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "hermg", "hermc", "hermm", "hermf", "cmo", "cmoz", "cmop",      # 漂移(秒),2026-12-21 21:10 和 23:30 PT 补充
          "pcmn", "hermn", "pcmfs", "pcmfi",                                 # 2026-12-22 05:30 PT 补充(温差的 rtmpgb 到 ptmpr 也是)
-         "pcmfa", "pcmi20", "pcmi15", "pcmi12"]                             # 2026-12-22 10:10 PT 补充(温差的最后两条也是)
+         "pcmfa", "pcmi20", "pcmi15", "pcmi12",                             # 2026-12-22 10:10 PT 补充(温差的最后两条也是)
+         "hermfa", "hermi20", "herm2fa", "herm2i20"]                        # 2026-12-23 13:10 PT 补充
 AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg", "rtmpgb", "rtmpgx", "rtmpr", "ptmpr", "rtmprb", "rtmprx"]                # 温差(K)
 AGING = AGE_T + AGE_K + ["hold"]
 TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 7200.0: "2 小时", 21600.0: "6 小时", 43200.0: "12 小时", 86400.0: "1 天", 172800.0: "2 天",

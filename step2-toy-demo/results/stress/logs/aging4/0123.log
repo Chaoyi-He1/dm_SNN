@@ -1,0 +1,19 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s0_abs2r5x4 --run results/stress/train/TC4_s0_abs2r5_x4_b64 --ref results/quant4/TC4_s0_int4 --variant pairs2 --axes cmo,rtmp --no-alone --chips 20 --chip-seed 760 --out results/stress/aging4_rram_recheck
+# gpu 3 start 2026-12-24 00:11:22
+TC4_s0_abs2r5_x4_b64 cmo=100.0: acc 0.8430 整句 0.998 | 以基准计掉 -0.16 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=1000.0: acc 0.8429 整句 0.999 | 以基准计掉 -0.15 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=3600.0: acc 0.8429 整句 0.998 | 以基准计掉 -0.15 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=86400.0: acc 0.8428 整句 0.998 | 以基准计掉 -0.14 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=604800.0: acc 0.8427 整句 0.999 | 以基准计掉 -0.13 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=2592000.0: acc 0.8427 整句 0.998 | 以基准计掉 -0.13 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=31536000.0: acc 0.8427 整句 0.998 | 以基准计掉 -0.13 / -1.4 过
+TC4_s0_abs2r5_x4_b64 cmo=315360000.0: acc 0.8429 整句 0.998 | 以基准计掉 -0.15 / -1.4 过
+TC4_s0_abs2r5_x4_b64 rtmp=5.0: acc 0.8429 整句 0.998 | 以基准计掉 -0.15 / -1.4 过
+TC4_s0_abs2r5_x4_b64 rtmp=10.0: acc 0.8428 整句 0.998 | 以基准计掉 -0.14 / -1.4 过
+TC4_s0_abs2r5_x4_b64 rtmp=20.0: acc 0.8427 整句 0.997 | 以基准计掉 -0.13 / -1.3 过
+TC4_s0_abs2r5_x4_b64 rtmp=30.0: acc 0.8426 整句 0.997 | 以基准计掉 -0.12 / -1.3 过
+TC4_s0_abs2r5_x4_b64 rtmp=40.0: acc 0.8424 整句 0.995 | 以基准计掉 -0.10 / -1.1 过
+TC4_s0_abs2r5_x4_b64 rtmp=60.0: acc 0.8408 整句 0.984 | 以基准计掉 0.06 / -0.0 过
+TC4_s0_abs2r5_x4_b64 rtmp=80.0: acc 0.8358 整句 0.927 | 以基准计掉 0.56 / 5.7 不过
+TC4_s0_abs2r5_x4_b64 rtmp=100.0: acc 0.8158 整句 0.730 | 以基准计掉 2.57 / 25.4 不过
+# rc 0 end 2026-12-24 00:24:11

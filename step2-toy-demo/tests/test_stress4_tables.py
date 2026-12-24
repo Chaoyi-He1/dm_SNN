@@ -25,3 +25,43 @@ def test_limit_needs_all_seeds_and_marks_unfinished():
     seeds[1] = _seed({"w64co": [True]})
     assert limit(seeds, "w64co")[:2] == (v[0], False)
     assert limit_cell(seeds, "w64co").endswith("…")
+
+
+def _line(D, name, passes):
+    D[name] = {s: _seed(passes, axes=tuple(passes)) for s in range(3)}
+
+
+def test_pairs_verdicts_follow_the_rules():
+    """2026-12-23 13:35 PT 补充:两批都高才算有用;两边都在网格一头时比不出;没复核的加 °;没跑 1 对的 hermfa 按 hermf 算。"""
+    from experiments.stress4_pairs_aging_tables import cell, interval, shared, verdict
+    n, P, Q = len(axis_values("pcmfa")), {}, {}
+    up = lambda k, a="pcmfa": {a: [i < k for i in range(len(axis_values(a)))]}
+    for D, one, two in ((P, 3, 5), (Q, 3, 4)):
+        _line(D, "m", up(one)); _line(D, "m.pairs2", up(two))
+    assert verdict(P, Q, "m", "pcmfa") == "**有用**"
+    _line(Q, "m.pairs2", up(3))
+    assert verdict(P, Q, "m", "pcmfa") == "高 / 不变"
+    assert verdict(P, {}, "m", "pcmfa") == "**有用**°"
+    for k, want in ((0, "都从第一档就不过"), (n, "都到网格最高"), (4, "没有用")):
+        for D in (P, Q):
+            _line(D, "m", up(k)); _line(D, "m.pairs2", up(k))
+        assert verdict(P, Q, "m", "pcmfa") == want
+    # 1 对只跑了 hermf,刚编程完就不过
+    for D in (P, Q):
+        _line(D, "h", up(0, "hermf")); _line(D, "h.pairs2", up(6, "hermfa"))
+    assert verdict(P, Q, "h", "hermfa") == "**有用**" and cell(P, Q, "h", "hermfa").startswith("刚编程完就不过")
+    # hermfa 过到 6 小时,只看 hermf 有的时刻是 1 小时
+    v = axis_values("hermfa")
+    for D in (P, Q):
+        _line(D, "k", up(v.index(21600.0) + 1, "hermfa"))
+    assert shared(P, Q, "k").startswith("1 小时") and cell(P, Q, "k", "hermfa").startswith("6 小时")
+    # 增益用到 2t
+    g = axis_values("pcmi20")
+    for t, L, want in ((43200.0, 86400.0, "每过一倍重测一次就够"), (3600.0, 86400.0, "不够"), (86400.0, 604800.0, "不够"), (172800.0, 604800.0, "网格上判不出")):
+        for D in (P, Q):
+            _line(D, "i", {**up(axis_values("pcmfa").index(L) + 1), **up(g.index(t) + 1, "pcmi20")})
+        assert interval(P, Q, "i", "pcmi20", "pcmfa") == want
+    # 两批芯片不一样:先取低的上限再判,不是各判一次再取差的
+    for D, L in ((P, 7776000.0), (Q, 2592000.0)):
+        _line(D, "j", {**up(axis_values("pcmfa").index(L) + 1), **up(g.index(2592000.0) + 1, "pcmi20")})
+    assert interval(P, Q, "j", "pcmi20", "pcmfa") == "每过一倍重测一次就够"

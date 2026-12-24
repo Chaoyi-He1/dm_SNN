@@ -63,7 +63,7 @@ def merged(folder, *extras):
 def cell(seeds, axis, key="ref_meets"):
     txt = limit_cell(seeds, axis, key)
     if txt.startswith("<"):
-        txt = "刚编程完就不过" if axis_values(axis)[0] == 0.0 and axis.removesuffix("_alone") in ("pcmf", "hermf", "pcmn", "hermn") else f"{fmt(axis, axis_values(axis)[0])}就不过"
+        txt = "刚编程完就不过" if axis_values(axis)[0] == 0.0 and axis.removesuffix("_alone") in ("pcmf", "hermf", "pcmn", "hermn", "hermfa", "herm2fa") else f"{fmt(axis, axis_values(axis)[0])}就不过"
     return txt + star(axis, seeds, key)
 
 

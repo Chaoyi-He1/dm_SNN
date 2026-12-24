@@ -1,0 +1,6098 @@
+{
+ "rows": {
+  "pcmfa=100.0": {
+   "axis": "pcmfa",
+   "value": 100.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.010937235477264424,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02187447095452885,
+    "thr_sigma": 0.02187447095452885,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 100.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8444470592190415,
+     "ppl": 1.762267509694729,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439427812610311,
+     "ppl": 1.7626887249111665,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8443798221579735,
+     "ppl": 1.7633960686204786,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437242608125599,
+     "ppl": 1.761916024378867,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843875544199963,
+     "ppl": 1.7622431089720652,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843841925669429,
+     "ppl": 1.7635274190371075,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8441613017095023,
+     "ppl": 1.7631523689553399,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440772553831672,
+     "ppl": 1.7649228121939076,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442957758316384,
+     "ppl": 1.7627830412653727,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433544569766855,
+     "ppl": 1.7639324596522152,
+     "recall": 1.0,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8440100183220991,
+    "acc_min": 0.8433544569766855,
+    "acc_sd": 0.0003331835907351474,
+    "recall_mean": 0.9999694842844065,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.04370408969424089,
+    "recall_drop_pt": 0.0030515715593537607,
+    "meets": true,
+    "ref_acc_drop_pt": -0.020171118320411185,
+    "ref_recall_drop_pt": -0.05797985962771035,
+    "ref_meets": true
+   },
+   "seconds": 29.0
+  },
+  "pcmfa=1000.0": {
+   "axis": "pcmfa",
+   "value": 1000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.012172464280527255,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02434492856105451,
+    "thr_sigma": 0.02434492856105451,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 1000.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8443630128927064,
+     "ppl": 1.7649651114325813,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432199828545495,
+     "ppl": 1.7649200888530026,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436738330167588,
+     "ppl": 1.7655712172799505,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433544569766855,
+     "ppl": 1.76442300467709,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843925971995764,
+     "ppl": 1.7636821717883744,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440940646484342,
+     "ppl": 1.7650721967766285,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439091627304971,
+     "ppl": 1.763078436450457,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435561681598898,
+     "ppl": 1.7650834822582704,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8446319611369787,
+     "ppl": 1.7627434274925868,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435057403640887,
+     "ppl": 1.7646109735142534,
+     "recall": 1.0,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8438234354776353,
+    "acc_min": 0.8432199828545495,
+    "acc_sd": 0.0004490482997358432,
+    "recall_mean": 0.9999084528532194,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.06236237414062318,
+    "recall_drop_pt": 0.009154714678061282,
+    "meets": true,
+    "ref_acc_drop_pt": -0.001512833874028896,
+    "ref_recall_drop_pt": -0.05187671650900283,
+    "ref_meets": true
+   },
+   "seconds": 29.1
+  },
+  "pcmfa=3600.0": {
+   "axis": "pcmfa",
+   "value": 3600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.012968326280592152,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.025936652561184305,
+    "thr_sigma": 0.025936652561184305,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 3600.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8448168630549159,
+     "ppl": 1.764626427271122,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437074515472929,
+     "ppl": 1.7653595861502058,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432536013850834,
+     "ppl": 1.766418618952617,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428333697534081,
+     "ppl": 1.7652780993532118,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8438923534652301,
+     "ppl": 1.7640338936050999,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.765929939625488,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7650079766610105,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440268275873661,
+     "ppl": 1.7675230847591954,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434553125682877,
+     "ppl": 1.7652224633027636,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440772553831672,
+     "ppl": 1.7663888545135285,
+     "recall": 1.0,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8437024087677127,
+    "acc_min": 0.8428333697534081,
+    "acc_sd": 0.0005457793537802,
+    "recall_mean": 0.9998169057064389,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.07446504513287655,
+    "recall_drop_pt": 0.018309429356111462,
+    "meets": true,
+    "ref_acc_drop_pt": 0.010589837118224477,
+    "ref_recall_drop_pt": -0.04272200183095265,
+    "ref_meets": true
+   },
+   "seconds": 29.4
+  },
+  "pcmfa=7200.0": {
+   "axis": "pcmfa",
+   "value": 7200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.013423796509621048,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.026847593019242097,
+    "thr_sigma": 0.026847593019242097,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 7200.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8447832445243818,
+     "ppl": 1.764414865944038,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435225496293557,
+     "ppl": 1.7668838096557817,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843808307138895,
+     "ppl": 1.7664312033865321,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424803751828007,
+     "ppl": 1.7662020009664607,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8441444924442353,
+     "ppl": 1.7659099813168524,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433544569766855,
+     "ppl": 1.7665964041418971,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.7662648003412054,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8441781109747692,
+     "ppl": 1.7669622670133338,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439595905262981,
+     "ppl": 1.7649653432120243,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431359365282144,
+     "ppl": 1.7670937815402548,
+     "recall": 1.0,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8436704711637054,
+    "acc_min": 0.8424803751828007,
+    "acc_sd": 0.0006461699624802025,
+    "recall_mean": 0.9999694842844065,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.07765880553360915,
+    "recall_drop_pt": 0.0030515715593537607,
+    "meets": true,
+    "ref_acc_drop_pt": 0.01378359751895708,
+    "ref_recall_drop_pt": -0.05797985962771035,
+    "ref_meets": true
+   },
+   "seconds": 29.1
+  },
+  "pcmfa=21600.0": {
+   "axis": "pcmfa",
+   "value": 21600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.014180491526626099,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.028360983053252197,
+    "thr_sigma": 0.028360983053252197,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 21600.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8442789665663714,
+     "ppl": 1.7673722452348093,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434048847724865,
+     "ppl": 1.7669268229993178,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440940646484342,
+     "ppl": 1.7680799301296788,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.7662845452043356,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432031735892824,
+     "ppl": 1.7668558935990175,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435897866904237,
+     "ppl": 1.766709388663749,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.7661010801484909,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.7687614765761641,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424131381217327,
+     "ppl": 1.7677555490573502,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429174160797431,
+     "ppl": 1.7687125537041921,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8434469079356541,
+    "acc_min": 0.8424131381217327,
+    "acc_sd": 0.000537619180916873,
+    "recall_mean": 0.9999084528532194,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.10001512833873738,
+    "recall_drop_pt": 0.009154714678061282,
+    "meets": true,
+    "ref_acc_drop_pt": 0.036139920324085306,
+    "ref_recall_drop_pt": -0.05187671650900283,
+    "ref_meets": true
+   },
+   "seconds": 29.4
+  },
+  "pcmfa=43200.0": {
+   "axis": "pcmfa",
+   "value": 43200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01468022589219071,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02936045178438142,
+    "thr_sigma": 0.02936045178438142,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 43200.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8443462036274394,
+     "ppl": 1.7670976105174037,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432367921198164,
+     "ppl": 1.768427956851847,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440436368526332,
+     "ppl": 1.7684356351109871,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429342253450102,
+     "ppl": 1.767873845847573,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434048847724865,
+     "ppl": 1.7692849053232684,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7671303021979985,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442285387705704,
+     "ppl": 1.7677404161129218,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439932090568322,
+     "ppl": 1.76942063005276,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8443125850969054,
+     "ppl": 1.7679248640534813,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431527457934813,
+     "ppl": 1.7686601482119348,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8437276226656133,
+    "acc_min": 0.8429342253450102,
+    "acc_sd": 0.0005230296219283844,
+    "recall_mean": 0.9997253585596583,
+    "recall_min": 0.9993896856881294,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.07194365534282099,
+    "recall_drop_pt": 0.027464144034172744,
+    "meets": true,
+    "ref_acc_drop_pt": 0.008068447328168915,
+    "ref_recall_drop_pt": -0.03356728715289137,
+    "ref_meets": true
+   },
+   "seconds": 29.0
+  },
+  "pcmfa=86400.0": {
+   "axis": "pcmfa",
+   "value": 86400.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01519774710043945,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.0303954942008789,
+    "thr_sigma": 0.0303954942008789,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 86400.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8437578793430939,
+     "ppl": 1.7684581765823069,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432704106503505,
+     "ppl": 1.770276388627179,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843791497873628,
+     "ppl": 1.7698374830359709,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842816560488141,
+     "ppl": 1.7685596965954042,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429846531408112,
+     "ppl": 1.770611841008076,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430014624060782,
+     "ppl": 1.7696555661952247,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430855087324133,
+     "ppl": 1.7697109352629266,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442789665663714,
+     "ppl": 1.770307380977504,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432367921198164,
+     "ppl": 1.7685309847396014,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433208384461515,
+     "ppl": 1.7699821263689337,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8433544569766855,
+    "acc_min": 0.842816560488141,
+    "acc_sd": 0.0004538155739258463,
+    "recall_mean": 0.999542264266097,
+    "recall_min": 0.9990845285321941,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.10926022423559667,
+    "recall_drop_pt": 0.04577357339029531,
+    "meets": true,
+    "ref_acc_drop_pt": 0.045385016220944596,
+    "ref_recall_drop_pt": -0.015257857796768803,
+    "ref_meets": true
+   },
+   "seconds": 29.2
+  },
+  "pcmfa=172800.0": {
+   "axis": "pcmfa",
+   "value": 172800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.015733603459092263,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.031467206918184526,
+    "thr_sigma": 0.031467206918184526,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 172800.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8430014624060782,
+     "ppl": 1.7703515529161562,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.7707321165645513,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843808307138895,
+     "ppl": 1.7696705267116546,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439091627304971,
+     "ppl": 1.7694900793666621,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433208384461515,
+     "ppl": 1.7701964474322733,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429342253450102,
+     "ppl": 1.7707749038461704,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426652771007379,
+     "ppl": 1.7697831558633026,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8444470592190415,
+     "ppl": 1.771484474651419,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439091627304971,
+     "ppl": 1.770646748562747,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435561681598898,
+     "ppl": 1.7714726393565334,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8434889310988216,
+    "acc_min": 0.8426652771007379,
+    "acc_sd": 0.0005428927182840931,
+    "recall_mean": 0.9996948428440647,
+    "recall_min": 0.9993896856881294,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.09581281202198921,
+    "recall_drop_pt": 0.030515715593526505,
+    "meets": true,
+    "ref_acc_drop_pt": 0.03193760400733714,
+    "ref_recall_drop_pt": -0.030515715593537607,
+    "ref_meets": true
+   },
+   "seconds": 28.9
+  },
+  "pcmfa=604800.0": {
+   "axis": "pcmfa",
+   "value": 604800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01675057838161404,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03350115676322808,
+    "thr_sigma": 0.03350115676322808,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 604800.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8434553125682877,
+     "ppl": 1.772654596177594,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8427997512228741,
+     "ppl": 1.771946112833469,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.7734136951997346,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426148493049369,
+     "ppl": 1.7726405415835993,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432031735892824,
+     "ppl": 1.7710434815971674,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424971844480678,
+     "ppl": 1.773742157207549,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431527457934813,
+     "ppl": 1.7717433151667448,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.7736625253504426,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433040291808845,
+     "ppl": 1.7725091525243855,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425644215091358,
+     "ppl": 1.77370628603453,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8430367618631389,
+    "acc_min": 0.8424971844480678,
+    "acc_sd": 0.00037831843907044655,
+    "recall_mean": 0.9992371071101617,
+    "recall_min": 0.9987793713762587,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.141029735590259,
+    "recall_drop_pt": 0.07628928898383291,
+    "meets": true,
+    "ref_acc_drop_pt": 0.07715452757560692,
+    "ref_recall_drop_pt": 0.015257857796768803,
+    "ref_meets": true
+   },
+   "seconds": 29.2
+  },
+  "pcmfa=1209600.0": {
+   "axis": "pcmfa",
+   "value": 1209600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.017341271916521336,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03468254383304267,
+    "thr_sigma": 0.03468254383304267,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 1209600.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8425980400396699,
+     "ppl": 1.7736996621756789,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424131381217327,
+     "ppl": 1.7743601170924619,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432536013850834,
+     "ppl": 1.773028451449414,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431191272629474,
+     "ppl": 1.7727128671892474,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430855087324133,
+     "ppl": 1.7735289061775181,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418080045721201,
+     "ppl": 1.7751584688038846,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424467566522668,
+     "ppl": 1.773016111061148,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432704106503505,
+     "ppl": 1.7759901081919514,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432872199156175,
+     "ppl": 1.7729216400853525,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7757864250175603,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.84276613269234,
+    "acc_min": 0.8418080045721201,
+    "acc_sd": 0.0005068859884867098,
+    "recall_mean": 0.9986878242294782,
+    "recall_min": 0.9978638999084528,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.16809265267014872,
+    "recall_drop_pt": 0.1312175770521784,
+    "meets": true,
+    "ref_acc_drop_pt": 0.10421744465549665,
+    "ref_recall_drop_pt": 0.07018614586511429,
+    "ref_meets": true
+   },
+   "seconds": 29.5
+  },
+  "pcmfa=2592000.0": {
+   "axis": "pcmfa",
+   "value": 2592000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.018014840347093282,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.036029680694186564,
+    "thr_sigma": 0.036029680694186564,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 2592000.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8430518902018793,
+     "ppl": 1.7766217124261694,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8414550100015128,
+     "ppl": 1.776416557114809,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431527457934813,
+     "ppl": 1.7756744485790499,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422786639995966,
+     "ppl": 1.774597500606735,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432536013850834,
+     "ppl": 1.7735095606907367,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421105713469265,
+     "ppl": 1.775783101913425,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437242608125599,
+     "ppl": 1.7732462705284073,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432872199156175,
+     "ppl": 1.7764549326253931,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425308029786018,
+     "ppl": 1.775104502797087,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424803751828007,
+     "ppl": 1.777202968617199,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.842732514161806,
+    "acc_min": 0.8414550100015128,
+    "acc_sd": 0.0006807233608887645,
+    "recall_mean": 0.9988098870918523,
+    "recall_min": 0.9975587427525175,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.17145450572355614,
+    "recall_drop_pt": 0.11901129081477446,
+    "meets": true,
+    "ref_acc_drop_pt": 0.10757929770890406,
+    "ref_recall_drop_pt": 0.05797985962771035,
+    "ref_meets": true
+   },
+   "seconds": 29.9
+  },
+  "pcmfa=7776000.0": {
+   "axis": "pcmfa",
+   "value": 7776000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01903208500038422,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03806417000076844,
+    "thr_sigma": 0.03806417000076844,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 7776000.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8423122825301306,
+     "ppl": 1.7804675839503088,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8416231026541829,
+     "ppl": 1.777904696208487,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428669882839421,
+     "ppl": 1.7791306337053845,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8417911953068531,
+     "ppl": 1.7777661466002277,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842732514161806,
+     "ppl": 1.7782602906166922,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426652771007379,
+     "ppl": 1.7783205265901778,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431023179976803,
+     "ppl": 1.7767137702670532,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.7798888099377137,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.7773433415731217,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842698895631272,
+     "ppl": 1.7790898348444426,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8426299776436772,
+    "acc_min": 0.8416231026541829,
+    "acc_sd": 0.000573513803986223,
+    "recall_mean": 0.9978638999084528,
+    "recall_min": 0.9963381141287763,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.181708157536431,
+    "recall_drop_pt": 0.21361000915471884,
+    "meets": true,
+    "ref_acc_drop_pt": 0.11783294952177892,
+    "ref_recall_drop_pt": 0.15257857796765473,
+    "ref_meets": true
+   },
+   "seconds": 29.5
+  },
+  "pcmfa=31536000.0": {
+   "axis": "pcmfa",
+   "value": 31536000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.020412154381502682,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.040824308763005364,
+    "thr_sigma": 0.040824308763005364,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 31536000.0,
+    "age_comp": "mean",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.842698895631272,
+     "ppl": 1.78272519969427,
+     "recall": 0.9969484284406469,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8422954732648636,
+     "ppl": 1.782358647686282,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424635659175338,
+     "ppl": 1.784577077445626,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8420433342858583,
+     "ppl": 1.7813491833363801,
+     "recall": 0.9945071711931645,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424299473869997,
+     "ppl": 1.7825332969373278,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8416903397152511,
+     "ppl": 1.7821903346559351,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.780660623516095,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842698895631272,
+     "ppl": 1.784841625165633,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426148493049369,
+     "ppl": 1.7821013279763098,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425812307744028,
+     "ppl": 1.785081040959464,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8423896051503589,
+    "acc_min": 0.8416903397152511,
+    "acc_sd": 0.0003168792959780544,
+    "recall_mean": 0.9962770826975893,
+    "recall_min": 0.9945071711931645,
+    "demo_all": 9,
+    "n_chips": 10,
+    "acc_drop_pt": 0.20574540686826293,
+    "recall_drop_pt": 0.37229173024107,
+    "meets": true,
+    "ref_acc_drop_pt": 0.14187019885361085,
+    "ref_recall_drop_pt": 0.3112602990540059,
+    "ref_meets": true
+   },
+   "seconds": 29.2
+  },
+  "pcmi20=1000.0": {
+   "axis": "pcmi20",
+   "value": 1000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.012172464280527255,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02434492856105451,
+    "thr_sigma": 0.02434492856105451,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 2000.0,
+    "age_comp": "mean",
+    "age_cal": 1000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8440436368526332,
+     "ppl": 1.7658011204682957,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8444806777495756,
+     "ppl": 1.7659583048719707,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8444638684843085,
+     "ppl": 1.7667572990666205,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843875544199963,
+     "ppl": 1.7651119498078849,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437242608125599,
+     "ppl": 1.7668407683561271,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8444134406885075,
+     "ppl": 1.7667065320615212,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439595905262981,
+     "ppl": 1.7663400117643455,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.7658609633927003,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.766438278545432,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433208384461515,
+     "ppl": 1.7662165263851082,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8439411003345044,
+    "acc_min": 0.8433208384461515,
+    "acc_sd": 0.0004149653489376937,
+    "recall_mean": 0.9996643271284712,
+    "recall_min": 0.9990845285321941,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.050595888453708326,
+    "recall_drop_pt": 0.033567287152880265,
+    "meets": true,
+    "ref_acc_drop_pt": -0.013279319560943748,
+    "ref_recall_drop_pt": -0.027464144034183846,
+    "ref_meets": true
+   },
+   "seconds": 29.4
+  },
+  "pcmi20=3600.0": {
+   "axis": "pcmi20",
+   "value": 3600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.012968326280592152,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.025936652561184305,
+    "thr_sigma": 0.025936652561184305,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 7200.0,
+    "age_comp": "mean",
+    "age_cal": 3600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.843741070077827,
+     "ppl": 1.7677760505587845,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432199828545495,
+     "ppl": 1.767422900811951,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440268275873661,
+     "ppl": 1.7688561033475243,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436065959556908,
+     "ppl": 1.7677013873527165,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8441276831789682,
+     "ppl": 1.7667759763552984,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7694403521027506,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.7677853800539363,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.767105442541959,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440772553831672,
+     "ppl": 1.7670295313810818,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435897866904237,
+     "ppl": 1.7688620267626942,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8437393891513002,
+    "acc_min": 0.8432199828545495,
+    "acc_sd": 0.0002739732629759656,
+    "recall_mean": 0.9999084528532194,
+    "recall_min": 0.9996948428440647,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.07076700677413061,
+    "recall_drop_pt": 0.009154714678061282,
+    "meets": true,
+    "ref_acc_drop_pt": 0.00689179875947854,
+    "ref_recall_drop_pt": -0.05187671650900283,
+    "ref_meets": true
+   },
+   "seconds": 30.5
+  },
+  "pcmi20=7200.0": {
+   "axis": "pcmi20",
+   "value": 7200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.013423796509621048,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.026847593019242097,
+    "thr_sigma": 0.026847593019242097,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 14400.0,
+    "age_comp": "mean",
+    "age_cal": 7200.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8444302499537745,
+     "ppl": 1.7679296815483163,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436570237514919,
+     "ppl": 1.7691923756643158,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440268275873661,
+     "ppl": 1.7693158948375507,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435897866904237,
+     "ppl": 1.7677669097325945,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439091627304971,
+     "ppl": 1.768351379290095,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442453480358374,
+     "ppl": 1.7692008268541979,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843875544199963,
+     "ppl": 1.767641902795834,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439427812610311,
+     "ppl": 1.7681690927514735,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7686436574973332,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435897866904237,
+     "ppl": 1.7686845942372615,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8438889916121767,
+    "acc_min": 0.8435897866904237,
+    "acc_sd": 0.00028787008495674386,
+    "recall_mean": 0.9995117485505035,
+    "recall_min": 0.9984742142203235,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.05580676068648316,
+    "recall_drop_pt": 0.04882514494964907,
+    "meets": true,
+    "ref_acc_drop_pt": -0.008068447328168915,
+    "ref_recall_drop_pt": -0.012206286237415043,
+    "ref_meets": true
+   },
+   "seconds": 32.3
+  },
+  "pcmi20=21600.0": {
+   "axis": "pcmi20",
+   "value": 21600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.014180491526626099,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.028360983053252197,
+    "thr_sigma": 0.028360983053252197,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 43200.0,
+    "age_comp": "mean",
+    "age_cal": 21600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8430014624060782,
+     "ppl": 1.7714665036450985,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436065959556908,
+     "ppl": 1.7703017142625088,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843791497873628,
+     "ppl": 1.7705727779160778,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433040291808845,
+     "ppl": 1.7696685513352475,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440604461179002,
+     "ppl": 1.769545065637637,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843875544199963,
+     "ppl": 1.7711434055904636,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8441444924442353,
+     "ppl": 1.7692684668696657,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442621573011043,
+     "ppl": 1.7685378360602195,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.843841925669429,
+     "ppl": 1.7704340004631487,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440100183220991,
+     "ppl": 1.7689964849113533,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8437898169471012,
+    "acc_min": 0.8430014624060782,
+    "acc_sd": 0.0003904070220958937,
+    "recall_mean": 0.9993896856881294,
+    "recall_min": 0.9987793713762587,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.0657242271940306,
+    "recall_drop_pt": 0.06103143118706411,
+    "meets": true,
+    "ref_acc_drop_pt": 0.0018490191793785193,
+    "ref_recall_drop_pt": 0.0,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "pcmi20=43200.0": {
+   "axis": "pcmi20",
+   "value": 43200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01468022589219071,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02936045178438142,
+    "thr_sigma": 0.02936045178438142,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 86400.0,
+    "age_comp": "mean",
+    "age_cal": 43200.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8435561681598898,
+     "ppl": 1.7710818427893849,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430014624060782,
+     "ppl": 1.7718587375686536,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434889310988217,
+     "ppl": 1.7716229418436977,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434553125682877,
+     "ppl": 1.7695481011154621,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7717586277981736,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439427812610311,
+     "ppl": 1.7719095799083378,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434721218335547,
+     "ppl": 1.771937793964224,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8442621573011043,
+     "ppl": 1.7692495018470418,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.77160126155504,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431527457934813,
+     "ppl": 1.7726186597046099,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8435023785110353,
+    "acc_min": 0.8430014624060782,
+    "acc_sd": 0.0003877725822313547,
+    "recall_mean": 0.9993286542569424,
+    "recall_min": 0.9981690570643882,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.09446807080062403,
+    "recall_drop_pt": 0.06713457430576053,
+    "meets": true,
+    "ref_acc_drop_pt": 0.030592862785971953,
+    "ref_recall_drop_pt": 0.006103143118696419,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "pcmi20=86400.0": {
+   "axis": "pcmi20",
+   "value": 86400.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01519774710043945,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.0303954942008789,
+    "thr_sigma": 0.0303954942008789,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 172800.0,
+    "age_comp": "mean",
+    "age_cal": 86400.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.772834202166156,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.7732479151518579,
+     "recall": 1.0,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8440604461179002,
+     "ppl": 1.7727397845330242,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428837975492092,
+     "ppl": 1.7719126194422508,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.7724685200544437,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437746886083609,
+     "ppl": 1.7726949710193198,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436065959556908,
+     "ppl": 1.772505079051806,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431191272629474,
+     "ppl": 1.7719245594800062,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433880755072196,
+     "ppl": 1.7732730795362937,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437074515472929,
+     "ppl": 1.7723946187732615,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8434385033030206,
+    "acc_min": 0.8428837975492092,
+    "acc_sd": 0.00035894768123014524,
+    "recall_mean": 0.9988404028074458,
+    "recall_min": 0.9975587427525175,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.10085559160208923,
+    "recall_drop_pt": 0.1159597192554207,
+    "meets": true,
+    "ref_acc_drop_pt": 0.03698038358743716,
+    "ref_recall_drop_pt": 0.05492828806835659,
+    "ref_meets": true
+   },
+   "seconds": 32.4
+  },
+  "pcmi20=172800.0": {
+   "axis": "pcmi20",
+   "value": 172800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.015733603459092263,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.031467206918184526,
+    "thr_sigma": 0.031467206918184526,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 345600.0,
+    "age_comp": "mean",
+    "age_cal": 172800.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8433880755072196,
+     "ppl": 1.7749633014512893,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428333697534081,
+     "ppl": 1.7743302042747673,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437242608125599,
+     "ppl": 1.7743380392289045,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426652771007379,
+     "ppl": 1.7726314338006182,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432367921198164,
+     "ppl": 1.7739088279196886,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.774875558894529,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842749323427073,
+     "ppl": 1.7744880313876432,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431191272629474,
+     "ppl": 1.7738210064590838,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433208384461515,
+     "ppl": 1.774332039223749,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430518902018793,
+     "ppl": 1.7740001190930845,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8431779596913819,
+    "acc_min": 0.8426652771007379,
+    "acc_sd": 0.0003672695172964922,
+    "recall_mean": 0.9989319499542264,
+    "recall_min": 0.9981690570643882,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.1269099527659634,
+    "recall_drop_pt": 0.10680500457735942,
+    "meets": true,
+    "ref_acc_drop_pt": 0.06303474475131132,
+    "ref_recall_drop_pt": 0.04577357339029531,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "pcmi20=604800.0": {
+   "axis": "pcmi20",
+   "value": 604800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01675057838161404,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03350115676322808,
+    "thr_sigma": 0.03350115676322808,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 1209600.0,
+    "age_comp": "mean",
+    "age_cal": 604800.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8430014624060782,
+     "ppl": 1.7770006340124802,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435057403640887,
+     "ppl": 1.7759821930595696,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433880755072196,
+     "ppl": 1.7766789180918814,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8437242608125599,
+     "ppl": 1.7765683581008964,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433040291808845,
+     "ppl": 1.7764677489475191,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433544569766855,
+     "ppl": 1.778349120052572,
+     "recall": 0.9996948428440647,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428333697534081,
+     "ppl": 1.7765663750248568,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433544569766855,
+     "ppl": 1.776115807554642,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8427997512228741,
+     "ppl": 1.7765209981838446,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424803751828007,
+     "ppl": 1.7778445764636397,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8431745978383285,
+    "acc_min": 0.8424803751828007,
+    "acc_sd": 0.0003811788919281986,
+    "recall_mean": 0.9982606042111688,
+    "recall_min": 0.9972535855965823,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.12724613807130192,
+    "recall_drop_pt": 0.17393957888311995,
+    "meets": true,
+    "ref_acc_drop_pt": 0.06337093005664984,
+    "ref_recall_drop_pt": 0.11290814769605584,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "pcmi20=1209600.0": {
+   "axis": "pcmi20",
+   "value": 1209600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.017341271916521336,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03468254383304267,
+    "thr_sigma": 0.03468254383304267,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 2419200.0,
+    "age_comp": "mean",
+    "age_cal": 1209600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8431695550587484,
+     "ppl": 1.7775870768322137,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424635659175338,
+     "ppl": 1.7788482587582053,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431023179976803,
+     "ppl": 1.7787064092379656,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434721218335547,
+     "ppl": 1.7773546325742355,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429678438755442,
+     "ppl": 1.778606773867419,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425812307744028,
+     "ppl": 1.7788787441581682,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429006068144761,
+     "ppl": 1.7785201941679487,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8427829419576071,
+     "ppl": 1.7782367922803524,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422282362037955,
+     "ppl": 1.7794288705432442,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.7781062872960305,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8428737119900489,
+    "acc_min": 0.8422282362037955,
+    "acc_sd": 0.0003688007110493081,
+    "recall_mean": 0.998046994202014,
+    "recall_min": 0.9966432712847116,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.15733472289926054,
+    "recall_drop_pt": 0.19530057979859627,
+    "meets": true,
+    "ref_acc_drop_pt": 0.09345951488460846,
+    "ref_recall_drop_pt": 0.13426914861153216,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "pcmi20=2592000.0": {
+   "axis": "pcmi20",
+   "value": 2592000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.018014840347093282,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.036029680694186564,
+    "thr_sigma": 0.036029680694186564,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 5184000.0,
+    "age_comp": "mean",
+    "age_cal": 2592000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.842698895631272,
+     "ppl": 1.7801293584812212,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421946176732615,
+     "ppl": 1.7807088830238271,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432704106503505,
+     "ppl": 1.7804267105911926,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424971844480678,
+     "ppl": 1.7803840407990907,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.84276613269234,
+     "ppl": 1.7805748060839934,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.84276613269234,
+     "ppl": 1.7815756429602105,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421441898774604,
+     "ppl": 1.7801370291031986,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425476122438689,
+     "ppl": 1.7812610227636971,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429846531408112,
+     "ppl": 1.7797015800432927,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424635659175338,
+     "ppl": 1.780809118488343,
+     "recall": 0.996032956972841,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8426333394967306,
+    "acc_min": 0.8421441898774604,
+    "acc_sd": 0.00034242618335783397,
+    "recall_mean": 0.9973756484589563,
+    "recall_min": 0.996032956972841,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.18137197223109247,
+    "recall_drop_pt": 0.2624351541043679,
+    "meets": true,
+    "ref_acc_drop_pt": 0.1174967642164404,
+    "ref_recall_drop_pt": 0.2014037229173038,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "pcmi20=7776000.0": {
+   "axis": "pcmi20",
+   "value": 7776000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.01903208500038422,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03806417000076844,
+    "thr_sigma": 0.03806417000076844,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 15552000.0,
+    "age_comp": "mean",
+    "age_cal": 7776000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8424635659175338,
+     "ppl": 1.7855085590205237,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424467566522668,
+     "ppl": 1.784368469820711,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431023179976803,
+     "ppl": 1.7835257927624244,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7823413709514004,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431023179976803,
+     "ppl": 1.7829538390861224,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422786639995966,
+     "ppl": 1.78706382009581,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421105713469265,
+     "ppl": 1.783165325530055,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432367921198164,
+     "ppl": 1.7839563938786742,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422618547343296,
+     "ppl": 1.7833136195466046,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424299473869997,
+     "ppl": 1.783739587014883,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8425812307744028,
+    "acc_min": 0.8421105713469265,
+    "acc_sd": 0.0004059823263515645,
+    "recall_mean": 0.9962465669819958,
+    "recall_min": 0.9948123283490998,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.1865828444638673,
+    "recall_drop_pt": 0.37534330180042375,
+    "meets": true,
+    "ref_acc_drop_pt": 0.12270763644921523,
+    "ref_recall_drop_pt": 0.31431187061335963,
+    "ref_meets": true
+   },
+   "seconds": 32.8
+  },
+  "pcmi20=31536000.0": {
+   "axis": "pcmi20",
+   "value": 31536000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "pcm",
+    "mapping": "full",
+    "read_noise": 0.020412154381502682,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.040824308763005364,
+    "thr_sigma": 0.040824308763005364,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "pcm_full",
+    "age_x": 63072000.0,
+    "age_comp": "mean",
+    "age_cal": 31536000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8425644215091358,
+     "ppl": 1.788882837354098,
+     "recall": 0.9935916997253585,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841606293388916,
+     "ppl": 1.7919857252370992,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424971844480678,
+     "ppl": 1.7879278474382496,
+     "recall": 0.9945071711931645,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841606293388916,
+     "ppl": 1.7884140711565824,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421609991427275,
+     "ppl": 1.7884982993774636,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418920508984552,
+     "ppl": 1.791204812925607,
+     "recall": 0.9938968568812938,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419929064900573,
+     "ppl": 1.7885731069929776,
+     "recall": 0.9908452853219408,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433712662419526,
+     "ppl": 1.7906609370345108,
+     "recall": 0.9932865425694233,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422114269385285,
+     "ppl": 1.7889992588634755,
+     "recall": 0.9914555996338114,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423459010606646,
+     "ppl": 1.7889522870337577,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8422248743507421,
+    "acc_min": 0.841606293388916,
+    "acc_sd": 0.0005220082078080686,
+    "recall_mean": 0.9938663411657003,
+    "recall_min": 0.9908452853219408,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.22221848682993928,
+    "recall_drop_pt": 0.6133658834299727,
+    "meets": true,
+    "ref_acc_drop_pt": 0.1583432788152872,
+    "ref_recall_drop_pt": 0.5523344522429086,
+    "ref_meets": true
+   },
+   "seconds": 32.4
+  },
+  "hermfa=0.0": {
+   "axis": "hermfa",
+   "value": 0.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02,
+    "thr_sigma": 0.02,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 0.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8436402144862248,
+     "ppl": 1.775800344227457,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429846531408112,
+     "ppl": 1.7765559347492685,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425980400396699,
+     "ppl": 1.7774127954954393,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7762589083681473,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434721218335547,
+     "ppl": 1.7738247626593406,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842816560488141,
+     "ppl": 1.7757506145255704,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436234052209578,
+     "ppl": 1.7749034559829435,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8433376477114185,
+     "ppl": 1.7770202655276575,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429510346102772,
+     "ppl": 1.7754256859018582,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842732514161806,
+     "ppl": 1.7765832749864692,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.843053571128406,
+    "acc_min": 0.8423795195911987,
+    "acc_sd": 0.00044235664516387906,
+    "recall_mean": 0.9976808056148917,
+    "recall_min": 0.9972535855965823,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.1393488090635553,
+    "recall_drop_pt": 0.2319194385108303,
+    "meets": true,
+    "ref_acc_drop_pt": 0.07547360104890322,
+    "ref_recall_drop_pt": 0.1708880073237662,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "hermfa=100.0": {
+   "axis": "hermfa",
+   "value": 100.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01016350839811869,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02032701679623738,
+    "thr_sigma": 0.02032701679623738,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 100.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8434721218335547,
+     "ppl": 1.7748109820948903,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422786639995966,
+     "ppl": 1.7772966466054354,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429510346102772,
+     "ppl": 1.7770146502504278,
+     "recall": 0.9981690570643882,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421946176732615,
+     "ppl": 1.7762114109152287,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419760972247903,
+     "ppl": 1.776000647179877,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426484678354709,
+     "ppl": 1.7749575324234217,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421105713469265,
+     "ppl": 1.7767495418506767,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8434385033030206,
+     "ppl": 1.777443679365171,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425476122438689,
+     "ppl": 1.7774526951638097,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432199828545495,
+     "ppl": 1.7769464953261962,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8426837672925317,
+    "acc_min": 0.8419760972247903,
+    "acc_sd": 0.000558032164517502,
+    "recall_mean": 0.9976808056148917,
+    "recall_min": 0.9966432712847116,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.17632919265098135,
+    "recall_drop_pt": 0.2319194385108303,
+    "meets": true,
+    "ref_acc_drop_pt": 0.11245398463632927,
+    "ref_recall_drop_pt": 0.1708880073237662,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "hermfa=1000.0": {
+   "axis": "hermfa",
+   "value": 1000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.010743011732208553,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.021486023464417105,
+    "thr_sigma": 0.021486023464417105,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 1000.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8440436368526332,
+     "ppl": 1.7753784584480439,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432199828545495,
+     "ppl": 1.7754102687177267,
+     "recall": 0.9993896856881294,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7769101655754989,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.7752668428624507,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8427997512228741,
+     "ppl": 1.7767903307928168,
+     "recall": 0.9987793713762587,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8439427812610311,
+     "ppl": 1.774618460159077,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842749323427073,
+     "ppl": 1.775604217318817,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422282362037955,
+     "ppl": 1.7794226196451721,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435729774251568,
+     "ppl": 1.7770804740827548,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7757562986824313,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8430384427896657,
+    "acc_min": 0.8422282362037955,
+    "acc_sd": 0.0006509139436099796,
+    "recall_mean": 0.9978333841928593,
+    "recall_min": 0.996032956972841,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.14086164293758419,
+    "recall_drop_pt": 0.2166615807140726,
+    "meets": true,
+    "ref_acc_drop_pt": 0.07698643492293211,
+    "ref_recall_drop_pt": 0.1556301495270085,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "hermfa=3600.0": {
+   "axis": "hermfa",
+   "value": 3600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.011249938389659288,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.022499876779318577,
+    "thr_sigma": 0.022499876779318577,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 3600.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.842749323427073,
+     "ppl": 1.7790014502562659,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424971844480678,
+     "ppl": 1.7792644120527938,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8417575767763191,
+     "ppl": 1.7814693109670388,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430182716713452,
+     "ppl": 1.7780558217098654,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422282362037955,
+     "ppl": 1.779336701231729,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436906422820258,
+     "ppl": 1.7775303525525388,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421946176732615,
+     "ppl": 1.779033208627308,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424299473869997,
+     "ppl": 1.781756884033988,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842749323427073,
+     "ppl": 1.782719873660486,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8425308029786018,
+     "ppl": 1.7802958403199165,
+     "recall": 0.9972535855965823,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8425845926274562,
+    "acc_min": 0.8417575767763191,
+    "acc_sd": 0.0005231496571861599,
+    "recall_mean": 0.9970399755874275,
+    "recall_min": 0.996032956972841,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.18624665915852878,
+    "recall_drop_pt": 0.29600244125724817,
+    "meets": true,
+    "ref_acc_drop_pt": 0.12237145114387671,
+    "ref_recall_drop_pt": 0.23497101007018406,
+    "ref_meets": true
+   },
+   "seconds": 32.4
+  },
+  "hermfa=7200.0": {
+   "axis": "hermfa",
+   "value": 7200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.011553885756238932,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.023107771512477865,
+    "thr_sigma": 0.023107771512477865,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 7200.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8424971844480678,
+     "ppl": 1.781423750410632,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842682086366005,
+     "ppl": 1.781360938409076,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423963288564656,
+     "ppl": 1.7830091998356703,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419256694289893,
+     "ppl": 1.780392136290631,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423963288564656,
+     "ppl": 1.78141445128749,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431359365282144,
+     "ppl": 1.7811974855274835,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432536013850834,
+     "ppl": 1.7821988918182772,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426148493049369,
+     "ppl": 1.7848735317431326,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424635659175338,
+     "ppl": 1.7831660573099652,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422450454690625,
+     "ppl": 1.783212891848868,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8425610596560824,
+    "acc_min": 0.8419256694289893,
+    "acc_sd": 0.000394275919514591,
+    "recall_mean": 0.9957583155324993,
+    "recall_min": 0.9948123283490998,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.18859995629590953,
+    "recall_drop_pt": 0.4241684467500728,
+    "meets": true,
+    "ref_acc_drop_pt": 0.12472474828125746,
+    "ref_recall_drop_pt": 0.3631370155630087,
+    "ref_meets": true
+   },
+   "seconds": 32.6
+  },
+  "hermfa=21600.0": {
+   "axis": "hermfa",
+   "value": 21600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.012064159209871006,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02412831841974201,
+    "thr_sigma": 0.02412831841974201,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 21600.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8414718192667798,
+     "ppl": 1.7865104681774286,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841673530449984,
+     "ppl": 1.7879825114729335,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418080045721201,
+     "ppl": 1.7888612101291443,
+     "recall": 0.9945071711931645,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8420769528163924,
+     "ppl": 1.7888229189831475,
+     "recall": 0.9932865425694233,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413037266141097,
+     "ppl": 1.7865760132175679,
+     "recall": 0.992065913945682,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426484678354709,
+     "ppl": 1.7863707494286711,
+     "recall": 0.9929813854134879,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422786639995966,
+     "ppl": 1.7907948033755907,
+     "recall": 0.9938968568812938,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423627103259317,
+     "ppl": 1.7893449413306868,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424803751828007,
+     "ppl": 1.7896632661542595,
+     "recall": 0.9914555996338114,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8426148493049369,
+     "ppl": 1.7886838855553713,
+     "recall": 0.9932865425694233,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8420719100368123,
+    "acc_min": 0.8413037266141097,
+    "acc_sd": 0.0004830401698440804,
+    "recall_mean": 0.9938358254501067,
+    "recall_min": 0.9914555996338114,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.23751491822292525,
+    "recall_drop_pt": 0.6164174549893264,
+    "meets": true,
+    "ref_acc_drop_pt": 0.17363971020827318,
+    "ref_recall_drop_pt": 0.5553860238022623,
+    "ref_meets": true
+   },
+   "seconds": 32.7
+  },
+  "hermfa=43200.0": {
+   "axis": "hermfa",
+   "value": 43200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01240104802439196,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02480209604878392,
+    "thr_sigma": 0.02480209604878392,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 43200.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8416903397152511,
+     "ppl": 1.7911106370767942,
+     "recall": 0.9923710711016174,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413373451446438,
+     "ppl": 1.7952484236733988,
+     "recall": 0.9890143423863289,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422450454690625,
+     "ppl": 1.79350844287364,
+     "recall": 0.9914555996338114,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418416231026542,
+     "ppl": 1.7929893705563762,
+     "recall": 0.9890143423863289,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8412869173488426,
+     "ppl": 1.7916208718621525,
+     "recall": 0.9890143423863289,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8420601435511254,
+     "ppl": 1.793156024861346,
+     "recall": 0.9887091852303936,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413205358793767,
+     "ppl": 1.7945371552275822,
+     "recall": 0.9899298138541349,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418248138373872,
+     "ppl": 1.792346577974103,
+     "recall": 0.9932865425694233,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8420433342858583,
+     "ppl": 1.7936153020784171,
+     "recall": 0.9917607567897467,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8410683969003715,
+     "ppl": 1.7947283911300598,
+     "recall": 0.9935916997253585,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8416718495234573,
+    "acc_min": 0.8410683969003715,
+    "acc_sd": 0.0003968671919930935,
+    "recall_mean": 0.9908147696063473,
+    "recall_min": 0.9887091852303936,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.2775209695584202,
+    "recall_drop_pt": 0.918523039365271,
+    "meets": true,
+    "ref_acc_drop_pt": 0.21364576154376813,
+    "ref_recall_drop_pt": 0.8574916081782069,
+    "ref_meets": true
+   },
+   "seconds": 32.7
+  },
+  "hermfa=86400.0": {
+   "axis": "hermfa",
+   "value": 86400.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.012748512550770464,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.025497025101540928,
+    "thr_sigma": 0.025497025101540928,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 86400.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8402615521675547,
+     "ppl": 1.7982899402104238,
+     "recall": 0.9896246566981995,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408162579213663,
+     "ppl": 1.7983747221137218,
+     "recall": 0.9899298138541349,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.840614546738162,
+     "ppl": 1.7999856583549982,
+     "recall": 0.9859627708269759,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408834949824343,
+     "ppl": 1.8009751147575448,
+     "recall": 0.988098870918523,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408666857171673,
+     "ppl": 1.7978357963099905,
+     "recall": 0.9877937137625877,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418752416331882,
+     "ppl": 1.798572301303172,
+     "recall": 0.9884040280744584,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418752416331882,
+     "ppl": 1.8006948002744096,
+     "recall": 0.9871833994507171,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841656721184717,
+     "ppl": 1.7975001580360392,
+     "recall": 0.9865730851388465,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8407490208602982,
+     "ppl": 1.8008663981081812,
+     "recall": 0.9871833994507171,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413373451446438,
+     "ppl": 1.7993888575093353,
+     "recall": 0.9835215135794935,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.841093610798272,
+    "acc_min": 0.8402615521675547,
+    "acc_sd": 0.0005589203574677931,
+    "recall_mean": 0.9874275251754654,
+    "recall_min": 0.9835215135794935,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.3353448420769456,
+    "recall_drop_pt": 1.2572474824534607,
+    "meets": true,
+    "ref_acc_drop_pt": 0.2714696340622935,
+    "ref_recall_drop_pt": 1.1962160512663966,
+    "ref_meets": true
+   },
+   "seconds": 32.8
+  },
+  "hermfa=172800.0": {
+   "axis": "hermfa",
+   "value": 172800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.013106316286379928,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.026212632572759857,
+    "thr_sigma": 0.026212632572759857,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 172800.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8398245112706123,
+     "ppl": 1.8054147991308584,
+     "recall": 0.9816905706438815,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8400598409843506,
+     "ppl": 1.8070847683836753,
+     "recall": 0.9792493133963991,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8404296448202249,
+     "ppl": 1.807510806102247,
+     "recall": 0.981080256332011,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8412869173488426,
+     "ppl": 1.8079927839513268,
+     "recall": 0.9819957277998169,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8397236556790103,
+     "ppl": 1.8049386342669562,
+     "recall": 0.9795544705523345,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8411188246961725,
+     "ppl": 1.8072013658492916,
+     "recall": 0.9816905706438815,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841723958245785,
+     "ppl": 1.80848400414704,
+     "recall": 0.9847421422032346,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8404464540854919,
+     "ppl": 1.805041952172165,
+     "recall": 0.9816905706438815,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8406817837992301,
+     "ppl": 1.8082390749140493,
+     "recall": 0.9807750991760756,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8412196802877746,
+     "ppl": 1.8068084263946138,
+     "recall": 0.9823008849557522,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8406515271217495,
+    "acc_min": 0.8397236556790103,
+    "acc_sd": 0.0006734809730502717,
+    "recall_mean": 0.9814769606347269,
+    "recall_min": 0.9792493133963991,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.3795532097291998,
+    "recall_drop_pt": 1.8523039365273108,
+    "meets": true,
+    "ref_acc_drop_pt": 0.31567800171454774,
+    "ref_recall_drop_pt": 1.7912725053402467,
+    "ref_meets": true
+   },
+   "seconds": 33.0
+  },
+  "hermfa=604800.0": {
+   "axis": "hermfa",
+   "value": 604800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.013779358999998926,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.027558717999997852,
+    "thr_sigma": 0.027558717999997852,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 604800.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8380259198870418,
+     "ppl": 1.821732683195379,
+     "recall": 0.9615501983521514,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8381435847439108,
+     "ppl": 1.824537709342439,
+     "recall": 0.9594140982606042,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8389840480072616,
+     "ppl": 1.8258591169939489,
+     "recall": 0.9670430271589868,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8393370425778689,
+     "ppl": 1.8266814346688995,
+     "recall": 0.9630759841318279,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.838345295927115,
+     "ppl": 1.8205653548314435,
+     "recall": 0.9713152273420812,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.839454707434738,
+     "ppl": 1.8254241548880294,
+     "recall": 0.9636862984436985,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8386142441713873,
+     "ppl": 1.8289350961510207,
+     "recall": 0.9655172413793104,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8398581298011464,
+     "ppl": 1.8220781403428543,
+     "recall": 0.9658223985352457,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8384293422534501,
+     "ppl": 1.8255103658883534,
+     "recall": 0.961245041196216,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8389504294767276,
+     "ppl": 1.8255196254975679,
+     "recall": 0.9569728410131217,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8388142744280648,
+    "acc_min": 0.8380259198870418,
+    "acc_sd": 0.0006055199355964339,
+    "recall_mean": 0.9635642355813244,
+    "recall_min": 0.9569728410131217,
+    "demo_all": 9,
+    "n_chips": 10,
+    "acc_drop_pt": 0.563278479097673,
+    "recall_drop_pt": 3.6435764418675576,
+    "meets": false,
+    "ref_acc_drop_pt": 0.49940327108302096,
+    "ref_recall_drop_pt": 3.5825450106804935,
+    "ref_meets": false
+   },
+   "seconds": 33.2
+  },
+  "hermfa=1209600.0": {
+   "axis": "hermfa",
+   "value": 1209600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.014166655838464999,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.028333311676929998,
+    "thr_sigma": 0.028333311676929998,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 1209600.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8370341732362878,
+     "ppl": 1.8353664219661907,
+     "recall": 0.9517851693622216,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8373367400110941,
+     "ppl": 1.8380053081818477,
+     "recall": 0.9459871833994508,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8380763476828428,
+     "ppl": 1.8383639303127566,
+     "recall": 0.9450717119316447,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8377401623775025,
+     "ppl": 1.8363848529923572,
+     "recall": 0.9490387549588037,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8380427291523087,
+     "ppl": 1.8338341147745634,
+     "recall": 0.9533109551418981,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8376729253164344,
+     "ppl": 1.8394694153527127,
+     "recall": 0.9484284406469332,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8374544048679632,
+     "ppl": 1.844044722744021,
+     "recall": 0.9511748550503509,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8380427291523087,
+     "ppl": 1.8355807054287463,
+     "recall": 0.9527006408300275,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8374880233984973,
+     "ppl": 1.8382665507708433,
+     "recall": 0.9472078120231919,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8377065438469684,
+     "ppl": 1.8369763893151367,
+     "recall": 0.9527006408300275,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8376594779042208,
+    "acc_min": 0.8370341732362878,
+    "acc_sd": 0.0003404354635972963,
+    "recall_mean": 0.949740616417455,
+    "recall_min": 0.9450717119316447,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.6787581314820712,
+    "recall_drop_pt": 5.0259383582545,
+    "meets": false,
+    "ref_acc_drop_pt": 0.6148829234674191,
+    "ref_recall_drop_pt": 4.964906927067436,
+    "ref_meets": false
+   },
+   "seconds": 33.3
+  },
+  "hermfa=2592000.0": {
+   "axis": "hermfa",
+   "value": 2592000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.014605133815292918,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.029210267630585835,
+    "thr_sigma": 0.029210267630585835,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 2592000.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8344119278546335,
+     "ppl": 1.8553118887522495,
+     "recall": 0.9298138541348795,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8335378460607487,
+     "ppl": 1.857132649862797,
+     "recall": 0.9282880683552029,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8355213393622565,
+     "ppl": 1.8562555486095258,
+     "recall": 0.9246261824839792,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8365635138088114,
+     "ppl": 1.8517821692693244,
+     "recall": 0.934391211473909,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8356221949538586,
+     "ppl": 1.8500543580041673,
+     "recall": 0.9331705828501679,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8358575246675968,
+     "ppl": 1.8576634152951983,
+     "recall": 0.9261519682636558,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8354036745053873,
+     "ppl": 1.864566136363177,
+     "recall": 0.9325602685382972,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.836059235850801,
+     "ppl": 1.8529739240206657,
+     "recall": 0.9310344827586207,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8359919987897328,
+     "ppl": 1.8541472707330648,
+     "recall": 0.927372596887397,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8363954211561413,
+     "ppl": 1.8574015809234738,
+     "recall": 0.9139456820262435,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8355364677009968,
+    "acc_min": 0.8335378460607487,
+    "acc_sd": 0.0009226042742020179,
+    "recall_mean": 0.9281354897772353,
+    "recall_min": 0.9139456820262435,
+    "demo_all": 5,
+    "n_chips": 10,
+    "acc_drop_pt": 0.8910591518044741,
+    "recall_drop_pt": 7.186451022276474,
+    "meets": false,
+    "ref_acc_drop_pt": 0.8271839437898221,
+    "ref_recall_drop_pt": 7.12541959108941,
+    "ref_meets": false
+   },
+   "seconds": 33.6
+  },
+  "hermfa=7776000.0": {
+   "axis": "hermfa",
+   "value": 7776000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.015261228575195556,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.030522457150391112,
+    "thr_sigma": 0.030522457150391112,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 7776000.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8315207342287069,
+     "ppl": 1.8803577713956052,
+     "recall": 0.8779371376258773,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8291170092955237,
+     "ppl": 1.8886908191440475,
+     "recall": 0.8800732377174245,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8320250121867173,
+     "ppl": 1.88729868970608,
+     "recall": 0.8803783948733598,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8312517859844346,
+     "ppl": 1.8827195940254835,
+     "recall": 0.8986878242294781,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8315375434939739,
+     "ppl": 1.8853196049283665,
+     "recall": 0.8968568812938663,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8319073473298482,
+     "ppl": 1.8920206663319108,
+     "recall": 0.8715288373512359,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8322603419004555,
+     "ppl": 1.8954790038597011,
+     "recall": 0.8840402807445834,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8335882738565498,
+     "ppl": 1.8835512257124902,
+     "recall": 0.8880073237717424,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8318737287993142,
+     "ppl": 1.8852869859306967,
+     "recall": 0.8931949954226427,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8318233010035131,
+     "ppl": 1.889828708368765,
+     "recall": 0.8791577662496185,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8316905078079038,
+    "acc_min": 0.8291170092955237,
+    "acc_sd": 0.0011057393691193329,
+    "recall_mean": 0.8849862679279829,
+    "recall_min": 0.8715288373512359,
+    "demo_all": 5,
+    "n_chips": 10,
+    "acc_drop_pt": 1.275655141113774,
+    "recall_drop_pt": 11.501373207201715,
+    "meets": false,
+    "ref_acc_drop_pt": 1.211779933099122,
+    "ref_recall_drop_pt": 11.440341776014652,
+    "ref_meets": false
+   },
+   "seconds": 31.8
+  },
+  "hermfa=31536000.0": {
+   "axis": "hermfa",
+   "value": 31536000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01614028409075602,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03228056818151204,
+    "thr_sigma": 0.03228056818151204,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 31536000.0,
+    "age_comp": "fit",
+    "age_cal": null
+   },
+   "chips": [
+    {
+     "token_acc": 0.8243767964902254,
+     "ppl": 1.9415530187697692,
+     "recall": 0.8007323771742447,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8211998453547595,
+     "ppl": 1.9476690204580838,
+     "recall": 0.805004577357339,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8238052814711468,
+     "ppl": 1.9499288019347059,
+     "recall": 0.8141592920353983,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8237044258795448,
+     "ppl": 1.939426146433326,
+     "recall": 0.8254501068050045,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8251500226925081,
+     "ppl": 1.9404784291221198,
+     "recall": 0.8178211779066219,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8252004504883091,
+     "ppl": 1.949063863691373,
+     "recall": 0.8126335062557217,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8241918945722883,
+     "ppl": 1.950842831401561,
+     "recall": 0.8141592920353983,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8244104150207594,
+     "ppl": 1.9439611030625794,
+     "recall": 0.8108025633201098,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8242255131028223,
+     "ppl": 1.9473739132769186,
+     "recall": 0.8147696063472688,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8224941587803197,
+     "ppl": 1.9538859456280453,
+     "recall": 0.7995117485505036,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8238758803852684,
+    "acc_min": 0.8211998453547595,
+    "acc_sd": 0.0012129567059048054,
+    "recall_mean": 0.8115044247787611,
+    "recall_min": 0.7995117485505036,
+    "demo_all": 0,
+    "n_chips": 10,
+    "acc_drop_pt": 2.057117883377313,
+    "recall_drop_pt": 18.849557522123895,
+    "meets": false,
+    "ref_acc_drop_pt": 1.9932426753626609,
+    "ref_recall_drop_pt": 18.78852609093683,
+    "ref_meets": false
+   },
+   "seconds": 34.2
+  },
+  "hermi20=1000.0": {
+   "axis": "hermi20",
+   "value": 1000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.010743011732208553,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.021486023464417105,
+    "thr_sigma": 0.021486023464417105,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 2000.0,
+    "age_comp": "fit",
+    "age_cal": 1000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8425644215091358,
+     "ppl": 1.7771178720902365,
+     "recall": 0.9990845285321941,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8435561681598898,
+     "ppl": 1.7783197530113142,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429510346102772,
+     "ppl": 1.77843388142472,
+     "recall": 0.9975587427525175,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432367921198164,
+     "ppl": 1.776299875576974,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423627103259317,
+     "ppl": 1.7784966340080786,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8436065959556908,
+     "ppl": 1.77798950936365,
+     "recall": 0.9966432712847116,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842682086366005,
+     "ppl": 1.7781426706907317,
+     "recall": 0.9984742142203235,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429174160797431,
+     "ppl": 1.7803451128123433,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8431863643240154,
+     "ppl": 1.7785069105202267,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8428837975492092,
+     "ppl": 1.7792241066343897,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8429947386999714,
+    "acc_min": 0.8423627103259317,
+    "acc_sd": 0.00040653872084704635,
+    "recall_mean": 0.9970399755874275,
+    "recall_min": 0.9957277998169057,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.14523205190700716,
+    "recall_drop_pt": 0.29600244125724817,
+    "meets": true,
+    "ref_acc_drop_pt": 0.08135684389235509,
+    "ref_recall_drop_pt": 0.23497101007018406,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "hermi20=3600.0": {
+   "axis": "hermi20",
+   "value": 3600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.011249938389659288,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.022499876779318577,
+    "thr_sigma": 0.022499876779318577,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 7200.0,
+    "age_comp": "fit",
+    "age_cal": 3600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8424299473869997,
+     "ppl": 1.7820449423142504,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8418584323679212,
+     "ppl": 1.7840061337450575,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8415390563278479,
+     "ppl": 1.7832712903876746,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.842698895631272,
+     "ppl": 1.7824793993300971,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421946176732615,
+     "ppl": 1.7820725279171932,
+     "recall": 0.9969484284406469,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8430686994671462,
+     "ppl": 1.7831931480135852,
+     "recall": 0.9957277998169057,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421441898774604,
+     "ppl": 1.783029073344533,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8432704106503505,
+     "ppl": 1.7857975462959055,
+     "recall": 0.9963381141287763,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422954732648636,
+     "ppl": 1.7847276275359565,
+     "recall": 0.9948123283490998,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423627103259317,
+     "ppl": 1.7832395588140402,
+     "recall": 0.9978638999084528,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8423862432973055,
+    "acc_min": 0.8415390563278479,
+    "acc_sd": 0.0005214907304077975,
+    "recall_mean": 0.9959108941104668,
+    "recall_min": 0.9948123283490998,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.20608159217360145,
+    "recall_drop_pt": 0.4089105889533151,
+    "meets": true,
+    "ref_acc_drop_pt": 0.14220638415894937,
+    "ref_recall_drop_pt": 0.347879157766251,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "hermi20=7200.0": {
+   "axis": "hermi20",
+   "value": 7200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.011553885756238932,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.023107771512477865,
+    "thr_sigma": 0.023107771512477865,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 14400.0,
+    "age_comp": "fit",
+    "age_cal": 7200.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.841606293388916,
+     "ppl": 1.7871087328289519,
+     "recall": 0.9954226426609704,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421273806121934,
+     "ppl": 1.7890734119645333,
+     "recall": 0.9929813854134879,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419256694289893,
+     "ppl": 1.7888267363152137,
+     "recall": 0.9945071711931645,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8423795195911987,
+     "ppl": 1.7865474781013961,
+     "recall": 0.9923710711016174,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8411020154309056,
+     "ppl": 1.786856227047456,
+     "recall": 0.9926762282575526,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8429006068144761,
+     "ppl": 1.7866834858932417,
+     "recall": 0.996032956972841,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422114269385285,
+     "ppl": 1.7880544650976717,
+     "recall": 0.992065913945682,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419929064900573,
+     "ppl": 1.7901355187318528,
+     "recall": 0.9945071711931645,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841673530449984,
+     "ppl": 1.7882765519374229,
+     "recall": 0.9951174855050351,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419592879595232,
+     "ppl": 1.7878519662559618,
+     "recall": 0.9935916997253585,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8419878637104772,
+    "acc_min": 0.8411020154309056,
+    "acc_sd": 0.00048186886191961255,
+    "recall_mean": 0.9939273725968873,
+    "recall_min": 0.992065913945682,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.2459195508564327,
+    "recall_drop_pt": 0.6072627403112651,
+    "meets": true,
+    "ref_acc_drop_pt": 0.18204434284178062,
+    "ref_recall_drop_pt": 0.546231309124201,
+    "ref_meets": true
+   },
+   "seconds": 32.5
+  },
+  "hermi20=21600.0": {
+   "axis": "hermi20",
+   "value": 21600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.012064159209871006,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02412831841974201,
+    "thr_sigma": 0.02412831841974201,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 43200.0,
+    "age_comp": "fit",
+    "age_cal": 21600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8410515876351045,
+     "ppl": 1.7961519217608328,
+     "recall": 0.9917607567897467,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8411356339614395,
+     "ppl": 1.7979304290623366,
+     "recall": 0.9887091852303936,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8420097157553244,
+     "ppl": 1.7973768250934152,
+     "recall": 0.9884040280744584,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8421946176732615,
+     "ppl": 1.7951401705892842,
+     "recall": 0.9902349710100702,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8416903397152511,
+     "ppl": 1.7947051318200387,
+     "recall": 0.9887091852303936,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8424131381217327,
+     "ppl": 1.7945460220660632,
+     "recall": 0.9868782422947818,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841656721184717,
+     "ppl": 1.7977360337263486,
+     "recall": 0.9902349710100702,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841723958245785,
+     "ppl": 1.79478718152158,
+     "recall": 0.9938968568812938,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413205358793767,
+     "ppl": 1.7977026578043998,
+     "recall": 0.9923710711016174,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8422282362037955,
+     "ppl": 1.7947560846851969,
+     "recall": 0.9932865425694233,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8417424484375788,
+    "acc_min": 0.8410515876351045,
+    "acc_sd": 0.0004708894980900831,
+    "recall_mean": 0.990448581019225,
+    "recall_min": 0.9868782422947818,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.27046107814626685,
+    "recall_drop_pt": 0.955141898077505,
+    "meets": true,
+    "ref_acc_drop_pt": 0.20658587013161478,
+    "ref_recall_drop_pt": 0.8941104668904409,
+    "ref_meets": true
+   },
+   "seconds": 32.7
+  },
+  "hermi20=43200.0": {
+   "axis": "hermi20",
+   "value": 43200.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01240104802439196,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.02480209604878392,
+    "thr_sigma": 0.02480209604878392,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 86400.0,
+    "age_comp": "fit",
+    "age_cal": 43200.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8413205358793767,
+     "ppl": 1.8010370070991282,
+     "recall": 0.981080256332011,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8403287892286229,
+     "ppl": 1.8050498931105015,
+     "recall": 0.9890143423863289,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8407826393908322,
+     "ppl": 1.8036672299229406,
+     "recall": 0.9856576136710405,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419088601637222,
+     "ppl": 1.802352163870312,
+     "recall": 0.9856576136710405,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408162579213663,
+     "ppl": 1.80093051870448,
+     "recall": 0.9862679279829112,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8414213914709788,
+     "ppl": 1.8047027763480834,
+     "recall": 0.9871833994507171,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408162579213663,
+     "ppl": 1.8048108209873654,
+     "recall": 0.9826060421116876,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8419256694289893,
+     "ppl": 1.7992247250829185,
+     "recall": 0.9874885566066525,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841656721184717,
+     "ppl": 1.8049182202730334,
+     "recall": 0.9847421422032346,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.841723958245785,
+     "ppl": 1.801330961934706,
+     "recall": 0.9902349710100702,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8412701080835757,
+    "acc_min": 0.8403287892286229,
+    "acc_sd": 0.0005532039041063824,
+    "recall_mean": 0.9859932865425695,
+    "recall_min": 0.981080256332011,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.31769511354657887,
+    "recall_drop_pt": 1.4006713457430542,
+    "meets": true,
+    "ref_acc_drop_pt": 0.2538199055319268,
+    "ref_recall_drop_pt": 1.33963991455599,
+    "ref_meets": true
+   },
+   "seconds": 33.1
+  },
+  "hermi20=86400.0": {
+   "axis": "hermi20",
+   "value": 86400.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.012748512550770464,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.025497025101540928,
+    "thr_sigma": 0.025497025101540928,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 172800.0,
+    "age_comp": "fit",
+    "age_cal": 86400.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8398581298011464,
+     "ppl": 1.8103484646361978,
+     "recall": 0.9783338419285932,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8401775058412196,
+     "ppl": 1.8130211094250042,
+     "recall": 0.9774183704607873,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8406313560034291,
+     "ppl": 1.814992853878585,
+     "recall": 0.9758925846811107,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8413709636751777,
+     "ppl": 1.8089160284272991,
+     "recall": 0.9786389990845286,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8403287892286229,
+     "ppl": 1.809020257004468,
+     "recall": 0.9813854134879463,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8402111243717537,
+     "ppl": 1.81339771803606,
+     "recall": 0.9798596277082697,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8404464540854919,
+     "ppl": 1.8136591547499121,
+     "recall": 0.981080256332011,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8409339227782353,
+     "ppl": 1.80677593492476,
+     "recall": 0.977113213304852,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8408666857171673,
+     "ppl": 1.8138162075607844,
+     "recall": 0.9783338419285932,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8414045822057118,
+     "ppl": 1.8102567590325713,
+     "recall": 0.9795544705523345,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8406229513707956,
+    "acc_min": 0.8398581298011464,
+    "acc_sd": 0.0005161080144549603,
+    "recall_mean": 0.9787610619469026,
+    "recall_min": 0.9758925846811107,
+    "demo_all": 10,
+    "n_chips": 10,
+    "acc_drop_pt": 0.3824107848245939,
+    "recall_drop_pt": 2.12389380530974,
+    "meets": false,
+    "ref_acc_drop_pt": 0.3185355768099418,
+    "ref_recall_drop_pt": 2.062862374122676,
+    "ref_meets": false
+   },
+   "seconds": 33.2
+  },
+  "hermi20=172800.0": {
+   "axis": "hermi20",
+   "value": 172800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.013106316286379928,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.026212632572759857,
+    "thr_sigma": 0.026212632572759857,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 345600.0,
+    "age_comp": "fit",
+    "age_cal": 172800.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8390344758030627,
+     "ppl": 1.82101353740854,
+     "recall": 0.9685688129386634,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.839454707434738,
+     "ppl": 1.82280518701478,
+     "recall": 0.9679584986267928,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8389672387419946,
+     "ppl": 1.8265333122044092,
+     "recall": 0.9700945987183399,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8402783614328218,
+     "ppl": 1.8197028653508123,
+     "recall": 0.9725358559658224,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8379250642954397,
+     "ppl": 1.8207340342796203,
+     "recall": 0.9710100701861458,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8398917483316805,
+     "ppl": 1.8238560174506255,
+     "recall": 0.9694842844064693,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8392193777209999,
+     "ppl": 1.8273805608870048,
+     "recall": 0.9752822703692402,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8387150997629894,
+     "ppl": 1.8185421214324589,
+     "recall": 0.9697894415624047,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8393034240473349,
+     "ppl": 1.8244587320304955,
+     "recall": 0.9758925846811107,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8396228000874082,
+     "ppl": 1.820517658799876,
+     "recall": 0.9688739700945987,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8392412297658469,
+    "acc_min": 0.8379250642954397,
+    "acc_sd": 0.000651600880970968,
+    "recall_mean": 0.9709490387549587,
+    "recall_min": 0.9679584986267928,
+    "demo_all": 8,
+    "n_chips": 10,
+    "acc_drop_pt": 0.5205829453194588,
+    "recall_drop_pt": 2.905096124504125,
+    "meets": false,
+    "ref_acc_drop_pt": 0.45670773730480674,
+    "ref_recall_drop_pt": 2.844064693317061,
+    "ref_meets": false
+   },
+   "seconds": 33.4
+  },
+  "hermi20=604800.0": {
+   "axis": "hermi20",
+   "value": 604800.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.013779358999998926,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.027558717999997852,
+    "thr_sigma": 0.027558717999997852,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 1209600.0,
+    "age_comp": "fit",
+    "age_cal": 604800.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8364794674824764,
+     "ppl": 1.8461074509463233,
+     "recall": 0.9469026548672567,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8363954211561413,
+     "ppl": 1.8504066741948828,
+     "recall": 0.9401891974366798,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8365635138088114,
+     "ppl": 1.8501730749916128,
+     "recall": 0.942325297528227,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8376224975206333,
+     "ppl": 1.843305997045596,
+     "recall": 0.9487335978028685,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8365635138088114,
+     "ppl": 1.8468427821987667,
+     "recall": 0.9508696978944157,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8376224975206333,
+     "ppl": 1.8489019025061584,
+     "recall": 0.9417149832163564,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8374375956026963,
+     "ppl": 1.8560783987377105,
+     "recall": 0.9359169972535856,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8376393067859004,
+     "ppl": 1.842186836002872,
+     "recall": 0.9459871833994508,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8370677917668219,
+     "ppl": 1.8478083110587264,
+     "recall": 0.9411046689044859,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8386646719671883,
+     "ppl": 1.844614684066952,
+     "recall": 0.946292340555386,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8372056277420115,
+    "acc_min": 0.8363954211561413,
+    "acc_sd": 0.000726148153996184,
+    "recall_mean": 0.9440036618858713,
+    "recall_min": 0.9359169972535856,
+    "demo_all": 6,
+    "n_chips": 10,
+    "acc_drop_pt": 0.7241431477030047,
+    "recall_drop_pt": 5.599633811412874,
+    "meets": false,
+    "ref_acc_drop_pt": 0.6602679396883526,
+    "ref_recall_drop_pt": 5.53860238022581,
+    "ref_meets": false
+   },
+   "seconds": 33.9
+  },
+  "hermi20=1209600.0": {
+   "axis": "hermi20",
+   "value": 1209600.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.014166655838464999,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.028333311676929998,
+    "thr_sigma": 0.028333311676929998,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 2419200.0,
+    "age_comp": "fit",
+    "age_cal": 1209600.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8339412684271571,
+     "ppl": 1.861275135989881,
+     "recall": 0.9240158681721087,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8331848514901413,
+     "ppl": 1.8702435299786309,
+     "recall": 0.9145559963381141,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8355381486275235,
+     "ppl": 1.8686486999061653,
+     "recall": 0.9252364967958498,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8357062412801937,
+     "ppl": 1.856716692873906,
+     "recall": 0.9328654256942325,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8352187725874503,
+     "ppl": 1.8637419080304205,
+     "recall": 0.9331705828501679,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8360088080549999,
+     "ppl": 1.8680593224370592,
+     "recall": 0.9243210253280439,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8347481131599738,
+     "ppl": 1.875893005445335,
+     "recall": 0.9102837961550199,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8359247617286648,
+     "ppl": 1.8595831562406169,
+     "recall": 0.9243210253280439,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8344119278546335,
+     "ppl": 1.8660672379008385,
+     "recall": 0.9295086969789441,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8351515355263821,
+     "ppl": 1.8653764905207735,
+     "recall": 0.9240158681721087,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.834983442873712,
+    "acc_min": 0.8331848514901413,
+    "acc_sd": 0.0009161692104002155,
+    "recall_mean": 0.9242294781812633,
+    "recall_min": 0.9102837961550199,
+    "demo_all": 5,
+    "n_chips": 10,
+    "acc_drop_pt": 0.9463616345329551,
+    "recall_drop_pt": 7.5770521818736665,
+    "meets": false,
+    "ref_acc_drop_pt": 0.882486426518303,
+    "ref_recall_drop_pt": 7.516020750686603,
+    "ref_meets": false
+   },
+   "seconds": 33.7
+  },
+  "hermi20=2592000.0": {
+   "axis": "hermi20",
+   "value": 2592000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.014605133815292918,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.029210267630585835,
+    "thr_sigma": 0.029210267630585835,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 5184000.0,
+    "age_comp": "fit",
+    "age_cal": 2592000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8314871156981728,
+     "ppl": 1.8833593518314882,
+     "recall": 0.8907537381751602,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.829537240927199,
+     "ppl": 1.8950091344836135,
+     "recall": 0.8864815379920659,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8332520885512095,
+     "ppl": 1.890424705879423,
+     "recall": 0.896551724137931,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8333025163470105,
+     "ppl": 1.8800650550307005,
+     "recall": 0.9017393957888312,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8324116252878586,
+     "ppl": 1.8868659407558015,
+     "recall": 0.8992981385413488,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8324620530836597,
+     "ppl": 1.8929762542077466,
+     "recall": 0.8983826670735429,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8320586307172514,
+     "ppl": 1.898382405235759,
+     "recall": 0.8794629234055539,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8342774537324974,
+     "ppl": 1.8805218655782587,
+     "recall": 0.9111992676228258,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8324620530836597,
+     "ppl": 1.8908342159517062,
+     "recall": 0.892584681110772,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8319241565951152,
+     "ppl": 1.88637104966637,
+     "recall": 0.8904485810192249,
+     "demo": 5
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8323174934023634,
+    "acc_min": 0.829537240927199,
+    "acc_sd": 0.0012638957980589925,
+    "recall_mean": 0.8946902654867257,
+    "recall_min": 0.8794629234055539,
+    "demo_all": 7,
+    "n_chips": 10,
+    "acc_drop_pt": 1.2129565816678123,
+    "recall_drop_pt": 10.53097345132743,
+    "meets": false,
+    "ref_acc_drop_pt": 1.1490813736531602,
+    "ref_recall_drop_pt": 10.469942020140365,
+    "ref_meets": false
+   },
+   "seconds": 33.9
+  },
+  "hermi20=7776000.0": {
+   "axis": "hermi20",
+   "value": 7776000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.015261228575195556,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.030522457150391112,
+    "thr_sigma": 0.030522457150391112,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 15552000.0,
+    "age_comp": "fit",
+    "age_cal": 7776000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8269486140760788,
+     "ppl": 1.9240346083503927,
+     "recall": 0.827891364052487,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8243431779596914,
+     "ppl": 1.9401637417461857,
+     "recall": 0.8330790357033873,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8269149955455447,
+     "ppl": 1.9418692702880764,
+     "recall": 0.8391821788220933,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8278058866046966,
+     "ppl": 1.9210947493959838,
+     "recall": 0.8590173939578883,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8271335159940159,
+     "ppl": 1.9304818400365784,
+     "recall": 0.8446750076289289,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.827234371585618,
+     "ppl": 1.939017539270669,
+     "recall": 0.8342996643271284,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8259568674253248,
+     "ppl": 1.9438362404996619,
+     "recall": 0.8324687213915166,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8281756904405708,
+     "ppl": 1.9282045871235303,
+     "recall": 0.8388770216661581,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8266292380360054,
+     "ppl": 1.9368979592730293,
+     "recall": 0.8422337503814464,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8262594342001311,
+     "ppl": 1.9303395280301854,
+     "recall": 0.8513884650595056,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8267401791867678,
+    "acc_min": 0.8243431779596914,
+    "acc_sd": 0.0010683313350552603,
+    "recall_mean": 0.840311260299054,
+    "recall_min": 0.827891364052487,
+    "demo_all": 2,
+    "n_chips": 10,
+    "acc_drop_pt": 1.770688003227372,
+    "recall_drop_pt": 15.968873970094599,
+    "meets": false,
+    "ref_acc_drop_pt": 1.70681279521272,
+    "ref_recall_drop_pt": 15.907842538907534,
+    "ref_meets": false
+   },
+   "seconds": 34.1
+  },
+  "hermi20=31536000.0": {
+   "axis": "hermi20",
+   "value": 31536000.0,
+   "errors": {
+    "sigma_g": 1.0,
+    "prog": "hermes",
+    "mapping": "full",
+    "read_noise": 0.01614028409075602,
+    "write_err": 0.02,
+    "read_err": 0.02,
+    "eps_hold": 0.999,
+    "offset": 0.03228056818151204,
+    "thr_sigma": 0.03228056818151204,
+    "side": true,
+    "emb_read_noise": null,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 2,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": "hermes_full",
+    "age_x": 63072000.0,
+    "age_comp": "fit",
+    "age_cal": 31536000.0
+   },
+   "chips": [
+    {
+     "token_acc": 0.8173673328738801,
+     "ppl": 1.999543103720961,
+     "recall": 0.755263960939884,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.815064463532299,
+     "ppl": 2.0171402329673658,
+     "recall": 0.7476350320415014,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8181237498108958,
+     "ppl": 2.010191433539704,
+     "recall": 0.751296917912725,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8199055319291993,
+     "ppl": 1.9939736725407222,
+     "recall": 0.7784559047909674,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8174177606696811,
+     "ppl": 2.0071504065515513,
+     "recall": 0.782117790662191,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.8178716108318905,
+     "ppl": 2.0168207278768606,
+     "recall": 0.7601464754348489,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.817283286547545,
+     "ppl": 2.019219410293078,
+     "recall": 0.747329874885566,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8207459951925501,
+     "ppl": 1.9930099250400712,
+     "recall": 0.7656393042416845,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.8174849977307492,
+     "ppl": 2.0076139062380585,
+     "recall": 0.7540433323161428,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.8167621993242675,
+     "ppl": 2.0028483940381627,
+     "recall": 0.7525175465364663,
+     "demo": 4
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.8178026928442957,
+    "acc_min": 0.815064463532299,
+    "acc_sd": 0.001580497070000544,
+    "recall_mean": 0.7594446139761978,
+    "recall_min": 0.747329874885566,
+    "demo_all": 1,
+    "n_chips": 10,
+    "acc_drop_pt": 2.6644366374745765,
+    "recall_drop_pt": 24.05553860238022,
+    "meets": false,
+    "ref_acc_drop_pt": 2.6005614294599244,
+    "ref_recall_drop_pt": 23.994507171193156,
+    "ref_meets": false
+   },
+   "seconds": 34.2
+  }
+ },
+ "run": "results/stress/train/TC4W_s2_abs2_x4_b64",
+ "ref_run": "results/stress/train/TC4W_s2_int4",
+ "variant": "pairs2",
+ "kind": "ternres",
+ "levels": 4,
+ "chips": 10,
+ "chip_seed": 100,
+ "axes": [
+  "hermfa",
+  "hermi20",
+  "pcmfa",
+  "pcmi20"
+ ],
+ "ideal": {
+  "token_acc": 0.8444470592190415,
+  "ppl": 1.7575506194069312,
+  "recall": 1.0,
+  "demo": 5
+ },
+ "ref_ideal": {
+  "token_acc": 0.843808307138895,
+  "ppl": 1.7721776024876816,
+  "recall": 0.9993896856881294,
+  "demo": 5
+ }
+}
