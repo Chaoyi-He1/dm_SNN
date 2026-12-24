@@ -118,16 +118,13 @@ def interval(P, Q, k, a, just):
     """读法 5:t = 增益用到 2t 过的最后一档,L = 刚测过增益时的上限(两批芯片取低的)。"""
     if not all(has(D, k, x) for D in (P, Q) for x in (a, just)):
         return "—"
-    out = []
-    for D in (P, Q):
-        v = axis_values(a)
-        L, t = limit(D[k], just)[0], limit(D[k], a)[0]
-        if not L:
-            return "刚测过增益也不过"
-        i = -1 if t is None else v.index(t)
-        nxt = v[i + 1] if i + 1 < len(v) else None
-        out.append(2 if (t or 0) * 2 >= L else 0 if nxt is not None and 2 * nxt <= L else 1)
-    return {2: "每过一倍重测一次就够", 1: "网格上判不出", 0: "不够"}[min(out)]
+    v, low = axis_values(a), lambda x: min(limit(D[k], x)[0] or 0 for D in (P, Q))
+    L, t = low(just), low(a)
+    if not L:
+        return "刚测过增益也不过"
+    i = v.index(t) if t else -1
+    nxt = v[i + 1] if i + 1 < len(v) else None                              # 下一档在 t 低的那批芯片上已经不过
+    return "每过一倍重测一次就够" if 2 * t >= L else "不够" if nxt is not None and 2 * nxt <= L else "网格上判不出"
 
 
 def drops(D, k, a, v):
@@ -191,7 +188,7 @@ def main(argv=None):
             c = [c[0], shared(P, Q, k, key), *c[1:]] + [cell(P, Q, f"{k}.pairs2", a, key) for a in ("hermfa", "hermi20")] + [cell(P, Q, k, a, key) for a in ("herm2fa", "herm2i20")]
             rows.append(f"| {name} | " + " | ".join(c) + " |")
         p += [f"## HERMES,全部外推({t})", "", *table(rows, head), ""]
-    p += ["## 增益每过一倍的时间重测一次够不够(两批芯片取差的)", "", "| 线 | 90 nm,1 对 | 90 nm,2 对 | HERMES,1 对 | HERMES,2 对取平均 | HERMES,两器件拟合 |", "|---|---|---|---|---|---|"]
+    p += ["## 增益每过一倍的时间重测一次够不够(两个上限都先按两批芯片取低的)", "", "| 线 | 90 nm,1 对 | 90 nm,2 对 | HERMES,1 对 | HERMES,2 对取平均 | HERMES,两器件拟合 |", "|---|---|---|---|---|---|"]
     for k, name in NAMES.items():
         p.append(f"| {name} | " + " | ".join(interval(P, Q, kk, a, j) for kk, a, j in ((k, "pcmi20", "pcmfa"), (f"{k}.pairs2", "pcmi20", "pcmfa"), (k, "hermi20", "hermfa"), (f"{k}.pairs2", "hermi20", "hermfa"), (k, "herm2i20", "herm2fa"))) + " |")
     p.append("")

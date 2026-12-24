@@ -61,3 +61,7 @@ def test_pairs_verdicts_follow_the_rules():
         for D in (P, Q):
             _line(D, "i", {**up(axis_values("pcmfa").index(L) + 1), **up(g.index(t) + 1, "pcmi20")})
         assert interval(P, Q, "i", "pcmi20", "pcmfa") == want
+    # 两批芯片不一样:先取低的上限再判,不是各判一次再取差的
+    for D, L in ((P, 7776000.0), (Q, 2592000.0)):
+        _line(D, "j", {**up(axis_values("pcmfa").index(L) + 1), **up(g.index(2592000.0) + 1, "pcmi20")})
+    assert interval(P, Q, "j", "pcmi20", "pcmfa") == "每过一倍重测一次就够"
