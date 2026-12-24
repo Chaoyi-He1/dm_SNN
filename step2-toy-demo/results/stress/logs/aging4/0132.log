@@ -1,0 +1,19 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --variant pairs2 --axes cmo,rtmp --no-alone --chips 20 --chip-seed 760 --out results/stress/aging4_rram_recheck
+# gpu 3 start 2026-12-24 00:24:11
+BR8_s0_abs2_8k cmo=100.0: acc 0.8414 整句 0.991 | 以基准计掉 0.11 / 0.1 过
+BR8_s0_abs2_8k cmo=1000.0: acc 0.8414 整句 0.991 | 以基准计掉 0.10 / 0.0 过
+BR8_s0_abs2_8k cmo=3600.0: acc 0.8416 整句 0.991 | 以基准计掉 0.09 / 0.1 过
+BR8_s0_abs2_8k cmo=86400.0: acc 0.8415 整句 0.990 | 以基准计掉 0.10 / 0.2 过
+BR8_s0_abs2_8k cmo=604800.0: acc 0.8413 整句 0.989 | 以基准计掉 0.12 / 0.2 过
+BR8_s0_abs2_8k cmo=2592000.0: acc 0.8413 整句 0.990 | 以基准计掉 0.12 / 0.2 过
+BR8_s0_abs2_8k cmo=31536000.0: acc 0.8411 整句 0.987 | 以基准计掉 0.14 / 0.4 过
+BR8_s0_abs2_8k cmo=315360000.0: acc 0.8411 整句 0.986 | 以基准计掉 0.14 / 0.5 过
+BR8_s0_abs2_8k rtmp=5.0: acc 0.8415 整句 0.990 | 以基准计掉 0.10 / 0.1 过
+BR8_s0_abs2_8k rtmp=10.0: acc 0.8414 整句 0.989 | 以基准计掉 0.11 / 0.2 过
+BR8_s0_abs2_8k rtmp=20.0: acc 0.8408 整句 0.985 | 以基准计掉 0.17 / 0.7 过
+BR8_s0_abs2_8k rtmp=30.0: acc 0.8403 整句 0.977 | 以基准计掉 0.22 / 1.5 过
+BR8_s0_abs2_8k rtmp=40.0: acc 0.8384 整句 0.958 | 以基准计掉 0.41 / 3.4 不过
+BR8_s0_abs2_8k rtmp=60.0: acc 0.8283 整句 0.849 | 以基准计掉 1.42 / 14.2 不过
+BR8_s0_abs2_8k rtmp=80.0: acc 0.7912 整句 0.561 | 以基准计掉 5.12 / 43.1 不过
+BR8_s0_abs2_8k rtmp=100.0: acc 0.7023 整句 0.251 | 以基准计掉 14.02 / 74.1 不过
+# rc 0 end 2026-12-24 00:38:23
