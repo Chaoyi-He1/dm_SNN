@@ -3,6 +3,7 @@
 #   1. 1 对器件:导线电阻、输出头读出、漂移和温度、状态保持,轴和芯片同 run_stress4_inject2.sh more;
 #   2. HERMES 算上放大的电路误差、两器件的拟合,2 对器件的 PCM、RRAM 和六条其他轴,同 run_stress4_aging4.sh 里推荐的那条;
 #   3. 第三批芯片 1200–1219:HERMES 的两种编程方法,TC4W_abs6r5x4、TC4W_abs6x4、TC4W_abs4r5x4 三条线,写 aging4_third/;
+#   4. 同样三条线,HERMES 固定放 7 天、30 天,读噪声逐级加大(两样同时有),芯片 100–109 和 1200–1219,写 aging4/ 和 aging4_third/;
 #   都跑完合进 results/stress/ 的各个文件夹,再把带校准的导线按全部电路误差放大重算。
 # 每条(或几条)轴一个任务,各写各的临时文件($PARTS,在仓库外),同一个文件只有一个任务写。
 # 用法:bash run_stress4_inject4.sh(DRY=1 只生成第一批的任务表;可重启,做完的任务有 .ok 标记)
@@ -47,13 +48,16 @@ for s in range(3):
     for line in (NEW, "TC4W_s{}_abs6x4", "TC4W_s{}_abs4r5x4"):
         job(16, line, s, "hermfa", "aging4_third", (20, 1200), pairs=True)
         job(15, line, s, "herm2fa", "aging4_third", (20, 1200))
+        for k, (out, chips) in enumerate((("aging4", (10, 100)), ("aging4_third", (20, 1200))), 1):
+            job(7 * k, line, s, "hermr7,hermr30", out, chips, pairs=True)
+            job(7 * k, line, s, "herm2r7,herm2r30", out, chips)
 outs = [j.split("--out ")[1] + j.split("--name ")[1].split()[0] for _, j in jobs]
 assert len(set(outs)) == len(outs), "有两个任务写同一个文件"
 print("\n".join(j for _, j in sorted(jobs, key=lambda x: -x[0])))
 PYEOF
 wc -l $A; [ -n "$DRY" ] && exit 0
 .venv/bin/python experiments/run_queue.py --jobs $A --logs $LOGS/a --workers ${WORKERS:-24} --gpus 8
-[ -f $LOGS/a/DONE ] && [ ! -f $LOGS/a/FAILED ] || { echo "第一批没有全部跑完"; exit 1; }
+[ "$(ls $LOGS/a/*.ok 2>/dev/null | wc -l)" = "$(wc -l < $A)" ] || { echo "第一批没有全部跑完"; exit 1; }
 for d in wire wire_open_recheck readout2 readout2_recheck aging3 aging3_recheck aging4 aging4_recheck aging4_rram aging4_rram_recheck eval aging4_third; do
   .venv/bin/python experiments/stress4_merge.py --parts "$PARTS/$d" --out $S/$d || exit 1
 done
@@ -76,5 +80,5 @@ for tag, folder, _ in sets:
 PYEOF
 wc -l $B
 .venv/bin/python experiments/run_queue.py --jobs $B --logs $LOGS/b --workers ${WORKERS:-16} --gpus 8
-[ -f $LOGS/b/DONE ] && [ ! -f $LOGS/b/FAILED ] || { echo "第二批没有全部跑完"; exit 1; }
+[ "$(ls $LOGS/b/*.ok 2>/dev/null | wc -l)" = "$(wc -l < $B)" ] || { echo "第二批没有全部跑完"; exit 1; }
 .venv/bin/python experiments/stress4_wire_amp.py --kind inject2 > $LOGS/b/amp.log

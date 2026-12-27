@@ -22,6 +22,7 @@ adct 轴:ADC 的满量程改取每次读出最大的 logit(见 toy_demo/circuit_
  rtmprb / rtmprx = rtmpr 换另外两组温度系数。
 2026-12-23 13:10 PT 补充:hermfa = hermf 再把读噪声、阈值失配和比较器的失调按补偿的倍数放大,时间的网格同 pcmfa;hermi20 = 同样全放大,在 t 时测的增益用到 2t;
  herm2fa / herm2i20 = 同上,参数换成 HERMES 每个极性两个器件并联的拟合(每个权重 4 个器件,和 --variant pairs2 一样多;这两条轴不要再加 pairs2)。
+2026-12-27 补充:hermr7 / hermr30、herm2r7 / herm2r30 = hermfa、herm2fa 固定在 7 天、30 天,大小 = 读噪声(放大之前)。
 w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单元的小块;w<S>c 再加每块每个输出的增益校准(多一档 r = 0 作对照);
  末尾带 o 的(w64o、w64co):嵌入表没有输入的行断开,其余矩阵没有输入的行仍接 0 V。
 l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是位线每个单元的电阻,行线固定是它的 0.21 倍(版图量出来的比例);
@@ -129,6 +130,10 @@ AGING.update({
 for _a, _chip in (("herm", "hermes"), ("herm2", "hermes2")):
     AGING.update({f"{_a}fa": ([0.0] + AGE_F, lambda base, v, c=_chip: loudest(base, v, chip=c)),
                   f"{_a}i20": (AGE_F[1:], lambda base, v, c=_chip: loudest(base, v, 2 * v, c))})
+# 2026-12-27 补充:HERMES 放了 7 天、30 天时读噪声还能多大(两样同时加大;读噪声的大小是放大之前的,2 对器件时加 --variant pairs2)
+JOINT_READ = [0.01, 0.02, 0.03, 0.05, 0.07, 0.10]
+AGING.update({f"{_a}r{_d}": (JOINT_READ, lambda base, v, c=_chip, d=_d: loudest(replace(base, read_noise=v), 86400.0 * d, chip=c))
+              for _a, _chip in (("herm", "hermes"), ("herm2", "hermes2")) for _d in (7, 30)})
 # 2026-12-22 14:40 PT 补充:行线、位线用从版图量出来的电阻(两者不同,results/layout),再加驱动器、位线钳位的电阻。嵌入表没有输入的行断开
 LAY_BIT, LAY_ROW = 0.542, 0.116 / 0.542                                          # 双指单元最小线宽:位线 Ω / 单元、行线是它的几倍
 LAY_R = [0.1, 0.2, 0.35, 0.55, 0.85, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0]             # 0.35 ≈ 最宽线,0.55 ≈ 最小线宽,0.85 ≈ 最小线宽在高电阻角 125 °C
