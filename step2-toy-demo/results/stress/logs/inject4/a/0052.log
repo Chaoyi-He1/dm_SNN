@@ -1,0 +1,19 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs6r5x4 --run results/stress/train/TC4W_s0_abs6r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes hermf,cmo --no-alone --chips 20 --chip-seed 760 --out /data/chaoyihe/dm_snn/run-parts/inject4/aging3_recheck/hermf-cmo
+# gpu 0 start 2026-12-27 09:42:21
+TC4W_s0_abs6r5_x4_b64 hermf=0.0: acc 0.8414 整句 0.993 | 以基准计掉 0.29 / 0.7 过
+TC4W_s0_abs6r5_x4_b64 hermf=100.0: acc 0.8415 整句 0.993 | 以基准计掉 0.28 / 0.7 过
+TC4W_s0_abs6r5_x4_b64 hermf=1000.0: acc 0.8414 整句 0.994 | 以基准计掉 0.29 / 0.5 过
+TC4W_s0_abs6r5_x4_b64 hermf=3600.0: acc 0.8413 整句 0.994 | 以基准计掉 0.29 / 0.6 过
+TC4W_s0_abs6r5_x4_b64 hermf=86400.0: acc 0.8407 整句 0.989 | 以基准计掉 0.36 / 1.1 过
+TC4W_s0_abs6r5_x4_b64 hermf=604800.0: acc 0.8394 整句 0.977 | 以基准计掉 0.49 / 2.2 不过
+TC4W_s0_abs6r5_x4_b64 hermf=2592000.0: acc 0.8381 整句 0.964 | 以基准计掉 0.61 / 3.5 不过
+TC4W_s0_abs6r5_x4_b64 hermf=31536000.0: acc 0.8340 整句 0.920 | 以基准计掉 1.02 / 7.9 不过
+TC4W_s0_abs6r5_x4_b64 cmo=100.0: acc 0.8436 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=1000.0: acc 0.8438 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=3600.0: acc 0.8440 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=86400.0: acc 0.8439 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=604800.0: acc 0.8436 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=2592000.0: acc 0.8438 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=31536000.0: acc 0.8437 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 cmo=315360000.0: acc 0.8438 整句 1.000 | 以基准计掉 0.05 / -0.0 过
+# rc 0 end 2026-12-27 09:58:30

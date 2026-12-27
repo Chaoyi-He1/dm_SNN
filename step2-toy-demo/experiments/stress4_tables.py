@@ -35,11 +35,12 @@ AGE_T = ["pcmt", "pcmtg", "pcmtc", "pcmtm", "pcmi", "pcmf", "pcms", "hermr", "he
          "pcmfa", "pcmi20", "pcmi15", "pcmi12",                             # 2026-12-22 10:10 PT 补充(温差的最后两条也是)
          "hermfa", "hermi20", "herm2fa", "herm2i20"]                        # 2026-12-23 13:10 PT 补充
 AGE_K = ["rtmp", "rtmpg", "rtmpb", "rtmpx", "ptmp", "ptmpg", "rtmpgb", "rtmpgx", "rtmpr", "ptmpr", "rtmprb", "rtmprx"]                # 温差(K)
-AGING = AGE_T + AGE_K + ["hold"]
+JOINT = ["hermr7", "hermr30", "herm2r7", "herm2r30"]                      # HERMES 放 7 天、30 天时的读噪声,2026-12-27 补充
+AGING = AGE_T + AGE_K + ["hold"] + JOINT
 TIMES = {0.0: "0", 100.0: "100 秒", 1000.0: "1000 秒", 3600.0: "1 小时", 7200.0: "2 小时", 21600.0: "6 小时", 43200.0: "12 小时", 86400.0: "1 天", 172800.0: "2 天",
          604800.0: "1 周", 1209600.0: "2 周", 2592000.0: "1 个月", 7776000.0: "3 个月", 31536000.0: "1 年", 315360000.0: "10 年"}
 EXTRA_SHOW, EXTRA_ALONE = ["adct", "wta"] + READOUT + READOUT2 + WIRE + AGING, ["adct_alone", "wta_alone"] + [f"{a}_alone" for a in READOUT[8:] + ["adcm", "treep", "treeq"] + WIRE + AGING]
-PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen", "treep", "treeq", "hold"} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w", "m7", "m6", "m5")}
+PCT = {"prog", "read", "thr", "state", "offset", "stuck", "wta", "hgain", "tree", "treen", "treep", "treeq", "hold", *JOINT} | {f"read_{x}" for x in ("a8", "a7", "a6", "a5", "t7", "t5", "t4", "w", "m7", "m6", "m5")}
 DECREASING = {"gain_lo", "adc", "adct", "adcf", "adcu", "adcm"}         # 数值越小误差越大的轴
 
 

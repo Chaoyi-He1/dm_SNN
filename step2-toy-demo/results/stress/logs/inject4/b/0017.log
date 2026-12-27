@@ -1,0 +1,6 @@
+# .venv/bin/python experiments/diag/wire_noise.py --eval results/stress/wire_open_recheck --scale all --lines TC4W_abs6r5x4 --seeds 2 --points w128co=2.0,w128co=3.0,w128co=5.0 --out results/stress/logs/inject2_amp/amp_recheck_TC4W_abs6r5x4_w128co_s2.json
+# gpu 1 start 2026-12-27 11:09:33
+TC4W_s2_abs6r5x4 w128co=2.0 掉 0.09 / 0.11 → 0.10 / 0.17 过 
+TC4W_s2_abs6r5x4 w128co=3.0 掉 0.28 / 1.71 → 0.32 / 2.04 不过   ← 判定变了
+TC4W_s2_abs6r5x4 w128co=5.0 掉 2.33 / 23.86 → 2.81 / 28.00 不过 
+# rc 0 end 2026-12-27 11:33:59

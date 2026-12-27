@@ -1,0 +1,21 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs6r5x4 --run results/stress/train/TC4W_s0_abs6r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --axes w256co --chips 10 --chip-seed 100 --out /data/chaoyihe/dm_snn/run-parts/inject4/wire/w256co
+# gpu 0 start 2026-12-27 08:53:49
+TC4W_s0_abs6r5_x4_b64 w256co=0.0: acc 0.8438 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=0.0: acc 0.8441 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co=0.1: acc 0.8437 整句 1.000 | 以基准计掉 0.05 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=0.1: acc 0.8442 整句 1.000 | 以基准计掉 0.00 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co=0.2: acc 0.8435 整句 1.000 | 以基准计掉 0.07 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=0.2: acc 0.8430 整句 1.000 | 以基准计掉 0.13 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 w256co=0.5: acc 0.8427 整句 0.998 | 以基准计掉 0.15 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=0.5: acc 0.8424 整句 0.999 | 以基准计掉 0.18 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 w256co=1.0: acc 0.8361 整句 0.926 | 以基准计掉 0.82 / 7.4 不过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=1.0: acc 0.8369 整句 0.933 | 以基准计掉 0.74 / 6.7 不过
+TC4W_s0_abs6r5_x4_b64 w256co=2.0: acc 0.7044 整句 0.254 | 以基准计掉 13.98 / 74.6 不过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=2.0: acc 0.7115 整句 0.262 | 以基准计掉 13.28 / 73.8 不过
+TC4W_s0_abs6r5_x4_b64 w256co=3.0: acc 0.4922 整句 0.058 | 以基准计掉 35.21 / 94.2 不过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=3.0: acc 0.4953 整句 0.060 | 以基准计掉 34.89 / 94.0 不过
+TC4W_s0_abs6r5_x4_b64 w256co=5.0: acc 0.2110 整句 0.005 | 以基准计掉 63.33 / 99.4 不过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=5.0: acc 0.2119 整句 0.006 | 以基准计掉 63.23 / 99.4 不过
+TC4W_s0_abs6r5_x4_b64 w256co=10.0: acc 0.0797 整句 0.001 | 以基准计掉 76.45 / 99.9 不过
+TC4W_s0_abs6r5_x4_b64 w256co_alone=10.0: acc 0.0831 整句 0.001 | 以基准计掉 76.11 / 99.8 不过
+# rc 0 end 2026-12-27 10:09:31

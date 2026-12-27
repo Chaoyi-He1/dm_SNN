@@ -1,7 +1,7 @@
 """导线电阻带校准的切法:校准把变小的信号放大,读噪声、阈值失配、比较器的失调也跟着放大之后的上限(设计 2026-12-22 10:10 PT 补充第 4 条)。
 
     .venv/bin/python experiments/stress4_wire_amp.py                    # 表 6 的切法
-    .venv/bin/python experiments/stress4_wire_amp.py --kind inject2     # 表 6 的切法,加宽、注入 4%、6% 和 4% + 读噪声 5% 的五条线(同日 14:10、次日 04:45 PT 补充),写 amp_inject.md、amp_scaled_inject.json
+    .venv/bin/python experiments/stress4_wire_amp.py --kind inject2     # 表 6 的切法,加宽、注入 4%、6% 和同时注入 5% 读噪声的六条线(同日 14:10、次日 04:45 和 2026-12-27 补充),写 amp_inject.md、amp_scaled_inject.json
     .venv/bin/python experiments/stress4_wire_amp.py --kind layout      # 版图量出来的线、驱动器和钳位的电阻(设计 2026-12-22 14:40、15:10 PT 补充)
 
 把 logs 里 amp_<批>_<线>_s<种子>.json(experiments/diag/wire_noise.py --scale all)合成 wire/amp_scaled.json(芯片 100–109)和 wire_open_recheck/amp_scaled.json(720–739),
@@ -20,8 +20,8 @@ sys.path.insert(0, str(STEP2))
 from experiments.stress4_readout_tables import NAMES               # noqa: E402
 from experiments.stress4_tables import axis_values, limit, load                 # noqa: E402
 
-INJECT = {"BR8W_abs4x4": "二值加宽,注入 4%", "BR8W_abs6x4": "二值加宽,注入 6%", "TC4W_abs4x4": "三值加宽,注入 4%", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%"}
-LAYOUT = {**NAMES, "TC4W_abs4r5x4": INJECT["TC4W_abs4r5x4"]}          # 版图的导线:6 条主要的线和后来推荐的这条(2026-12-23 04:45 PT 补充)
+INJECT = {"BR8W_abs4x4": "二值加宽,注入 4%", "BR8W_abs6x4": "二值加宽,注入 6%", "TC4W_abs4x4": "三值加宽,注入 4%", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%", "TC4W_abs6r5x4": "三值加宽,注入 6% + 读噪声 5%"}
+LAYOUT = {**NAMES, **{k: INJECT[k] for k in ("TC4W_abs4r5x4", "TC4W_abs6r5x4")}}          # 版图的导线:6 条主要的线、后来推荐的这条(2026-12-23 04:45 PT 补充)和 HERMES 上的可选项(2026-12-27 补充)
 KINDS = {
     "table6": ("results/stress/logs/aging3", [("report", "results/stress/wire", "芯片 100–109"), ("recheck", "results/stress/wire_open_recheck", "新芯片 720–739")],
                [("w32co", "32 见方"), ("w64co", "64 见方"), ("w128co", "128 见方"), ("w256co", "256 见方")]),
