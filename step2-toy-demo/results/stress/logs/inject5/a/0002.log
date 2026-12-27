@@ -1,0 +1,14 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs6r5x4 --run results/stress/train/TC4W_s2_abs6r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes l128co --chips 20 --chip-seed 820 --no-alone --out /data/chaoyihe/dm_snn/run-parts/inject5/wire_layout_recheck/l128co
+# gpu 2 start 2026-12-27 11:55:57
+TC4W_s2_abs6r5_x4_b64 l128co=0.1: acc 0.8438 整句 1.000 | 以基准计掉 -0.00 / -0.1 过
+TC4W_s2_abs6r5_x4_b64 l128co=0.2: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs6r5_x4_b64 l128co=0.35: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs6r5_x4_b64 l128co=0.55: acc 0.8439 整句 1.000 | 以基准计掉 -0.00 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 l128co=0.85: acc 0.8437 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 l128co=1.0: acc 0.8437 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 l128co=1.5: acc 0.8435 整句 0.999 | 以基准计掉 0.03 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 l128co=2.0: acc 0.8429 整句 0.998 | 以基准计掉 0.09 / 0.1 过
+TC4W_s2_abs6r5_x4_b64 l128co=3.0: acc 0.8412 整句 0.984 | 以基准计掉 0.26 / 1.6 过
+TC4W_s2_abs6r5_x4_b64 l128co=5.0: acc 0.8217 整句 0.772 | 以基准计掉 2.21 / 22.8 不过
+TC4W_s2_abs6r5_x4_b64 l128co=10.0: acc 0.5861 整句 0.109 | 以基准计掉 25.77 / 89.0 不过
+# rc 0 end 2026-12-27 12:46:37
