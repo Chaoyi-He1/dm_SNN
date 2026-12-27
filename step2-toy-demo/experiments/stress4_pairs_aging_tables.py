@@ -17,7 +17,7 @@ from experiments.stress4_aging_tables import cell as limit_txt                  
 from experiments.stress4_tables import axis_values, crossing, fmt, limit, limit_cell, load, point, ran   # noqa: E402
 
 S = Path("results/stress")
-NAMES = {"TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%(推荐)", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs2r5x4": "三值加宽,注入 2% + 读噪声 5%", "TC4W_abs2x4": "三值加宽,注入 2%",
+NAMES = {"TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%(推荐)", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs6r5x4": "三值加宽,注入 6% + 读噪声 5%", "TC4W_abs2r5x4": "三值加宽,注入 2% + 读噪声 5%", "TC4W_abs2x4": "三值加宽,注入 2%",
          "BR8W_abs6x4": "二值加宽,注入 6%", "BR8W_abs2x4": "二值加宽,注入 2%", "TC4_abs2r5x4": "三值,注入 2% + 读噪声 5%", "TC4_abs2x4": "三值,注入 2%", "BR8_8k_abs2": "现在最好的:二值 T = 8"}
 PAIRED = tuple(NAMES)
 PCM = [("pcmfa", "90 nm PCM,刚测过增益"), ("pcmi20", "增益用到 2t"), ("pcmi15", "用到 1.5t"), ("pcmi12", "用到 1.2t"), ("hermf", "HERMES,不算放大"), ("hermfa", "HERMES,算上放大"), ("hermi20", "HERMES,增益用到 2t")]

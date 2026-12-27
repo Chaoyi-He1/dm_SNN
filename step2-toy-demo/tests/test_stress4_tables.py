@@ -65,3 +65,37 @@ def test_pairs_verdicts_follow_the_rules():
     for D, L in ((P, 7776000.0), (Q, 2592000.0)):
         _line(D, "j", {**up(axis_values("pcmfa").index(L) + 1), **up(g.index(2592000.0) + 1, "pcmi20")})
     assert interval(P, Q, "j", "pcmi20", "pcmfa") == "每过一倍重测一次就够"
+
+
+def test_merge_joins_axes_and_refuses_disagreement():
+    """按轴拆开跑的几份合成一个;同名的点只许用时不同。"""
+    import copy
+    import pytest
+    from experiments.stress4_merge import merge
+    meta = dict(run="r", ref_run="q", variant=None, kind="ternary", levels=4, chips=10, chip_seed=100, ideal={"token_acc": 0.84}, ref_ideal={"token_acc": 0.84})
+    a = dict(meta, axes=["wta"], wta_ref={"fs_mean": 1.0}, rows={"wta=0.001": {"chips": [1], "seconds": 3.0}})
+    b = dict(meta, axes=["hold"], rows={"hold=0.01": {"chips": [2], "seconds": 5.0}, "wta=0.001": {"chips": [1], "seconds": 9.0}})
+    m = merge([a, b])
+    assert m["axes"] == ["hold", "wta"] and set(m["rows"]) == {"wta=0.001", "hold=0.01"} and m["wta_ref"] == {"fs_mean": 1.0}
+    assert merge([b, a])["wta_ref"] == {"fs_mean": 1.0}                    # 只有后一份才有的参考也要带上
+    for k, v in (("chip_seed", 200), ("ideal", {"token_acc": 0.83}), ("variant", "pairs2")):
+        with pytest.raises(ValueError):
+            merge([a, dict(b, **{k: v})])
+    c = copy.deepcopy(b)
+    c["rows"]["wta=0.001"]["chips"] = [7]
+    with pytest.raises(ValueError):
+        merge([a, c])
+
+
+def test_inject4_versus_marks_any_batch_that_is_lower():
+    """2026-12-27 补充的读法 3:两批都高才写高,任何一批低就写低,没复核的加 °。"""
+    from experiments.stress4_inject4_tables import NEW, REC, versus
+    up = lambda k: {"pcmfa": [i < k for i in range(len(axis_values("pcmfa")))]}
+    n = len(axis_values("pcmfa"))
+    for (p1, q1), (p0, q0), want in (((5, 5), (4, 3), "高"), ((5, 3), (4, 4), "**低**(高 / 低)"), ((3, 3), (4, 4), "**低**"), ((4, 4), (4, 4), "一样"), ((n, n), (n, n), "都到网格最高"), ((5, 4), (4, 4), "高、一样")):
+        P, Q = {}, {}
+        _line(P, NEW, up(p1)); _line(Q, NEW, up(q1)); _line(P, REC, up(p0)); _line(Q, REC, up(q0))
+        assert versus([P, Q], "pcmfa") == want
+    assert versus([P, {}], "pcmfa") == "高°"
+    _line(P, f"{NEW}.pairs2", up(2)); _line(P, f"{REC}.pairs2", up(3))
+    assert versus([P, {}], "pcmfa.pairs2") == "**低**°"
