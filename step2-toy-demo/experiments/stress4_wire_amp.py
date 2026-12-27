@@ -21,7 +21,7 @@ from experiments.stress4_readout_tables import NAMES               # noqa: E402
 from experiments.stress4_tables import axis_values, limit, load                 # noqa: E402
 
 INJECT = {"BR8W_abs4x4": "二值加宽,注入 4%", "BR8W_abs6x4": "二值加宽,注入 6%", "TC4W_abs4x4": "三值加宽,注入 4%", "TC4W_abs6x4": "三值加宽,注入 6%", "TC4W_abs4r5x4": "三值加宽,注入 4% + 读噪声 5%", "TC4W_abs6r5x4": "三值加宽,注入 6% + 读噪声 5%"}
-LAYOUT = {**NAMES, "TC4W_abs4r5x4": INJECT["TC4W_abs4r5x4"]}          # 版图的导线:6 条主要的线和后来推荐的这条(2026-12-23 04:45 PT 补充)
+LAYOUT = {**NAMES, **{k: INJECT[k] for k in ("TC4W_abs4r5x4", "TC4W_abs6r5x4")}}          # 版图的导线:6 条主要的线、后来推荐的这条(2026-12-23 04:45 PT 补充)和 HERMES 上的可选项(2026-12-27 补充)
 KINDS = {
     "table6": ("results/stress/logs/aging3", [("report", "results/stress/wire", "芯片 100–109"), ("recheck", "results/stress/wire_open_recheck", "新芯片 720–739")],
                [("w32co", "32 见方"), ("w64co", "64 见方"), ("w128co", "128 见方"), ("w256co", "256 见方")]),
