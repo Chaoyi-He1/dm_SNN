@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs6r5x4 --run results/stress/train/TC4W_s2_abs6r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --variant pairs2 --axes ptmp,ptmpr --no-alone --chips 10 --chip-seed 100 --out /data/chaoyihe/dm_snn/run-parts/inject4/aging4_rram/ptmp-ptmpr.pairs2
+# gpu 1 start 2026-12-27 10:59:11
+TC4W_s2_abs6r5_x4_b64 ptmp=5.0: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 ptmp=10.0: acc 0.8438 整句 0.996 | 以基准计掉 0.00 / 0.3 过
+TC4W_s2_abs6r5_x4_b64 ptmp=20.0: acc 0.8402 整句 0.945 | 以基准计掉 0.36 / 5.4 不过
+TC4W_s2_abs6r5_x4_b64 ptmp=30.0: acc 0.8224 整句 0.762 | 以基准计掉 2.14 / 23.8 不过
+TC4W_s2_abs6r5_x4_b64 ptmp=40.0: acc 0.7819 整句 0.502 | 以基准计掉 6.19 / 49.8 不过
+TC4W_s2_abs6r5_x4_b64 ptmp=60.0: acc 0.6517 整句 0.194 | 以基准计掉 19.22 / 80.5 不过
+TC4W_s2_abs6r5_x4_b64 ptmpr=5.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 ptmpr=10.0: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs6r5_x4_b64 ptmpr=20.0: acc 0.8440 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 ptmpr=30.0: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs6r5_x4_b64 ptmpr=40.0: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s2_abs6r5_x4_b64 ptmpr=60.0: acc 0.8437 整句 1.000 | 以基准计掉 0.01 / -0.1 过
+# rc 0 end 2026-12-27 11:03:27

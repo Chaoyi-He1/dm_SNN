@@ -1,0 +1,37 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs6r5x4 --run results/stress/train/TC4W_s0_abs6r5_x4_b64 --ref results/stress/train/TC4W_s0_int4 --variant pairs2 --axes hermf,hermfa,hermi20 --no-alone --chips 10 --chip-seed 100 --out /data/chaoyihe/dm_snn/run-parts/inject4/aging4/hermf-hermfa-hermi20.pairs2
+# gpu 1 start 2026-12-27 09:42:21
+TC4W_s0_abs6r5_x4_b64 hermf=0.0: acc 0.8431 整句 0.999 | 以基准计掉 0.12 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermf=100.0: acc 0.8428 整句 0.999 | 以基准计掉 0.14 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermf=1000.0: acc 0.8430 整句 0.999 | 以基准计掉 0.12 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermf=3600.0: acc 0.8430 整句 0.999 | 以基准计掉 0.12 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermf=86400.0: acc 0.8422 整句 0.998 | 以基准计掉 0.21 / 0.2 过
+TC4W_s0_abs6r5_x4_b64 hermf=604800.0: acc 0.8419 整句 0.995 | 以基准计掉 0.24 / 0.5 过
+TC4W_s0_abs6r5_x4_b64 hermf=2592000.0: acc 0.8410 整句 0.988 | 以基准计掉 0.33 / 1.2 过
+TC4W_s0_abs6r5_x4_b64 hermf=31536000.0: acc 0.8388 整句 0.968 | 以基准计掉 0.55 / 3.2 不过
+TC4W_s0_abs6r5_x4_b64 hermfa=0.0: acc 0.8431 整句 0.999 | 以基准计掉 0.12 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermfa=100.0: acc 0.8429 整句 0.999 | 以基准计掉 0.13 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermfa=1000.0: acc 0.8430 整句 0.999 | 以基准计掉 0.12 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermfa=3600.0: acc 0.8429 整句 0.999 | 以基准计掉 0.13 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermfa=7200.0: acc 0.8426 整句 0.999 | 以基准计掉 0.17 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermfa=21600.0: acc 0.8423 整句 0.999 | 以基准计掉 0.20 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermfa=43200.0: acc 0.8422 整句 0.998 | 以基准计掉 0.20 / 0.2 过
+TC4W_s0_abs6r5_x4_b64 hermfa=86400.0: acc 0.8422 整句 0.998 | 以基准计掉 0.21 / 0.2 过
+TC4W_s0_abs6r5_x4_b64 hermfa=172800.0: acc 0.8421 整句 0.997 | 以基准计掉 0.22 / 0.3 过
+TC4W_s0_abs6r5_x4_b64 hermfa=604800.0: acc 0.8413 整句 0.993 | 以基准计掉 0.30 / 0.6 过
+TC4W_s0_abs6r5_x4_b64 hermfa=1209600.0: acc 0.8411 整句 0.990 | 以基准计掉 0.31 / 0.9 过
+TC4W_s0_abs6r5_x4_b64 hermfa=2592000.0: acc 0.8405 整句 0.987 | 以基准计掉 0.37 / 1.3 过
+TC4W_s0_abs6r5_x4_b64 hermfa=7776000.0: acc 0.8396 整句 0.978 | 以基准计掉 0.46 / 2.1 不过
+TC4W_s0_abs6r5_x4_b64 hermfa=31536000.0: acc 0.8382 整句 0.961 | 以基准计掉 0.60 / 3.9 不过
+TC4W_s0_abs6r5_x4_b64 hermi20=1000.0: acc 0.8428 整句 1.000 | 以基准计掉 0.15 / -0.0 过
+TC4W_s0_abs6r5_x4_b64 hermi20=3600.0: acc 0.8427 整句 1.000 | 以基准计掉 0.15 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermi20=7200.0: acc 0.8428 整句 1.000 | 以基准计掉 0.14 / 0.0 过
+TC4W_s0_abs6r5_x4_b64 hermi20=21600.0: acc 0.8425 整句 0.999 | 以基准计掉 0.18 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermi20=43200.0: acc 0.8423 整句 0.999 | 以基准计掉 0.20 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermi20=86400.0: acc 0.8423 整句 0.999 | 以基准计掉 0.19 / 0.1 过
+TC4W_s0_abs6r5_x4_b64 hermi20=172800.0: acc 0.8420 整句 0.997 | 以基准计掉 0.23 / 0.2 过
+TC4W_s0_abs6r5_x4_b64 hermi20=604800.0: acc 0.8416 整句 0.995 | 以基准计掉 0.27 / 0.5 过
+TC4W_s0_abs6r5_x4_b64 hermi20=1209600.0: acc 0.8411 整句 0.993 | 以基准计掉 0.31 / 0.7 过
+TC4W_s0_abs6r5_x4_b64 hermi20=2592000.0: acc 0.8407 整句 0.988 | 以基准计掉 0.35 / 1.1 过
+TC4W_s0_abs6r5_x4_b64 hermi20=7776000.0: acc 0.8398 整句 0.980 | 以基准计掉 0.45 / 1.9 过
+TC4W_s0_abs6r5_x4_b64 hermi20=31536000.0: acc 0.8383 整句 0.964 | 以基准计掉 0.59 / 3.5 不过
+# rc 0 end 2026-12-27 09:59:39

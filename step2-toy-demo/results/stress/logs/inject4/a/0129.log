@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs6x4 --run results/stress/train/TC4W_s2_abs6_x4_b64 --ref results/stress/train/TC4W_s2_int4 --axes herm2r7,herm2r30 --no-alone --chips 20 --chip-seed 1200 --out /data/chaoyihe/dm_snn/run-parts/inject4/aging4_third/herm2r7-herm2r30
+# gpu 7 start 2026-12-27 10:39:26
+TC4W_s2_abs6_x4_b64 herm2r7=0.01: acc 0.8415 整句 0.996 | 以基准计掉 0.23 / 0.3 过
+TC4W_s2_abs6_x4_b64 herm2r7=0.02: acc 0.8406 整句 0.995 | 以基准计掉 0.32 / 0.5 过
+TC4W_s2_abs6_x4_b64 herm2r7=0.03: acc 0.8388 整句 0.993 | 以基准计掉 0.50 / 0.6 不过
+TC4W_s2_abs6_x4_b64 herm2r7=0.05: acc 0.8343 整句 0.980 | 以基准计掉 0.96 / 2.0 不过
+TC4W_s2_abs6_x4_b64 herm2r7=0.07: acc 0.8270 整句 0.935 | 以基准计掉 1.69 / 6.5 不过
+TC4W_s2_abs6_x4_b64 herm2r7=0.1: acc 0.8044 整句 0.752 | 以基准计掉 3.94 / 24.7 不过
+TC4W_s2_abs6_x4_b64 herm2r30=0.01: acc 0.8404 整句 0.991 | 以基准计掉 0.34 / 0.9 过
+TC4W_s2_abs6_x4_b64 herm2r30=0.02: acc 0.8393 整句 0.989 | 以基准计掉 0.45 / 1.1 过
+TC4W_s2_abs6_x4_b64 herm2r30=0.03: acc 0.8373 整句 0.985 | 以基准计掉 0.65 / 1.5 不过
+TC4W_s2_abs6_x4_b64 herm2r30=0.05: acc 0.8317 整句 0.961 | 以基准计掉 1.21 / 3.9 不过
+TC4W_s2_abs6_x4_b64 herm2r30=0.07: acc 0.8223 整句 0.891 | 以基准计掉 2.15 / 10.9 不过
+TC4W_s2_abs6_x4_b64 herm2r30=0.1: acc 0.7929 整句 0.663 | 以基准计掉 5.09 / 33.7 不过
+# rc 0 end 2026-12-27 10:52:27
