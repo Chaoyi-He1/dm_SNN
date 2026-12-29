@@ -7,7 +7,7 @@
     max_win        允许的最多读窗(T;W2 是 T²)
     used_mean / used_max   每个 token 真正有输入的读窗数(脉冲最多的那一行有几个)
     last_share     最后一个读窗(第 max_win 个)里还有输入的行占有输入的行的比例
-    peak_mA        64 行小块里每条位线、每个读窗的 |电流| 的分位数(50、90、99、99.9、100%)
+    peak_mA        64 行小块里每条位线、每个读窗的 |电流| 的分位数(50、90、99、99.9、100%);mean_mA 是平均(只算有输入的读窗)
 记忆表(blocks.i.mem):k(检索和写入;输入带固定缩放 1/√d_k,先除掉)、q(读出)真正有输入的读窗数;leak = −ln α 是泄漏窗的长度(以 RC 为单位),每个 token 取各头里最长的(各头同时漏),
 给平均、分位数,另给全部头的 α 的分位数。
 """
@@ -36,7 +36,7 @@ Q = (0.5, 0.9, 0.99, 0.999, 1.0)
 def currents(count, sign, codes, top, rows=64, bins=4000, hi=1.4):
     """每条位线、每个有输入的读窗的 |电流|(mA)的直方图。count、sign [位置, 行];codes [输出, 行]。"""
     dG, g0 = G_WINDOW / 7 * V_READ * 1e3, 7 * G_OFF_RATIO
-    h = torch.zeros(bins, dtype=torch.double, device=codes.device)
+    h, total, n = torch.zeros(bins, dtype=torch.double, device=codes.device), 0.0, 0
     for t in range(top):
         x = (count > t).to(codes.dtype) * sign
         x = x[x.abs().sum(1) > 0]
@@ -46,8 +46,9 @@ def currents(count, sign, codes, top, rows=64, bins=4000, hi=1.4):
                 for s in (1, -1):
                     i = (part[:, r0:r0 + rows] @ ((s * c).clamp(min=0) + g0).T).abs() * dG
                     h += torch.histc(i, bins, 0, hi).double()
+                    total, n = total + i.double().sum().item(), n + i.numel()
     cum = h.cumsum(0) / h.sum()
-    return [round(((cum < q - 1e-12).sum().item() + 1) * hi / bins, 4) for q in Q]
+    return dict(peak_mA=[round(((cum < q - 1e-12).sum().item() + 1) * hi / bins, 4) for q in Q], mean_mA=round(total / n, 5))
 
 
 @torch.no_grad()
@@ -79,7 +80,7 @@ def one(run):
         on = (cnt > 0).sum().item()
         out[name] = dict(shape=list(codes.shape), max_win=top, used_mean=used.mean().item(), used_max=int(used.max()),
                          rows_on=on / len(x), last_share=(cnt == top).sum().item() / max(on, 1), pulses=cnt.sum(1).mean().item(),
-                         peak_mA=currents(cnt, x.sign(), codes, top))
+                         **currents(cnt, x.sign(), codes, top))
     return T, out
 
 
