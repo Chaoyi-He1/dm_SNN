@@ -10,7 +10,7 @@
   integ   跨导放大器做的积分器:跨导 gm(最大电流 I_max)、输出负载 C_L、反馈电容 C_int,没有直接给 τ。比较器看到的是输出电压,它落后的时间 = 环路的时间常数 (C_x + C_s) / (G_x + 1/R_in) + C_int / gm(电流直接穿过反馈电容),
           其中 C_x、G_x 是这条位线的总电容和总电导,C_s = C_L·C_int / (C_L + C_int),R_in = (1 + C_L / C_int) / gm 是等效的钳位电阻;每条位线各算各的。
 量比较时刻(最后一个读窗结束后 0 和 1 个读窗)的电荷。参照是同一个阵列的直流解(每个读窗一次,包含线电阻、选通管、钳位电阻)× 读窗的宽度,
-所以比的只有动态部分。err = 比较时少到的电荷;model = 公式给的;都按位线取均方根,以"参照电荷的均方根"为 1。
+所以比的只有动态部分。err = 比较时少到的电荷;model = 公式给的(时间常数里加上阵列自身的延迟:行驱动器和行线、位线和钳位电阻的 RC,只在一格上定出来,别的格子用来检验);都取正负两条位线之差(神经元看到的),按输出取均方根,以"参照的均方根"为 1。
 """
 import argparse
 import json
@@ -69,7 +69,7 @@ def array(G, rc, c_mem):
                 L.append(f"Cm{i}_{j} r{i}_{j + 1} m{i}_{j} {c_mem:.4g}")
             L.append(f"M{i}_{j} m{i}_{j} sel b{i}_{j} 0 nmos_3p3 W={SEL_W:.3g} L={SEL_L:.3g} {GEO}")
             L.append(f"Rb{i}_{j} b{i}_{j} {f'b{i + 1}_{j}' if i < M - 1 else f'x{j}'} {rb:.6g}\nCb{i}_{j} b{i}_{j} 0 {cb:.6g}")
-        L.append(f"Crx{i} r{i}_{N} 0 {(64 - N) * cr:.6g}")                  # 其余 56 个单元的行线电容集中放在末端
+        L.append(f"Crx{i} r{i}_{N} 0 {(64 - N) * (cr + c_mem):.6g}")      # 其余 56 个单元的行线电容和忆阻器电容集中放在末端
     return L
 
 
@@ -133,8 +133,8 @@ def main():
     r_on_sel()
     todo = []
     for (line, m) in data:
-        for tw in ((10e-9,) if args.quick else (100e-9, 10e-9, 3e-9)):
-            for r in ((0.3,) if args.quick else (0.05, 0.1, 0.3, 1.0)):
+        for tw in ((10e-9,) if args.quick else (100e-9, 10e-9, 2e-9)):
+            for r in ((0.3,) if args.quick else (0.02, 0.05, 0.1, 0.3, 1.0)):
                 todo.append((line, m, tw, "mirror", dict(tau=r * tw, r_in=100.0, i_max=0.0, c_mem=1e-15)))
             if m in ("blocks.0.W1", "head"):
                 for cm in (0.0, 10e-15):
@@ -145,7 +145,8 @@ def main():
                 todo.append((line, m, tw, "integ", dict(gm=gm, c_l=cl, c_int=tw * 1e-4, i_max=0.0, c_mem=1e-15)))
     c_bit = ROWS * (rc[1][1] + 2.2e-15)
 
-    def one(t):
+    def one(t, own=None):
+        """own:阵列自身的延迟(s,按 c_mem 查),加在公式的时间常数上;None = 先不加,返回能让公式和 SPICE 最接近的那个数。"""
         line, m, tw, kind, p = t
         G, cnt, sgn, top = data[line, m]
         p = dict(p, q_scale=1e-12 / (0.2e-3 * tw * top))                  # 让 q 的电压在 1 V 上下
@@ -159,20 +160,32 @@ def main():
         ref = I.sum(0) * tw                                                # 没有延迟、没有电流上限时该到的电荷
         q = transient(G, cnt, sgn, top, tw, rc, p["c_mem"], kind, p, fine=args.fine)
         rms, rows = (lambda a: float(np.sqrt((a ** 2).mean()))), []
-        for s, got in zip((0.0, 1.0), q):
-            a = np.stack([np.diff(tail(top, float(x) / tw, s).numpy()) for x in tau], 1)
-            pred = (cut(I) * (1.0 - a)).sum(0) * tw
+        pair = lambda a: a[..., ::2] - a[..., 1::2]                        # 神经元看到的是正负两条位线之差
+        ref = pair(ref)
+        def formula(extra, s):
+            a = np.stack([np.diff(tail(top, float(x + extra) / tw, s).numpy()) for x in tau], 1)
+            return pair((cut(I) * (1.0 - a)).sum(0) * tw)
+
+        if own is None:
+            grid = np.arange(0.0, 0.5e-9, 1e-12)
+            return float(grid[np.argmin([((formula(x, 0.0) - pair(q)[0]) ** 2).sum() for x in grid])])
+        for s, got in zip((0.0, 1.0), pair(q)):
+            pred, bare = formula(own[p["c_mem"]], s), formula(0.0, s)
             rows.append(dict(line=line, matrix=m, top=top, t_read_ns=tw * 1e9, kind=kind, stop=s, lag_ns=float(tau.mean() * 1e9), tau_over_window=float(tau.mean() / tw), clamp_ohm=r_in, i_peak_mA=float(np.abs(I).max() * 1e3),
-                             **{k: v for k, v in p.items() if k != "q_scale"}, err=rms(got - ref) / rms(ref), model=rms(pred - ref) / rms(ref), diff=rms(got - pred) / rms(ref)))
+                             **{k: v for k, v in p.items() if k != "q_scale"}, err=rms(got - ref) / rms(ref), model=rms(pred - ref) / rms(ref), diff=rms(got - pred) / rms(ref),
+                             diff_without_own_delay=rms(got - bare) / rms(ref)))
         return rows
 
     with ThreadPoolExecutor(args.jobs) as ex:
-        rows = [r for rs in ex.map(one, todo) for r in rs]
+        fit = {cm: ("TC4W_abs4r5x4", "blocks.0.W1", 10e-9, "mirror", dict(tau=1e-9, r_in=100.0, i_max=0.0, c_mem=cm)) for cm in (0.0, 1e-15, 10e-15)}
+        own = dict(zip(fit, ex.map(one, fit.values())))                    # 只在这一格上定,别的格子都是检验
+        rows = [r for rs in ex.map(lambda t: one(t, own), todo) for r in rs]
     for r in rows:
         r["diff_over_err"] = r["diff"] / max(r["err"], 1e-12)
     out = CWD / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(dict(edge_ns=EDGE * 1e9, driver_ohm=R_DRV, rc=rc, rows=rows), ensure_ascii=False, indent=1), encoding="utf-8")
+    out.write_text(json.dumps(dict(edge_ns=EDGE * 1e9, driver_ohm=R_DRV, rc=rc, own_delay_ns={f"{k * 1e15:g}fF": v * 1e9 for k, v in own.items()}, rows=rows), ensure_ascii=False, indent=1), encoding="utf-8")
+    print("阵列自身的延迟 (ns):", {f"{k * 1e15:g} fF": round(v * 1e9, 3) for k, v in own.items()})
     for kind in ("mirror", "integ"):
         for s in (0.0, 1.0):
             sel = [r for r in rows if r["kind"] == kind and r["stop"] == s]
