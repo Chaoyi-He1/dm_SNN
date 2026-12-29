@@ -25,7 +25,8 @@ from experiments.delay.speeds import GROUPS, OWN_NS                  # noqa: E40
 
 BLOCKS, NEURON_STAGES, SETTLE, LAYERS = 2, 5, math.log(200), 12      # 12 层:2^12 ≥ 3226
 EMB = 4
-HOLD = {"TC4W_abs4r5x4": 0.05, "TC4W_abs6r5x4": 0.05, "BR8_8k_abs2": 0.01}      # 每个词最多丢多少:results/stress/README.md 结论 18、20,两批芯片取低的
+# 每个词最多丢多少:压力测试的 hold 轴(results/stress/aging、aging3,芯片 100–109;最早过关的二值在新芯片上只到 1%,取低的,其余没有在新芯片上测过这条轴)
+HOLD = {"TC4W_abs4r5x4": 0.05, "TC4W_abs6r5x4": 0.1, "TC4W_abs2x4": 0.05, "TC4W_abs2r5x4": 0.05, "TC4_abs2x4": 0.05, "TC4_abs2r5x4": 0.05, "BR8W_abs2x4": 0.05, "BR8_8k_abs2": 0.01}
 
 
 def windows(T, seeds=None):
@@ -62,7 +63,7 @@ def main():
                 for rc_name, rc in (("跟着读窗缩", 1.4427 * tw), ("固定 1.44 µs", 1442.7)):
                     for full in (True, False):
                         r = total(d["T"], tw, g, rc, None if full else d["seeds"])
-                        rows.append(dict(line=line, T=d["T"], t_read_ns=tw, group=name, rc=rc_name, all_windows=full, hold_us=r["ns"] / 1000 / HOLD[line] if line in HOLD else None, **r))
+                        rows.append(dict(line=line, T=d["T"], t_read_ns=tw, group=name, rc=rc_name, all_windows=full, hold_us=r["ns"] / 1000 / HOLD[line], **r))
     Path(args.out).write_text(json.dumps(dict(groups=GROUPS, rows=rows), ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         if r["line"] in ("TC4W_abs4r5x4", "BR8_8k_abs2") and r["rc"] == "跟着读窗缩" and r["group"] == "mid":
