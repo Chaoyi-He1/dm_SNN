@@ -31,7 +31,8 @@ l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是�
 延迟(2026-12-29,见 DELAY 和 snn_spec/delay.py,时间以读窗为 1):late / latx / lateg = 位线到膜电容的时间常数(读完马上比较;神经元里晚到的也丢掉;停 1 个读窗再比较);
  wid_lo / wid_hi / wid_r = 每个脉冲都短 / 长 / 每行一个固定随机量;这几条里嵌入表用 4 倍长的读窗,后面的比较器阈值按到得了的比例调低;late4 是阈值不调的,late1 / wid1_lo / wid1_r 是嵌入表也只用 1 个普通读窗的;
  imax = 64 行小块每条位线的电流上限(mA);cmpn = 每次比较各抽一次的随机噪声;rst = 每次减阈值少减的比例;
- leakn_hi / leakn_lo = 神经元的泄漏窗长 / 短多少个 RC,leakm_hi / leakm_lo = 记忆表的(leakm_hi 和 hold 是同一件事,只用来核对)。
+ leakn_hi / leakn_lo = 神经元的泄漏窗长 / 短多少个 RC,leakm_hi / leakm_lo = 记忆表的(leakm_hi 和 hold 是同一件事,只用来核对);
+tw_* / twf_* = 读窗(ns)缩短,上面各项按 experiments/delay/speeds.py 的一组速度一起加(没有电流上限);tw 的膜电容跟着读窗缩,twf 的固定在 100 ns 那么大。
 """
 import argparse
 import json
@@ -48,6 +49,7 @@ os.chdir(STEP2)
 sys.path.insert(0, str(STEP2))
 
 from experiments.beam_eval import eval_sets, load_model                       # noqa: E402
+from experiments.delay import speeds                                           # noqa: E402
 from experiments.circuit_int4 import evaluate_chip, summarise                 # noqa: E402
 from experiments.convert_lab import get_device, load_env                      # noqa: E402
 from toy_demo.circuit_int4 import CONFIGS, IDEAL, Int4CircuitLM               # noqa: E402
@@ -158,6 +160,7 @@ LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, la
           **{f"end32{'c' if cal else ''}o": (LAY_END, layout_wires(32, cal, ("wire_drive", "wire_clamp"))) for cal in (False, True)}}
 # 2026-12-29 补充:电路延迟(设计 docs/superpowers/specs/2026-12-29-delay-design.md),时间以读窗为 1
 WID = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+TW = [1000, 700, 500, 300, 200, 150, 100, 70, 50, 30, 20, 15, 10, 7, 5, 3, 2, 1]      # 读窗(ns)
 LEAKN = [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2]
 LEAKM = [0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1]
 LATE = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0]
@@ -176,6 +179,7 @@ DELAY = {
     "rst": ([0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], lambda base, v: replace(base, reset_short=v)),
     "leakn_hi": (LEAKN, lambda base, v: replace(base, leak_shift=v, leak_shift_mem=0.0)), "leakn_lo": (LEAKN, lambda base, v: replace(base, leak_shift=-v, leak_shift_mem=0.0)),
     "leakm_hi": (LEAKM, lambda base, v: replace(base, leak_shift_mem=v)), "leakm_lo": (LEAKM, lambda base, v: replace(base, leak_shift_mem=-v)),
+    **{f"{a}_{g}": (TW, lambda base, v, g=g, fix=fix: replace(base, **speeds.fields(g, v, base, fix))) for a, fix in (("tw", False), ("twf", True)) for g in speeds.GROUPS},
 }
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
