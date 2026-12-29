@@ -54,7 +54,7 @@ class Errors:
     i_max 64 行小块每条位线的电流上限(mA,加在突触、输出头和门的权重上,嵌入表和门的偏置一次只有一行;一个权重用几对器件时,几对的电流在同一条位线上相加);cmp_noise 每次比较的随机噪声(以阈值为 1);
     reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短;leak_shift_mem 给了就只管记忆表,leak_shift 只管神经元);
     cmp_slot 比一次、减一次占多少个读窗(晚到的电荷边比边到;0 = 比较不花时间);emb_long 嵌入表那一次读用几倍长的读窗(只有一个窗,没有后面的窗等电荷到齐);
-    emb_ref 嵌入表后面的比较器阈值按到得了的比例(1 − 晚到的,所有码都一样,事先知道)调低,比较器自己的失调和噪声不跟着变小。
+    emb_ref 嵌入表后面的比较器阈值按到得了的比例(1 − 晚到的,所有码都一样,事先知道)调低,比较器自己的失调和噪声不跟着变小;emb_cmp_noise 嵌入表比较器的噪声(None = 同 cmp_noise)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -104,6 +104,7 @@ class Errors:
     cmp_slot: float = 0.0
     emb_long: float = 1.0
     emb_ref: bool = False
+    emb_cmp_noise: float | None = None
 
 
 IDEAL = Errors()
@@ -315,7 +316,7 @@ class Int4CircuitLM:
             return e                                            # 累加器初值
         z = e - (0.0 if self.errors.emb_exact else self.errors.offset) * self.T   # 失调按满幅阈值 θ(= T 个计数)的比例
         if self.cmp_gen is not None and self.emb_timing is not None:          # 每个通道一排比较器,一次比完,共用一次噪声
-            z = z + self.errors.cmp_noise * self.T * torch.randn(z.shape, generator=self.cmp_gen, device=z.device)
+            z = z + (self.errors.cmp_noise if self.errors.emb_cmp_noise is None else self.errors.emb_cmp_noise) * self.T * torch.randn(z.shape, generator=self.cmp_gen, device=z.device)
         if self.emb_timing is not None and self.errors.emb_ref and self.emb_timing.tau:
             z = z / (1.0 - tail(1, self.emb_timing.tau, self.emb_timing.gap)[1].item())
         return count_levels(z, self.T) if isinstance(self.q_emb, BinaryQuantizer) else count_levels(z, self.T) - count_levels(-z, self.T)

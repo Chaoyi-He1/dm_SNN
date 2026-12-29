@@ -89,10 +89,11 @@ def test_every_axis_runs_and_knows_whether_it_is_random(cfg, sl):
 def test_shorter_window_axes_use_the_fixed_speeds():
     tw, twf = AXES["tw_slow"][1], AXES["twf_slow"][1]
     a, b = tw(100), twf(100)
-    assert a == replace(b, emb_read_noise=a.emb_read_noise) and b.emb_read_noise == N1.read_noise      # 100 ns 时两种一样
+    assert a == replace(b, emb_read_noise=a.emb_read_noise, emb_cmp_noise=None) and (b.emb_read_noise, b.emb_cmp_noise) == (N1.read_noise, a.cmp_noise)      # 100 ns 时两种一样
     assert a.late_tau == pytest.approx(0.5547) and a.emb_ref and a.pulse < 0 and a.leak_shift < 0
     a, b, n = tw(10), twf(10), N1
     assert (a.read_noise, a.thr_sigma, a.offset, a.cmp_noise) == (n.read_noise, n.thr_sigma, n.offset, twf(100).cmp_noise)
-    assert (b.read_noise, b.thr_sigma, b.offset, b.emb_read_noise) == pytest.approx((10 * n.read_noise, 10 * n.thr_sigma, 2.5 * n.offset, 2.5 * n.read_noise))
+    assert (b.read_noise, b.thr_sigma, b.offset, b.emb_read_noise) == pytest.approx((10 * n.read_noise, 10 * n.thr_sigma, 5 * n.offset, 5 * n.read_noise))
+    assert (b.write_err, b.read_err, b.emb_cmp_noise) == pytest.approx((10 * n.write_err, 10 * n.read_err, 5 * a.cmp_noise)) and (a.write_err, a.emb_cmp_noise) == (n.write_err, None)
     assert b.cmp_noise == pytest.approx(10 * a.cmp_noise) and b.late_tau == a.late_tau == pytest.approx(5.547) and a.i_max == 0
     assert twf(1000).read_noise == n.read_noise
