@@ -28,6 +28,9 @@ w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单�
 l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是位线每个单元的电阻,行线固定是它的 0.21 倍(版图量出来的比例);
  drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω);
  end32(c)o(2026-12-23 04:10 PT 补充)= 同 end64(c)o,小块 32 见方。
+延迟(2026-12-29,见 DELAY 和 snn_spec/delay.py,时间以读窗为 1):late / latx / lateg = 位线到膜电容的时间常数(读完马上比较;晚到的都丢掉;停 1 个读窗再比较);
+ wid_lo / wid_hi / wid_r = 每个脉冲都短 / 长 / 每行一个固定随机量;imax = 64 行小块每条位线的电流上限(mA);cmpn = 比较时的随机噪声;
+ rst = 每次减阈值少减的比例;leak_hi / leak_lo = 泄漏窗长 / 短多少个 RC。
 """
 import argparse
 import json
@@ -152,6 +155,21 @@ LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, la
           **{f"{a}64{'c' if cal else ''}o": (LAY_END, layout_wires(64, cal, k)) for a, k in (("drv", ("wire_drive",)), ("clp", ("wire_clamp",)), ("end", ("wire_drive", "wire_clamp")))
              for cal in (False, True)},
           **{f"end32{'c' if cal else ''}o": (LAY_END, layout_wires(32, cal, ("wire_drive", "wire_clamp"))) for cal in (False, True)}}
+# 2026-12-29 补充:电路延迟(设计 docs/superpowers/specs/2026-12-29-delay-design.md),时间以读窗为 1
+WID = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+LEAK = [0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2]
+LATE = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.7, 1.0]
+DELAY = {
+    "late": (LATE, lambda base, v: replace(base, late_tau=v)),                          # 读完马上比较,神经元里晚到的留到下一个词,别处丢掉
+    "latx": (LATE, lambda base, v: replace(base, late_tau=v, late_keep=False)),          # 晚到的都丢掉
+    "lateg": ([0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0], lambda base, v: replace(base, late_tau=v, late_gap=1.0)),      # 停 1 个读窗再比较
+    "wid_lo": (WID, lambda base, v: replace(base, pulse=-v)), "wid_hi": (WID, lambda base, v: replace(base, pulse=v)),
+    "wid_r": (WID, lambda base, v: replace(base, pulse_row=v)),
+    "imax": ([1.0, 0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1, 0.07, 0.05], lambda base, v: replace(base, i_max=v)),
+    "cmpn": ([0.0025, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2], lambda base, v: replace(base, cmp_noise=v)),
+    "rst": ([0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], lambda base, v: replace(base, reset_short=v)),
+    "leak_hi": (LEAK, lambda base, v: replace(base, leak_shift=v)), "leak_lo": (LEAK, lambda base, v: replace(base, leak_shift=-v)),
+}
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
 FIXM = dict(adc_fs="fixed", adc_margin=0.2)
@@ -203,6 +221,7 @@ AXES = {
        for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
     **{a: (vals, lambda v, f=f: f(N1, v), (lambda v, f=f: f(replace(IDEAL, side=True), v)) if a in AGE_ALONE else None) for a, (vals, f) in AGING.items()},
     **{a: (vals, lambda v, f=f: f(N1, v), None if a == "l256co" else lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in LAYOUT.items()},
+    **{a: (vals, lambda v, f=f: f(N1, v), lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in DELAY.items()},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
@@ -235,7 +254,7 @@ def variant_fields(spec):
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
     return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
-                or e.tree or e.tree_noise or e.tree_pass or e.head_gain
+                or e.tree or e.tree_noise or e.tree_pass or e.head_gain or e.pulse_row or e.cmp_noise
                 or (e.age and (e.age.endswith("_full") or (e.age_x and e.age not in STATIC))))
 
 
@@ -353,7 +372,7 @@ def main(argv=None):
                 raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
             continue                                        # 断点续跑
         t0 = time.time()
-        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT) and no_randomness(e) \
+        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT | DELAY) and no_randomness(e) \
             else [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
         s = with_ref(summarise(chips, ideal), ref)
         res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))
