@@ -13,7 +13,7 @@ from pathlib import Path
 PARTS, jobs = os.environ["PARTS"], []
 LINES = ("TC4W_abs4r5x4", "TC4W_abs6r5x4", "TC4W_abs2x4", "TC4_abs2x4", "BR8W_abs2x4", "BR8_8k_abs2")
 # 前一个数只用来把长的排在前面
-AXES = ((30, "imax"), (12, "tw_slow,tw_mid,tw_fast"), (12, "twf_slow,twf_mid,twf_fast"), (8, "late,late1"), (8, "latx,lateg"), (9, "wid_lo,wid_hi"), (9, "wid_r,wid1_r"), (4, "wid1_lo"),
+AXES = ((30, "imax"), (12, "tw_slow,tw_mid,tw_fast"), (12, "twf_slow,twf_mid,twf_fast"), (12, "late,late1,late4"), (8, "latx,lateg"), (9, "wid_lo,wid_hi"), (9, "wid_r,wid1_r"), (4, "wid1_lo"),
         (9, "cmpn,rst"), (8, "leakn_hi,leakn_lo"), (9, "leakm_hi,leakm_lo"))
 for line in LINES:
     model, train = line.split("_", 1)

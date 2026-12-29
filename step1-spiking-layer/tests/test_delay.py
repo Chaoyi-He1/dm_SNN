@@ -41,6 +41,41 @@ def test_tail_matches_time_stepping(tau, gap):
     assert torch.equal(xb(x), y) and xb.deferred is None
 
 
+@pytest.mark.parametrize("tau,gap,width", [(0.3, 0.0, -0.3), (0.3, 0.0, 0.2), (0.5, 1.0, -0.2), (0.5, 1.0, 0.4), (0.2, 0.0, -1.4)])
+def test_width_error_with_tau_matches_time_stepping(tau, gap, width):
+    """脉冲的结尾挪动;比最后一个窗还长的(gap = 0),等它结束了再比较。"""
+    top, c, s = 4, torch.tensor([0, 1, 2, 3, 4]), torch.tensor([1.0, 1.0, -1.0, 1.0, 1.0]).double()
+    W = torch.eye(5)
+    xb = CrossbarModel(W)
+    xb.timing = Timing(top=top, tau=tau, gap=gap, width=width)
+    y = xb((s * c / top).float()[None])
+    for i in range(5):
+        one, wait = torch.nn.functional.one_hot(torch.tensor(i), 5) * c, max(gap, width if c[i] == top else 0.0)
+        want = brute(one, s, W.double(), top, tau, wait, width=width)
+        assert y[0, i].item() == pytest.approx(want[i].item() / top, abs=2e-3)
+    assert torch.allclose(y + xb.deferred, (s * (c + width).clamp(min=0) * (c > 0) / top).float()[None], atol=1e-6)
+    emb = CrossbarModel(W)
+    r = torch.tensor([0.0, 0.1, -0.1, -2.0, 0.3])
+    y = Timing(top=1, tau=tau, gap=gap, width=width, w_row=r).one_row(emb, torch.arange(5))
+    for i in range(5):
+        want = brute(torch.ones(1), torch.ones(1).double(), torch.ones(1, 1).double(), 1, tau, max(gap, width + r[i].item()), width=max(width + r[i].item(), -1.0))
+        assert y[i, i].item() == pytest.approx(want.item(), abs=2e-3)
+
+
+@pytest.mark.parametrize("gap", [0.0, 0.5])
+def test_current_limit_with_tau_matches_time_stepping(gap):
+    g = torch.Generator().manual_seed(5)
+    n, step, top, tau, lim = torch.randint(-7, 8, (3, 100), generator=g).float(), 0.1, 4, 0.4, 0.05
+    c, s = torch.randint(0, 5, (100,), generator=g), torch.where(torch.rand(100, generator=g) < 0.5, -1.0, 1.0).double()
+    unit = 0.2 * 99e-6 / 7 * 1e3
+    xb = CrossbarModel(n * step, step=step, n_full=7, keep_pair=True)
+    xb.timing = Timing(top=top, tau=tau, gap=gap, i_max=lim, unit_mA=unit, g=xb.pair_g, step=step)
+    y = xb((s * c / top).float()[None])[0].double()
+    want = sum(sign * brute(c[r:r + ROWS], s[r:r + ROWS], pair[:, r:r + ROWS].T.double(), top, tau, gap, limit=lim / unit)
+               for r in range(0, 100, ROWS) for sign, pair in zip((1, -1), xb.pair_g)) * step / top
+    assert torch.allclose(y, want, atol=5e-3)
+
+
 def test_zero_delay_is_bit_identical():
     W, x = torch.randn(5, 130), torch.randint(-4, 5, (7, 130)).float() / 4
     a, b = (CrossbarModel(W, read_noise=0.02, seed=3) for _ in range(2))

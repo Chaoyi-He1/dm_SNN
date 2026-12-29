@@ -4,7 +4,8 @@
   tau、gap   位线到膜电容这一段的一阶时间常数;最后一个读窗结束后停多久再比较。线性电路里电荷只是晚到:比较时第 t 个读窗的电流还差
              a_t = tau·(1 − e^(−1/tau))·e^(−(top − t + gap)/tau) 个读窗的电荷没到(见 tail)。
   keep       晚到的电荷留在神经元的电容上(下一个词才起作用);False = 丢掉。输出头、门、嵌入表、检索的采样保持每次都清零,总是丢掉。
-  width      每个脉冲都长(正)或短(负)这么多个读窗,和 c 无关;width_sigma:每行一个固定的随机量(这一行的驱动器)。
+  width      每个脉冲都长(正)或短(负)这么多个读窗,和 c 无关;w_row:每行一个固定的随机量(这一行的驱动器)。脉冲按时开始,挪动的是结束的时刻;
+             比最后一个读窗还长的,等它结束了再比较(所以多出来的电荷都算到了)。
   i_max      64 行小块里每条位线的电流上限(mA),超过的部分丢掉;正负两条位线各自算。丢掉多少按没有宽度误差的脉冲算
              (同时有宽度误差时差一个二阶小量:宽度误差 × 丢掉的比例)。
 """
@@ -21,6 +22,11 @@ def tail(top, tau, gap=0.0, device=None):
     t = torch.arange(1, top + 1, dtype=torch.double, device=device)
     a = tau * (1.0 - torch.exp(torch.tensor(-1.0 / tau, dtype=torch.double))) * torch.exp(-(top - t + gap) / tau) if tau else torch.zeros_like(t)
     return torch.cat((a.new_zeros(1), a.cumsum(0)))
+
+
+def tail_of(d, top, tau, gap=0.0):
+    """同 tail,但脉冲宽度 d(读窗)可以不是整数,也可以超过 top。"""
+    return tau * (1.0 - torch.exp(-d / tau)) * torch.exp(-(top + gap - d).clamp(min=0.0) / tau)
 
 
 @dataclass
@@ -40,7 +46,7 @@ class Timing:
     def __post_init__(self):
         if self.i_max and (self.g is None or not self.unit_mA):
             raise ValueError("电流上限要给两只器件各自的电导")
-        self._late, self._checked = None, False
+        self._late, self._cat, self._checked = None, None, False
 
     def split(self, x, scale=1.0):
         """x = scale·(±c / top) → (整数脉冲数 c, 符号)。"""
@@ -60,31 +66,32 @@ class Timing:
     def shape(self, x, scale=1.0):
         """输入 → (算上宽度误差的输入, 比较时还没到的那部分对应的输入;tau = 0 时后者是 None)。"""
         c, s = self.split(x, scale)
-        full = x if not self.width and self.w_row is None else (s * self.widths(c) * (scale / self.top)).to(x.dtype)
+        if self.width or self.w_row is not None:
+            d = self.widths(c)
+            full, late = d, tail_of(d, self.top, self.tau, self.gap) if self.tau else None
+            return tuple(None if v is None else (s * v * (scale / self.top)).to(x.dtype) for v in (full, late))
         if not self.tau:
-            return full, None
+            return x, None
         if self._late is None:
             self._late = tail(self.top, self.tau, self.gap).to(x.device)
-        return full, (s * self._late[c] * (scale / self.top)).to(x.dtype)
+        return x, (s * self._late[c] * (scale / self.top)).to(x.dtype)
 
     def excess(self, x):
-        """位线电流超过上限的部分,逐个读窗算。返回 (丢掉的总电荷, 其中本来就还没到的),单位同 x @ W.T。"""
+        """位线电流超过上限的部分,每个读窗、每个 64 行小块、每条位线各自算(一次矩阵乘法算完)。返回 (丢掉的总电荷, 其中本来就还没到的),单位同 x @ W.T。"""
         c, s = self.split(x)
-        lim, (gp, gn) = self.i_max / self.unit_mA, self.g
-        a = tail(self.top, self.tau, self.gap).diff().tolist()
-        over = lambda i: i - i.clamp(-lim, lim)
-        lost = x.new_zeros(*x.shape[:-1], gp.shape[0])
-        late = torch.zeros_like(lost)
-        for t in range(int(c.max()) if c.numel() else 0):
-            on = (c > t).to(x.dtype) * s
-            for r0 in range(0, x.shape[-1], ROWS):
-                o = on[..., r0:r0 + ROWS]
-                part = over(o @ gp[:, r0:r0 + ROWS].T) - over(o @ gn[:, r0:r0 + ROWS].T)
-                lost += part
-                if a[t]:
-                    late += a[t] * part
-        k = self.step / self.top
-        return lost * k, late * k
+        lim, (gp, gn), n = self.i_max / self.unit_mA, self.g, self.g[0].shape[0]
+        if self._cat is None:
+            pad = -gp.shape[1] % ROWS
+            g = torch.nn.functional.pad(torch.cat((gp, gn)), (0, pad))                                 # [2·输出, 行]
+            self._cat = pad, g.reshape(2 * n, -1, ROWS).permute(1, 2, 0).contiguous(), tail(self.top, self.tau, self.gap).diff().to(x)
+        pad, g, a = self._cat
+        c, s = (torch.nn.functional.pad(v.reshape(-1, v.shape[-1]).to(x.dtype), (0, pad)) for v in (c, s))
+        t = torch.arange(self.top, device=x.device, dtype=x.dtype)
+        on = ((c > t[:, None, None]) * s).reshape(self.top * c.shape[0], -1, ROWS).transpose(0, 1)      # [小块, 窗·批, 64]
+        i = torch.bmm(on, g)
+        over = (i - i.clamp(-lim, lim)).sum(0).view(self.top, c.shape[0], 2 * n)
+        part, k, shape = over[..., :n] - over[..., n:], self.step / self.top, (*x.shape[:-1], n)
+        return (part.sum(0) * k).view(shape), (torch.einsum("t,tbo->bo", a, part) * k).view(shape)
 
     def read(self, xb, x):
         """替代 CrossbarModel.__call__:返回比较时已经到的电荷,晚到的放在 xb.deferred(不留的是 None)。读噪声的抽法不变。"""
@@ -100,11 +107,13 @@ class Timing:
     def one_row(self, xb, tok):
         """嵌入表:一次只有一行、一个读窗,晚到的丢掉。"""
         w = xb.W_eff[tok]
-        if self.w_row is not None or self.width:
-            r = self.w_row[tok][..., None] if self.w_row is not None else 0.0
-            w = w * (1.0 + self.width + r)
-        y = xb.noisy(w)
-        return y - w * tail(1, self.tau, self.gap)[1].item() if self.tau else y
+        if self.w_row is None and not self.width:
+            y = xb.noisy(w)
+            return y - w * tail(1, self.tau, self.gap)[1].item() if self.tau else y
+        r = self.w_row[tok] if self.w_row is not None else w.new_zeros(tok.shape)
+        d = (1.0 + self.width + r).clamp(min=0.0)[..., None]
+        y = xb.noisy(w * d)
+        return y - w * tail_of(d, 1, self.tau, self.gap) if self.tau else y
 
 
 def shifted(leak, shift):

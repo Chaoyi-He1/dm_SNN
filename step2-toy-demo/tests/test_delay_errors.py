@@ -5,6 +5,7 @@ import pytest
 import torch
 from test_circuit_int4 import _model
 
+from experiments import stress4
 from experiments.stress4 import AXES, DELAY, N1, no_randomness
 from toy_demo import circuit_int4 as ci
 from toy_demo.data import all_sequences
@@ -45,9 +46,33 @@ def test_long_embedding_window_divides_the_timing_errors(cfg, sl):
     tok = torch.arange(sl.vocab_size)
     y, z = (c.emb_timing.one_row(c.emb_xb, tok) for c in (a, b))
     w, r = a.emb_xb.W_eff, a.emb_timing.w_row[:, None]
-    one = lambda t: t * (1 - torch.exp(torch.tensor(-1 / t)))
-    assert torch.allclose(y, w * (1 - 0.1 + r) * (1 - one(0.4)), atol=1e-5)
-    assert torch.allclose(z, w * (1 + (-0.1 + r) / 4) * (1 - one(0.1)), atol=1e-5)
+    d = lambda k: (1 + (-0.1 + r) / k).clamp(min=0)
+    late = lambda t, x: t * (1 - torch.exp(-x / t)) * torch.exp(-(1 - x).clamp(min=0) / t)
+    assert torch.allclose(y, w * (d(1) - late(0.4, d(1))), atol=1e-5)
+    assert torch.allclose(z, w * (d(4) - late(0.1, d(4))), atol=1e-5)
+
+
+def test_scaled_embedding_reference_undoes_the_common_loss(cfg, sl):
+    m, packed = _model("ternres", cfg, sl)
+    ideal, off, on = (ci.Int4CircuitLM(m, packed, replace(IDEAL, **kw), 1) for kw in ({}, dict(late_tau=0.8), dict(late_tau=0.8, emb_ref=True)))
+    tok = torch.arange(sl.vocab_size)
+    assert torch.equal(ideal._embed(tok), on._embed(tok)) and not torch.equal(ideal._embed(tok), off._embed(tok))
+    for c in (ideal, on):                                                         # 比较器自己的失调不跟着阈值变小
+        c.errors = replace(c.errors, offset=0.1)
+    k = 1 - 0.8 * (1 - torch.exp(torch.tensor(-1 / 0.8)).item())
+    ideal.errors = replace(ideal.errors, offset=0.1 / k)
+    assert torch.equal(ideal._embed(tok), on._embed(tok))
+
+
+def test_digital_embedding_has_no_timing(cfg, sl):
+    m, packed = _model("ternres", cfg, sl)
+    c = ci.Int4CircuitLM(m, packed, replace(IDEAL, emb_exact=True, late_tau=0.5, cmp_noise=0.1), 1)
+    assert c.emb_timing is None and torch.equal(c._embed(torch.arange(sl.vocab_size)), ci.Int4CircuitLM(m, packed, IDEAL, 1)._embed(torch.arange(sl.vocab_size)))
+
+
+def test_unknown_axis_is_an_error():
+    with pytest.raises(SystemExit):
+        stress4.main(["--run", "x", "--ref", "y", "--axes", "late,nope"])
 
 
 def test_every_axis_runs_and_knows_whether_it_is_random(cfg, sl):
