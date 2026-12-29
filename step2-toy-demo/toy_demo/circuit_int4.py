@@ -8,6 +8,7 @@
   - 张量都在模型所在的设备上,可在 GPU 上成批跑。
 误差全为 0 时与软件模型逐预测相同。一个 (errors, seed) 就是一块芯片:编程误差与阈值失配固定,读噪声与 gain cell 噪声每次重抽。
 """
+import math
 from dataclasses import dataclass, replace
 
 import torch
@@ -51,7 +52,8 @@ class Errors:
     延迟(见 snn_spec.delay,时间以读窗为 1;所有有误差的 crossbar 和记忆表都加):late_tau 位线到膜电容的时间常数,late_gap 停多久再比较,
     late_keep 晚到的电荷留在神经元里(False = 丢掉);pulse 每个脉冲都长(负 = 短)多少,pulse_row 每行一个固定随机量的标准差;
     i_max 64 行小块每条位线的电流上限(mA,只加在突触和输出头,嵌入表和门的偏置一次只有一行);cmp_noise 每次比较的随机噪声(以阈值为 1);
-    reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短;leak_shift_mem 给了就只管记忆表,leak_shift 只管神经元)。
+    reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短;leak_shift_mem 给了就只管记忆表,leak_shift 只管神经元);
+    cmp_slot 比一次、减一次占多少个读窗(晚到的电荷边比边到;0 = 比较不花时间);emb_long 嵌入表那一次读用几倍长的读窗(只有一个窗,没有后面的窗等电荷到齐)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -98,6 +100,8 @@ class Errors:
     reset_short: float = 0.0
     leak_shift: float = 0.0
     leak_shift_mem: float | None = None
+    cmp_slot: float = 0.0
+    emb_long: float = 1.0
 
 
 IDEAL = Errors()
@@ -201,11 +205,12 @@ class Int4CircuitLM:
             return kw
 
         slow = dict(short=e.reset_short, noise=e.cmp_noise, shift=e.leak_shift)
+        rest = math.exp(-e.cmp_slot / e.late_tau) if e.cmp_slot and e.late_tau else 1.0
 
         def neuron(thr, leak, ternary, levels=1):
-            if e.thr_sigma == 0 and not any(slow.values()):
+            if e.thr_sigma == 0 and not any(slow.values()) and rest == 1.0:
                 return IdealLIFModel(thr, leak, ternary, levels)
-            return MismatchLIFModel(thr, leak, ternary, levels, sigma=e.thr_sigma, seed=next_seed(), **slow)
+            return MismatchLIFModel(thr, leak, ternary, levels, sigma=e.thr_sigma, seed=next_seed(), rest=rest, **slow)
 
         self.q_emb = getattr(model, "q_emb", None)
         with torch.no_grad():
@@ -293,7 +298,9 @@ class Int4CircuitLM:
             cell = lambda top, keep: replace(timing(top, 1, keep), w_row=None if w_row is None else w_row.view(a.Hv, a.dk))
             sim.gain_cell_kw = dict(sim.gain_cell_kw, shift=e.leak_shift if e.leak_shift_mem is None else e.leak_shift_mem, timing=(cell(L["k"], False), cell(L["q"], True), float(a.c_k)))
         attach(self.head_xb, "head.weight", self.sims[-1].levels["m2"] if self.sims[-1].digital_residual else self.head_cmp.levels, keep=False)
-        self.emb_timing = timing(1, self.vocab, keep=False) if e.side else None
+        if e.side:
+            t, n = timing(1, self.vocab, keep=False), e.emb_long
+            self.emb_timing = replace(t, tau=t.tau / n, gap=t.gap / n, width=t.width / n, w_row=None if t.w_row is None else t.w_row / n)
         if e.cmp_noise:
             for sim in self.sims:
                 for nn in sim.neu.values():

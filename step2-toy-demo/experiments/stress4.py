@@ -29,8 +29,9 @@ l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是�
  drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω);
  end32(c)o(2026-12-23 04:10 PT 补充)= 同 end64(c)o,小块 32 见方。
 延迟(2026-12-29,见 DELAY 和 snn_spec/delay.py,时间以读窗为 1):late / latx / lateg = 位线到膜电容的时间常数(读完马上比较;晚到的都丢掉;停 1 个读窗再比较);
- wid_lo / wid_hi / wid_r = 每个脉冲都短 / 长 / 每行一个固定随机量;imax = 64 行小块每条位线的电流上限(mA);cmpn = 比较时的随机噪声;
- rst = 每次减阈值少减的比例;leak_hi / leak_lo = 泄漏窗长 / 短多少个 RC。
+ wid_lo / wid_hi / wid_r = 每个脉冲都短 / 长 / 每行一个固定随机量;这几条里嵌入表用 4 倍长的读窗,late1 / wid1_lo / wid1_r 是嵌入表也只用 1 个普通读窗的;
+ imax = 64 行小块每条位线的电流上限(mA);cmpn = 每次比较各抽一次的随机噪声;rst = 每次减阈值少减的比例;
+ leakn_hi / leakn_lo = 神经元的泄漏窗长 / 短多少个 RC,leakm_hi / leakm_lo = 记忆表的(leakm_hi 和 hold 是同一件事,只用来核对)。
 """
 import argparse
 import json
@@ -156,19 +157,24 @@ LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, la
              for cal in (False, True)},
           **{f"end32{'c' if cal else ''}o": (LAY_END, layout_wires(32, cal, ("wire_drive", "wire_clamp"))) for cal in (False, True)}}
 # 2026-12-29 补充:电路延迟(设计 docs/superpowers/specs/2026-12-29-delay-design.md),时间以读窗为 1
-WID = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
-LEAK = [0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2]
-LATE = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.7, 1.0]
+WID = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+LEAKN = [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2]
+LEAKM = [0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1]
+LATE = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0]
+E4 = dict(emb_long=4.0)                     # 嵌入表只读一个窗,后面没有窗等电荷到齐:单独用 4 倍长的读窗(每个词多 3 个读窗)
 DELAY = {
-    "late": (LATE, lambda base, v: replace(base, late_tau=v)),                          # 读完马上比较,神经元里晚到的留到下一个词,别处丢掉
-    "latx": (LATE, lambda base, v: replace(base, late_tau=v, late_keep=False)),          # 晚到的都丢掉
-    "lateg": ([0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0], lambda base, v: replace(base, late_tau=v, late_gap=1.0)),      # 停 1 个读窗再比较
-    "wid_lo": (WID, lambda base, v: replace(base, pulse=-v)), "wid_hi": (WID, lambda base, v: replace(base, pulse=v)),
-    "wid_r": (WID, lambda base, v: replace(base, pulse_row=v)),
+    "late": (LATE, lambda base, v: replace(base, late_tau=v, **E4)),                    # 读完马上比较,神经元里晚到的留到下一个词,别处丢掉
+    "latx": (LATE, lambda base, v: replace(base, late_tau=v, late_keep=False, **E4)),    # 晚到的都丢掉
+    "lateg": ([0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0], lambda base, v: replace(base, late_tau=v, late_gap=1.0, **E4)),       # 停 1 个读窗再比较
+    "late1": (LATE, lambda base, v: replace(base, late_tau=v)),                         # 嵌入表也只用 1 个普通读窗
+    "wid_lo": (WID, lambda base, v: replace(base, pulse=-v, **E4)), "wid_hi": (WID, lambda base, v: replace(base, pulse=v, **E4)),
+    "wid_r": (WID, lambda base, v: replace(base, pulse_row=v, **E4)),
+    "wid1_lo": (WID, lambda base, v: replace(base, pulse=-v)), "wid1_r": (WID, lambda base, v: replace(base, pulse_row=v)),
     "imax": ([1.0, 0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1, 0.07, 0.05], lambda base, v: replace(base, i_max=v)),
     "cmpn": ([0.0025, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2], lambda base, v: replace(base, cmp_noise=v)),
     "rst": ([0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], lambda base, v: replace(base, reset_short=v)),
-    "leak_hi": (LEAK, lambda base, v: replace(base, leak_shift=v)), "leak_lo": (LEAK, lambda base, v: replace(base, leak_shift=-v)),
+    "leakn_hi": (LEAKN, lambda base, v: replace(base, leak_shift=v, leak_shift_mem=0.0)), "leakn_lo": (LEAKN, lambda base, v: replace(base, leak_shift=-v, leak_shift_mem=0.0)),
+    "leakm_hi": (LEAKM, lambda base, v: replace(base, leak_shift_mem=v)), "leakm_lo": (LEAKM, lambda base, v: replace(base, leak_shift_mem=-v)),
 }
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 

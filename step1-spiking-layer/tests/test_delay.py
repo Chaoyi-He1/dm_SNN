@@ -135,3 +135,26 @@ def test_memory_table_with_delay():
         assert torch.allclose(S3, S, atol=1e-5)
         assert torch.allclose(o3, torch.einsum("bhij,bhi->bhj", now, cq / 4 - late(cq)), atol=1e-5)
         assert torch.allclose(d.deferred, torch.einsum("bhij,bhi->bhj", now, late(cq)), atol=1e-5)
+
+
+@pytest.mark.parametrize("ternary", [False, True])
+def test_late_charge_arrives_between_comparisons(ternary):
+    g = torch.Generator().manual_seed(3)
+    I, late = torch.randn(64, generator=g) * 1.2, torch.randn(64, generator=g) * 0.3
+    zero = lambda m: dict(m.init_state((64,)), U=torch.zeros(64))
+    at_end, slots, soon = (MismatchLIFModel(0.8, 0.9, ternary, 4, rest=r) for r in (1.0, 0.6, 1e-12))
+    s0, st0 = at_end.step(I, zero(at_end), late)
+    ideal = IdealLIFModel(0.8, 0.9, ternary, 4)
+    ref, st = ideal.step(I, zero(ideal))
+    assert torch.equal(s0, ref) and torch.allclose(st0["U"], st["U"] + late)
+    s1, st1 = slots.step(I, zero(slots), late)
+    U, n, left = I.clone(), torch.zeros(64), late.clone()                    # 逐个子时隙手算
+    for j in range(4):
+        if j:
+            U, left = U + 0.4 * left, 0.6 * left
+        f = (U >= 0.2).float() - float(ternary) * (U <= -0.2).float()
+        U, n = U - 0.2 * f, n + f
+    assert torch.allclose(s1, n / 4) and torch.allclose(st1["U"], U + left, atol=1e-6)
+    s2, st2 = soon.step(I, zero(soon), late)                                 # 到得快:只有第一次比较没看到
+    for s, m in ((s0, st0), (s1, st1), (s2, st2)):
+        assert torch.allclose(m["U"] + 0.8 * s, I + late, atol=1e-5)          # 电荷守恒

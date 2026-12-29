@@ -57,12 +57,14 @@ class MismatchLIFModel:
     """IdealLIFModel 加静态的阈值失配:每个神经元(三值时正、负支路各自)的阈值是 thr·(1 + sigma·ε),发放与复位用同一个值。
     第一次 init_state 时按神经元个数抽样,之后固定(同一块芯片)。sigma = 0 时与 IdealLIFModel 相同。
     和延迟有关的三项(默认 0,见 snn_spec.delay):short 每次减阈值少减的比例(没减完就进了下一次比较);
-    noise 每次比较的随机噪声(标准差,以 thr 为 1;每个子时隙各抽一次);shift 泄漏窗长了多少个 RC。"""
+    noise 每次比较的随机噪声(标准差,以 thr 为 1;每个子时隙各抽一次);shift 泄漏窗长了多少个 RC;
+    rest 晚到的电荷过一个子时隙(比一次、减一次)还剩多少没到(1 = 比较不花时间,全在比完之后才到)。"""
 
-    def __init__(self, thr, leak, ternary=False, levels=1, sigma=0.0, seed=0, short=0.0, noise=0.0, noise_seed=0, shift=0.0):
+    def __init__(self, thr, leak, ternary=False, levels=1, sigma=0.0, seed=0, short=0.0, noise=0.0, noise_seed=0, shift=0.0, rest=1.0):
         self.thr, self.leak, self.ternary, self.levels = float(thr), shifted(float(leak), shift), bool(ternary), int(levels)
         self.sigma, self.seed, self.th = float(sigma), int(seed), None
         self.short, self.noise, self.noise_seed, self.gen = float(short), float(noise), int(noise_seed), None
+        self.rest = float(rest)
 
     def init_state(self, shape, device="cpu"):
         if self.th is None:
@@ -76,23 +78,32 @@ class MismatchLIFModel:
         j = (1.0 + (j - 1.0) * (1.0 - self.short)) / self.levels if self.short else j / self.levels      # 前 j − 1 次每次只减了 1 − short
         return (U.unsqueeze(-1) - th.unsqueeze(-1) * j >= 0).to(U.dtype).mean(-1)
 
-    def _noisy_step(self, U):
-        """比较有噪声时逐个子时隙算:每次比较各抽一次,过了就发一个脉冲、减一次阈值。"""
+    def _slots(self, U, late=None):
+        """逐个子时隙算:每次比较各抽一次噪声,过了就发一个脉冲、减一次阈值;late 是第一次比较时还没到的电荷,边比边到。"""
         if self.gen is None:
             self.gen = torch.Generator(device=U.device).manual_seed(self.noise_seed)
         S, T = torch.zeros_like(U), self.levels
-        for _ in range(T):
-            z = U + self.noise * self.thr * torch.randn(U.shape, generator=self.gen, device=U.device)
+        for j in range(T):
+            if j and late is not None:
+                U, late = U + late * (1.0 - self.rest), late * self.rest
+            z = U + self.noise * self.thr * torch.randn(U.shape, generator=self.gen, device=U.device) if self.noise else U
             up = (z - self.th[0] / T >= 0).to(U.dtype)
             dn = (-z - self.th[1] / T >= 0).to(U.dtype) if self.ternary else torch.zeros_like(up)
             U = U - (1.0 - self.short) * (self.th[0] * up - self.th[1] * dn) / T
             S = S + (up - dn)
-        return S / T, dict(U=U)
+        return S / T, dict(U=U if late is None else U + late)
 
-    def step(self, I, st):
+    def step(self, I, st, late=None):
+        """late:比较开始时还没到、之后留在膜电容上的电荷(None = 没有)。"""
         U = self.leak * st["U"] + I
-        if self.noise:
-            return self._noisy_step(U)
+        if self.noise or (late is not None and self.rest < 1.0):
+            return self._slots(U, late)
+        S, st = self._at_once(U)
+        if late is not None:
+            st["U"] = st["U"] + late
+        return S, st
+
+    def _at_once(self, U):
         pos = self._count(U, self.th[0])
         cut = 1.0 - self.short
         if not self.ternary:
@@ -628,11 +639,14 @@ class BehavioralBlock:
         return st
 
     def _fire(self, name, I, st, src):
-        """神经元走一步;src(crossbar 或状态阵列)里晚到的电荷在比较之后加到膜电位上。"""
+        """神经元走一步;src(crossbar 或状态阵列)里晚到的电荷留在膜电容上。"""
+        if src.deferred is None:
+            return self.neu[name].step(I, st)
+        late = src.deferred.reshape(I.shape)
+        if isinstance(self.neu[name], MismatchLIFModel):
+            return self.neu[name].step(I, st, late)
         S, st = self.neu[name].step(I, st)
-        if src.deferred is not None:
-            st["U"] = st["U"] + src.deferred.reshape(st["U"].shape)
-        return S, st
+        return S, dict(st, U=st["U"] + late)
 
     @torch.no_grad()
     def step(self, h, st, ext_gates=None, record=False):
