@@ -45,8 +45,8 @@ def total(T, tw, g, rc, seeds=None):
     """一个词的时间(ns),分项。tw 读窗(ns);g 外围电路的一组速度;rc 记忆表泄漏的 RC(ns)。"""
     win = windows(T, seeds)
     leak = BLOCKS * math.log(2) if seeds is None else sum(sum(s[f"blocks.{i}.mem"]["leak_mean"] for i in range(BLOCKS)) for s in seeds) / len(seeds)
-    part = {"读窗": sum(win.values()) * tw, "读完停一下": (2 + 7 * BLOCKS) * g["stop_ns"], "比较和减阈值": (NEURON_STAGES * BLOCKS * T + 1) * g["slot_ns"],
-            "记忆表的泄漏窗": leak * rc, "选赢家": LAYERS * (SETTLE * (g["tau_ns"] + OWN_NS) + g["slot_ns"])}
+    part = {"读窗": sum(win.values()) * tw, "读完停一下": (2 + 7 * BLOCKS) * g["stop_ns"], "比较和减阈值": (NEURON_STAGES * BLOCKS * T + 1) * g["slot_time_ns"],
+            "记忆表的泄漏窗": leak * rc, "选赢家": LAYERS * (SETTLE * (g["tau_ns"] + OWN_NS) + g["slot_time_ns"])}
     return dict(ns=sum(part.values()), alpha99_ns=-math.log(0.99) * rc, reopen_ns=20.0 * (2 + 5 * BLOCKS), parts=part, windows=win, n_windows=sum(win.values()), w2_share=win["W2"] / sum(win.values()))
 
 
