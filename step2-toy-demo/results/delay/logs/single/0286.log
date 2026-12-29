@@ -1,0 +1,21 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs4r5x4 --run results/stress/train/TC4W_s2_abs4r5_x4_b64 --ref results/stress/train/TC4W_s2_int4 --stop-after 2 --axes latx,lateg --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/latx-lateg
+# gpu 4 start 2026-12-29 21:06:06
+TC4W_s2_abs4r5_x4_b64 latx=0.02: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.05: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.1: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.15: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.2: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.3: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.4: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s2_abs4r5_x4_b64 latx=0.5: acc 0.8438 整句 0.998 | 以基准计掉 -0.00 / 0.1 过
+TC4W_s2_abs4r5_x4_b64 latx=0.7: acc 0.8397 整句 0.948 | 以基准计掉 0.41 / 5.2 不过
+TC4W_s2_abs4r5_x4_b64 latx=1.0: acc 0.7684 整句 0.409 | 以基准计掉 7.54 / 59.0 不过
+TC4W_s2_abs4r5_x4_b64 lateg=0.1: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=0.2: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=0.3: acc 0.8440 整句 1.000 | 以基准计掉 -0.01 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=0.5: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=0.7: acc 0.8440 整句 1.000 | 以基准计掉 -0.02 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=1.0: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs4r5_x4_b64 lateg=1.5: acc 0.8431 整句 0.995 | 以基准计掉 0.07 / 0.4 过
+TC4W_s2_abs4r5_x4_b64 lateg=2.0: acc 0.8221 整句 0.853 | 以基准计掉 2.17 / 14.6 不过
+# rc 0 end 2026-12-29 21:56:38

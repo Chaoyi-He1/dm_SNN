@@ -1,0 +1,39 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --stop-after 2 --axes leakm_hi,leakm_lo --out /data/chaoyihe/dm_snn/run-parts/delay/eval/leakm_hi-leakm_lo
+# gpu 4 start 2026-12-29 19:22:33
+TC4_s1_abs2_x4_b64 leakm_hi=0.001: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.001: acc 0.8431 整句 0.998 | 以基准计掉 -0.20 / -1.7 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.002: acc 0.8424 整句 0.997 | 以基准计掉 -0.14 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.002: acc 0.8427 整句 0.998 | 以基准计掉 -0.16 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.005: acc 0.8424 整句 0.997 | 以基准计掉 -0.14 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.005: acc 0.8429 整句 0.998 | 以基准计掉 -0.18 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.01: acc 0.8426 整句 0.997 | 以基准计掉 -0.16 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.01: acc 0.8431 整句 0.999 | 以基准计掉 -0.21 / -1.7 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.02: acc 0.8423 整句 0.996 | 以基准计掉 -0.12 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.02: acc 0.8431 整句 0.999 | 以基准计掉 -0.21 / -1.7 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.03: acc 0.8421 整句 0.994 | 以基准计掉 -0.11 / -1.3 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.03: acc 0.8431 整句 0.997 | 以基准计掉 -0.21 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.05: acc 0.8417 整句 0.985 | 以基准计掉 -0.07 / -0.3 过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.05: acc 0.8429 整句 0.990 | 以基准计掉 -0.19 / -0.9 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.07: acc 0.8396 整句 0.957 | 以基准计掉 0.14 / 2.5 不过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.07: acc 0.8417 整句 0.970 | 以基准计掉 -0.06 / 1.2 过
+TC4_s1_abs2_x4_b64 leakm_hi=0.1: acc 0.8331 整句 0.881 | 以基准计掉 0.79 / 10.1 不过
+TC4_s1_abs2_x4_b64 leakm_hi_alone=0.1: acc 0.8362 整句 0.913 | 以基准计掉 0.48 / 6.9 不过
+TC4_s1_abs2_x4_b64 leakm_lo=0.001: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.001: acc 0.8429 整句 0.998 | 以基准计掉 -0.19 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.002: acc 0.8423 整句 0.997 | 以基准计掉 -0.12 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.002: acc 0.8432 整句 0.998 | 以基准计掉 -0.22 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.005: acc 0.8425 整句 0.997 | 以基准计掉 -0.15 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.005: acc 0.8432 整句 0.999 | 以基准计掉 -0.21 / -1.7 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.01: acc 0.8425 整句 0.997 | 以基准计掉 -0.15 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.01: acc 0.8430 整句 0.998 | 以基准计掉 -0.20 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.02: acc 0.8423 整句 0.996 | 以基准计掉 -0.12 / -1.4 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.02: acc 0.8431 整句 0.998 | 以基准计掉 -0.20 / -1.6 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.03: acc 0.8424 整句 0.995 | 以基准计掉 -0.13 / -1.3 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.03: acc 0.8430 整句 0.997 | 以基准计掉 -0.19 / -1.5 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.05: acc 0.8420 整句 0.992 | 以基准计掉 -0.10 / -1.0 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.05: acc 0.8424 整句 0.994 | 以基准计掉 -0.14 / -1.2 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.07: acc 0.8420 整句 0.987 | 以基准计掉 -0.10 / -0.6 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.07: acc 0.8422 整句 0.988 | 以基准计掉 -0.12 / -0.7 过
+TC4_s1_abs2_x4_b64 leakm_lo=0.1: acc 0.8414 整句 0.981 | 以基准计掉 -0.04 / 0.0 过
+TC4_s1_abs2_x4_b64 leakm_lo_alone=0.1: acc 0.8418 整句 0.983 | 以基准计掉 -0.07 / -0.1 过
+# rc 0 end 2026-12-29 19:51:18

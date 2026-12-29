@@ -1,0 +1,10 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s2_8k_abs2 --run results/noise4/BR8_s2_abs2_8k --ref results/quant4/BR8_s2_int4 --stop-after 2 --axes imax --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/imax
+# gpu 0 start 2026-12-29 19:48:17
+BR8_s2_abs2_8k imax=0.6: acc 0.8408 整句 0.982 | 以基准计掉 0.16 / 0.9 过
+BR8_s2_abs2_8k imax=0.5: acc 0.8408 整句 0.982 | 以基准计掉 0.16 / 0.9 过
+BR8_s2_abs2_8k imax=0.4: acc 0.8408 整句 0.982 | 以基准计掉 0.16 / 0.9 过
+BR8_s2_abs2_8k imax=0.3: acc 0.8408 整句 0.981 | 以基准计掉 0.16 / 1.0 过
+BR8_s2_abs2_8k imax=0.25: acc 0.8401 整句 0.974 | 以基准计掉 0.23 / 1.7 过
+BR8_s2_abs2_8k imax=0.2: acc 0.8124 整句 0.683 | 以基准计掉 3.00 / 30.8 不过
+BR8_s2_abs2_8k imax=0.15: acc 0.4623 整句 0.030 | 以基准计掉 38.02 / 96.1 不过
+# rc 0 end 2026-12-29 20:19:13

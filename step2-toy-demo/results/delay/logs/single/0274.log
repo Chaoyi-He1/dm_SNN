@@ -1,0 +1,16 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --stop-after 2 --axes wid_lo,wid_hi --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/wid_lo-wid_hi
+# gpu 2 start 2026-12-29 20:50:28
+TC4_s1_abs2_x4_b64 wid_lo=0.01: acc 0.8422 整句 0.997 | 以基准计掉 -0.12 / -1.6 过
+TC4_s1_abs2_x4_b64 wid_lo=0.02: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 wid_lo=0.05: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.5 过
+TC4_s1_abs2_x4_b64 wid_lo=0.1: acc 0.8420 整句 0.994 | 以基准计掉 -0.10 / -1.2 过
+TC4_s1_abs2_x4_b64 wid_lo=0.15: acc 0.8406 整句 0.975 | 以基准计掉 0.04 / 0.7 过
+TC4_s1_abs2_x4_b64 wid_lo=0.2: acc 0.8348 整句 0.904 | 以基准计掉 0.62 / 7.8 不过
+TC4_s1_abs2_x4_b64 wid_lo=0.3: acc 0.7805 整句 0.476 | 以基准计掉 6.06 / 50.6 不过
+TC4_s1_abs2_x4_b64 wid_hi=0.01: acc 0.8421 整句 0.997 | 以基准计掉 -0.11 / -1.5 过
+TC4_s1_abs2_x4_b64 wid_hi=0.02: acc 0.8422 整句 0.996 | 以基准计掉 -0.11 / -1.5 过
+TC4_s1_abs2_x4_b64 wid_hi=0.05: acc 0.8418 整句 0.994 | 以基准计掉 -0.08 / -1.2 过
+TC4_s1_abs2_x4_b64 wid_hi=0.1: acc 0.8407 整句 0.981 | 以基准计掉 0.03 / 0.1 过
+TC4_s1_abs2_x4_b64 wid_hi=0.15: acc 0.8375 整句 0.941 | 以基准计掉 0.35 / 4.1 不过
+TC4_s1_abs2_x4_b64 wid_hi=0.2: acc 0.8299 整句 0.852 | 以基准计掉 1.12 / 13.0 不过
+# rc 0 end 2026-12-29 21:37:34

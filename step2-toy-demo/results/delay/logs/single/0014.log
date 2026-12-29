@@ -1,0 +1,26 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s0_abs2x4 --run results/stress/train/BR8W_s0_abs2_x4_b64 --ref results/stress/train/BR8W_s0_int4 --stop-after 2 --axes cmpn,rst --out /data/chaoyihe/dm_snn/run-parts/delay/eval/cmpn-rst
+# gpu 6 start 2026-12-29 18:52:25
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.005: acc 0.8448 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s0_abs2_x4_b64 cmpn=0.01: acc 0.8443 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.01: acc 0.8445 整句 1.000 | 以基准计掉 0.02 / 0.0 过
+BR8W_s0_abs2_x4_b64 cmpn=0.02: acc 0.8438 整句 0.999 | 以基准计掉 0.09 / 0.1 过
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.02: acc 0.8440 整句 0.999 | 以基准计掉 0.07 / 0.1 过
+BR8W_s0_abs2_x4_b64 cmpn=0.03: acc 0.8424 整句 0.992 | 以基准计掉 0.23 / 0.8 过
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.03: acc 0.8426 整句 0.992 | 以基准计掉 0.21 / 0.8 过
+BR8W_s0_abs2_x4_b64 cmpn=0.05: acc 0.8301 整句 0.899 | 以基准计掉 1.46 / 10.1 不过
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.05: acc 0.8273 整句 0.877 | 以基准计掉 1.74 / 12.3 不过
+BR8W_s0_abs2_x4_b64 cmpn=0.07: acc 0.8088 整句 0.723 | 以基准计掉 3.59 / 27.7 不过
+BR8W_s0_abs2_x4_b64 cmpn_alone=0.07: acc 0.8027 整句 0.680 | 以基准计掉 4.20 / 32.0 不过
+BR8W_s0_abs2_x4_b64 rst=0.01: acc 0.8446 整句 1.000 | 以基准计掉 0.01 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst_alone=0.01: acc 0.8448 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst=0.02: acc 0.8444 整句 1.000 | 以基准计掉 0.03 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst_alone=0.02: acc 0.8447 整句 1.000 | 以基准计掉 0.00 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst=0.03: acc 0.8444 整句 1.000 | 以基准计掉 0.03 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst_alone=0.03: acc 0.8447 整句 1.000 | 以基准计掉 0.00 / 0.0 过
+BR8W_s0_abs2_x4_b64 rst=0.05: acc 0.8440 整句 0.997 | 以基准计掉 0.07 / 0.3 过
+BR8W_s0_abs2_x4_b64 rst_alone=0.05: acc 0.8439 整句 0.993 | 以基准计掉 0.08 / 0.7 过
+BR8W_s0_abs2_x4_b64 rst=0.07: acc 0.8421 整句 0.972 | 以基准计掉 0.26 / 2.8 不过
+BR8W_s0_abs2_x4_b64 rst_alone=0.07: acc 0.8410 整句 0.961 | 以基准计掉 0.37 / 3.9 不过
+BR8W_s0_abs2_x4_b64 rst=0.1: acc 0.8267 整句 0.788 | 以基准计掉 1.80 / 21.2 不过
+BR8W_s0_abs2_x4_b64 rst_alone=0.1: acc 0.8206 整句 0.734 | 以基准计掉 2.41 / 26.6 不过
+# rc 0 end 2026-12-29 20:02:53

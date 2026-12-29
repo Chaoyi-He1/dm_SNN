@@ -1,0 +1,36 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --stop-after 2 --axes latx,lateg --out /data/chaoyihe/dm_snn/run-parts/delay/eval/latx-lateg
+# gpu 7 start 2026-12-29 19:32:14
+TC4_s1_abs2_x4_b64 latx=0.02: acc 0.8426 整句 0.997 | 以基准计掉 -0.16 / -1.5 过
+TC4_s1_abs2_x4_b64 latx_alone=0.02: acc 0.8430 整句 0.999 | 以基准计掉 -0.19 / -1.7 过
+TC4_s1_abs2_x4_b64 latx=0.05: acc 0.8424 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 latx_alone=0.05: acc 0.8430 整句 0.999 | 以基准计掉 -0.20 / -1.7 过
+TC4_s1_abs2_x4_b64 latx=0.1: acc 0.8425 整句 0.997 | 以基准计掉 -0.14 / -1.5 过
+TC4_s1_abs2_x4_b64 latx_alone=0.1: acc 0.8432 整句 0.999 | 以基准计掉 -0.21 / -1.8 过
+TC4_s1_abs2_x4_b64 latx=0.15: acc 0.8423 整句 0.996 | 以基准计掉 -0.13 / -1.4 过
+TC4_s1_abs2_x4_b64 latx_alone=0.15: acc 0.8430 整句 0.998 | 以基准计掉 -0.19 / -1.7 过
+TC4_s1_abs2_x4_b64 latx=0.2: acc 0.8421 整句 0.994 | 以基准计掉 -0.11 / -1.2 过
+TC4_s1_abs2_x4_b64 latx_alone=0.2: acc 0.8434 整句 0.999 | 以基准计掉 -0.24 / -1.7 过
+TC4_s1_abs2_x4_b64 latx=0.3: acc 0.8417 整句 0.985 | 以基准计掉 -0.07 / -0.3 过
+TC4_s1_abs2_x4_b64 latx_alone=0.3: acc 0.8420 整句 0.991 | 以基准计掉 -0.09 / -0.9 过
+TC4_s1_abs2_x4_b64 latx=0.4: acc 0.8391 整句 0.950 | 以基准计掉 0.20 / 3.2 不过
+TC4_s1_abs2_x4_b64 latx_alone=0.4: acc 0.8415 整句 0.975 | 以基准计掉 -0.04 / 0.7 过
+TC4_s1_abs2_x4_b64 latx=0.5: acc 0.8316 整句 0.862 | 以基准计掉 0.95 / 12.0 不过
+TC4_s1_abs2_x4_b64 latx_alone=0.5: acc 0.8364 整句 0.910 | 以基准计掉 0.46 / 7.2 不过
+TC4_s1_abs2_x4_b64 latx_alone=0.7: acc 0.8006 整句 0.583 | 以基准计掉 4.04 / 39.8 不过
+TC4_s1_abs2_x4_b64 lateg=0.1: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.5 过
+TC4_s1_abs2_x4_b64 lateg_alone=0.1: acc 0.8432 整句 0.999 | 以基准计掉 -0.21 / -1.7 过
+TC4_s1_abs2_x4_b64 lateg=0.2: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 lateg_alone=0.2: acc 0.8431 整句 0.999 | 以基准计掉 -0.20 / -1.7 过
+TC4_s1_abs2_x4_b64 lateg=0.3: acc 0.8425 整句 0.997 | 以基准计掉 -0.15 / -1.5 过
+TC4_s1_abs2_x4_b64 lateg_alone=0.3: acc 0.8431 整句 0.998 | 以基准计掉 -0.21 / -1.6 过
+TC4_s1_abs2_x4_b64 lateg=0.5: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.5 过
+TC4_s1_abs2_x4_b64 lateg_alone=0.5: acc 0.8435 整句 0.998 | 以基准计掉 -0.25 / -1.6 过
+TC4_s1_abs2_x4_b64 lateg=0.7: acc 0.8424 整句 0.997 | 以基准计掉 -0.14 / -1.5 过
+TC4_s1_abs2_x4_b64 lateg_alone=0.7: acc 0.8433 整句 0.998 | 以基准计掉 -0.23 / -1.7 过
+TC4_s1_abs2_x4_b64 lateg=1.0: acc 0.8421 整句 0.993 | 以基准计掉 -0.11 / -1.1 过
+TC4_s1_abs2_x4_b64 lateg_alone=1.0: acc 0.8431 整句 0.999 | 以基准计掉 -0.20 / -1.7 过
+TC4_s1_abs2_x4_b64 lateg=1.5: acc 0.8321 整句 0.907 | 以基准计掉 0.90 / 7.5 不过
+TC4_s1_abs2_x4_b64 lateg_alone=1.5: acc 0.8358 整句 0.936 | 以基准计掉 0.52 / 4.5 不过
+TC4_s1_abs2_x4_b64 lateg=2.0: acc 0.7739 整句 0.507 | 以基准计掉 6.71 / 47.5 不过
+TC4_s1_abs2_x4_b64 lateg_alone=2.0: acc 0.7874 整句 0.579 | 以基准计掉 5.36 / 40.3 不过
+# rc 0 end 2026-12-29 20:02:19

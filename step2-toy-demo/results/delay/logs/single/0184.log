@@ -1,0 +1,15 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s2_abs2x4 --run results/stress/train/BR8W_s2_abs2_x4_b64 --ref results/stress/train/BR8W_s2_int4 --stop-after 2 --axes cmpn,rst --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/cmpn-rst
+# gpu 1 start 2026-12-29 19:52:25
+BR8W_s2_abs2_x4_b64 cmpn=0.005: acc 0.8443 整句 1.000 | 以基准计掉 0.03 / 0.0 过
+BR8W_s2_abs2_x4_b64 cmpn=0.01: acc 0.8444 整句 1.000 | 以基准计掉 0.02 / 0.0 过
+BR8W_s2_abs2_x4_b64 cmpn=0.02: acc 0.8441 整句 1.000 | 以基准计掉 0.05 / 0.0 过
+BR8W_s2_abs2_x4_b64 cmpn=0.03: acc 0.8429 整句 0.995 | 以基准计掉 0.17 / 0.5 过
+BR8W_s2_abs2_x4_b64 cmpn=0.05: acc 0.8336 整句 0.921 | 以基准计掉 1.10 / 7.9 不过
+BR8W_s2_abs2_x4_b64 cmpn=0.07: acc 0.8148 整句 0.758 | 以基准计掉 2.98 / 24.2 不过
+BR8W_s2_abs2_x4_b64 rst=0.01: acc 0.8444 整句 1.000 | 以基准计掉 0.02 / 0.0 过
+BR8W_s2_abs2_x4_b64 rst=0.02: acc 0.8443 整句 1.000 | 以基准计掉 0.03 / 0.0 过
+BR8W_s2_abs2_x4_b64 rst=0.03: acc 0.8443 整句 1.000 | 以基准计掉 0.03 / 0.0 过
+BR8W_s2_abs2_x4_b64 rst=0.05: acc 0.8439 整句 0.997 | 以基准计掉 0.07 / 0.3 过
+BR8W_s2_abs2_x4_b64 rst=0.07: acc 0.8421 整句 0.972 | 以基准计掉 0.25 / 2.8 不过
+BR8W_s2_abs2_x4_b64 rst=0.1: acc 0.8259 整句 0.782 | 以基准计掉 1.87 / 21.8 不过
+# rc 0 end 2026-12-29 21:26:29

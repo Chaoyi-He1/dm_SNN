@@ -1,0 +1,18 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --stop-after 2 --axes latx,lateg --out /data/chaoyihe/dm_snn/run-parts/delay/eval/latx-lateg
+# gpu 2 start 2026-12-29 18:53:21
+BR8_s0_abs2_8k lateg=0.1: acc 0.8402 整句 0.980 | 以基准计掉 0.23 / 1.1 过
+BR8_s0_abs2_8k lateg_alone=0.1: acc 0.8423 整句 0.997 | 以基准计掉 0.02 / -0.5 过
+BR8_s0_abs2_8k lateg=0.2: acc 0.8401 整句 0.981 | 以基准计掉 0.24 / 1.0 过
+BR8_s0_abs2_8k lateg_alone=0.2: acc 0.8422 整句 0.996 | 以基准计掉 0.03 / -0.5 过
+BR8_s0_abs2_8k lateg=0.3: acc 0.8404 整句 0.980 | 以基准计掉 0.21 / 1.2 过
+BR8_s0_abs2_8k lateg_alone=0.3: acc 0.8424 整句 0.996 | 以基准计掉 0.01 / -0.5 过
+BR8_s0_abs2_8k lateg=0.5: acc 0.8405 整句 0.980 | 以基准计掉 0.20 / 1.1 过
+BR8_s0_abs2_8k lateg_alone=0.5: acc 0.8425 整句 0.995 | 以基准计掉 0.00 / -0.4 过
+BR8_s0_abs2_8k lateg=0.7: acc 0.8401 整句 0.979 | 以基准计掉 0.24 / 1.3 过
+BR8_s0_abs2_8k lateg_alone=0.7: acc 0.8424 整句 0.996 | 以基准计掉 0.01 / -0.4 过
+BR8_s0_abs2_8k lateg=1.0: acc 0.8394 整句 0.971 | 以基准计掉 0.31 / 2.1 不过
+BR8_s0_abs2_8k lateg_alone=1.0: acc 0.8424 整句 0.995 | 以基准计掉 0.00 / -0.4 过
+BR8_s0_abs2_8k lateg=1.5: acc 0.8321 整句 0.895 | 以基准计掉 1.04 / 9.6 不过
+BR8_s0_abs2_8k lateg_alone=1.5: acc 0.8400 整句 0.969 | 以基准计掉 0.25 / 2.2 不过
+BR8_s0_abs2_8k lateg_alone=2.0: acc 0.8231 整句 0.812 | 以基准计掉 1.94 / 17.9 不过
+# rc 0 end 2026-12-29 19:05:26

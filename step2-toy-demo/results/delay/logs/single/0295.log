@@ -1,0 +1,19 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --stop-after 2 --axes leakn_hi,leakn_lo --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/leakn_hi-leakn_lo
+# gpu 6 start 2026-12-29 21:15:22
+TC4W_s0_abs2_x4_b64 leakn_hi=0.005: acc 0.8440 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.01: acc 0.8441 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.02: acc 0.8440 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.03: acc 0.8440 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.05: acc 0.8437 整句 1.000 | 以基准计掉 0.05 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.07: acc 0.8439 整句 0.999 | 以基准计掉 0.04 / 0.0 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.1: acc 0.8436 整句 0.997 | 以基准计掉 0.06 / 0.2 过
+TC4W_s0_abs2_x4_b64 leakn_hi=0.2: acc 0.8381 整句 0.936 | 以基准计掉 0.61 / 6.4 不过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.005: acc 0.8439 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.01: acc 0.8439 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.02: acc 0.8439 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.03: acc 0.8439 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.05: acc 0.8438 整句 1.000 | 以基准计掉 0.04 / 0.0 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.07: acc 0.8437 整句 0.997 | 以基准计掉 0.05 / 0.3 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.1: acc 0.8424 整句 0.981 | 以基准计掉 0.19 / 1.9 过
+TC4W_s0_abs2_x4_b64 leakn_lo=0.2: acc 0.8419 整句 0.975 | 以基准计掉 0.23 / 2.4 不过
+# rc 0 end 2026-12-29 21:55:02
