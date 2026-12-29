@@ -314,6 +314,7 @@ def main(argv=None):
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
     ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
     ap.add_argument("--upto", type=float, default=None, help="每条轴只跑到这个大小(误差越大值越大的轴才能用;复核时省掉早就不过的档)")
+    ap.add_argument("--stop-after", type=int, default=0, help="一条轴连着这么多档不过(以基准计)就不再跑后面的档(0 = 全跑);上限只看第一次不过之前的档,不受影响")
     ap.add_argument("--no-alone", action="store_true", help="不跑只开这一项的点(复核用)")
     ap.add_argument("--range-sentences", type=int, default=512, help="固定参考的 ADC 的量程用前几句定(0 = 全部)")
     args = ap.parse_args(argv)
@@ -377,7 +378,12 @@ def main(argv=None):
         if old and abs(old["fs_mean"] - wta_ref["fs_mean"]) > 1e-6 * wta_ref["fs_mean"]:
             raise RuntimeError(f"{out} 里的 wta_ref {old} 和现在算的 {wta_ref} 不一样,不能续跑")
         res["wta_ref"] = dict(wta_ref)
+    fails = {}                                              # 每条轴已经连着几档不过
     for name, (axis, v, e) in jobs.items():
+        if name in res["rows"]:                             # 续跑时算过的也数
+            fails[axis] = 0 if res["rows"][name]["summary"]["ref_meets"] else fails.get(axis, 0) + 1
+        elif args.stop_after and fails.get(axis, 0) >= args.stop_after:
+            continue
         e = replace(e, **extra)
         if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
             have = res["rows"][name]["errors"]
@@ -388,6 +394,7 @@ def main(argv=None):
         chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT | DELAY) and no_randomness(e) \
             else [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
         s = with_ref(summarise(chips, ideal), ref)
+        fails[axis] = 0 if s["ref_meets"] else fails.get(axis, 0) + 1
         res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))
         print(f"{Path(args.run).name} {name}: acc {s['acc_mean']:.4f} 整句 {s['recall_mean']:.3f} | 以基准计掉 "
               f"{s['ref_acc_drop_pt']:.2f} / {s['ref_recall_drop_pt']:.1f} {'过' if s['ref_meets'] else '不过'}", flush=True)
