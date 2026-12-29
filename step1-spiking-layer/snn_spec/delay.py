@@ -5,7 +5,8 @@
              a_t = tau·(1 − e^(−1/tau))·e^(−(top − t + gap)/tau) 个读窗的电荷没到(见 tail)。
   keep       晚到的电荷留在神经元的电容上(下一个词才起作用);False = 丢掉。输出头、门、嵌入表、检索的采样保持每次都清零,总是丢掉。
   width      每个脉冲都长(正)或短(负)这么多个读窗,和 c 无关;width_sigma:每行一个固定的随机量(这一行的驱动器)。
-  i_max      64 行小块里每条位线的电流上限(mA),超过的部分丢掉;正负两条位线各自算。
+  i_max      64 行小块里每条位线的电流上限(mA),超过的部分丢掉;正负两条位线各自算。丢掉多少按没有宽度误差的脉冲算
+             (同时有宽度误差时差一个二阶小量:宽度误差 × 丢掉的比例)。
 """
 from dataclasses import dataclass
 
@@ -37,8 +38,6 @@ class Timing:
     step: float = 1.0
 
     def __post_init__(self):
-        if self.i_max and (self.width or self.w_row is not None):
-            raise ValueError("电流上限目前不能和脉冲宽度误差一起用")
         if self.i_max and (self.g is None or not self.unit_mA):
             raise ValueError("电流上限要给两只器件各自的电导")
         self._late, self._checked = None, False

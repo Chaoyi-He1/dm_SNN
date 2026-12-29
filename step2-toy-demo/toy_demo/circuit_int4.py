@@ -51,7 +51,7 @@ class Errors:
     延迟(见 snn_spec.delay,时间以读窗为 1;所有有误差的 crossbar 和记忆表都加):late_tau 位线到膜电容的时间常数,late_gap 停多久再比较,
     late_keep 晚到的电荷留在神经元里(False = 丢掉);pulse 每个脉冲都长(负 = 短)多少,pulse_row 每行一个固定随机量的标准差;
     i_max 64 行小块每条位线的电流上限(mA,只加在突触和输出头,嵌入表和门的偏置一次只有一行);cmp_noise 每次比较的随机噪声(以阈值为 1);
-    reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短)。
+    reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短;leak_shift_mem 给了就只管记忆表,leak_shift 只管神经元)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -97,6 +97,7 @@ class Errors:
     cmp_noise: float = 0.0
     reset_short: float = 0.0
     leak_shift: float = 0.0
+    leak_shift_mem: float | None = None
 
 
 IDEAL = Errors()
@@ -256,7 +257,7 @@ class Int4CircuitLM:
                     g = torch.Generator(device=self.device).manual_seed(next_seed())
                     self.tree_pass = [torch.randn(len(t), generator=g, device=self.device) * (e.tree_pass * float(wta_ref)) for t in self.tree]
             self.emb_timing, self.cmp_gen = None, None
-            if any((e.late_tau, e.pulse, e.pulse_row, e.i_max, e.cmp_noise, e.leak_shift)):       # 最后取种子:别的误差和没有延迟时一样
+            if any((e.late_tau, e.pulse, e.pulse_row, e.i_max, e.cmp_noise, e.leak_shift, e.leak_shift_mem)):       # 最后取种子:别的误差和没有延迟时一样
                 self._add_delay(e, steps, next_seed)
 
     def _add_delay(self, e, steps, next_seed):
@@ -290,7 +291,7 @@ class Int4CircuitLM:
             a = sim.block.attn
             w_row = rows(a.Hv * a.dk)                           # 记忆表每行一个驱动器,k 和 q 的脉冲共用
             cell = lambda top, keep: replace(timing(top, 1, keep), w_row=None if w_row is None else w_row.view(a.Hv, a.dk))
-            sim.gain_cell_kw = dict(sim.gain_cell_kw, shift=e.leak_shift, timing=(cell(L["k"], False), cell(L["q"], True), float(a.c_k)))
+            sim.gain_cell_kw = dict(sim.gain_cell_kw, shift=e.leak_shift if e.leak_shift_mem is None else e.leak_shift_mem, timing=(cell(L["k"], False), cell(L["q"], True), float(a.c_k)))
         attach(self.head_xb, "head.weight", self.sims[-1].levels["m2"] if self.sims[-1].digital_residual else self.head_cmp.levels, keep=False)
         self.emb_timing = timing(1, self.vocab, keep=False) if e.side else None
         if e.cmp_noise:

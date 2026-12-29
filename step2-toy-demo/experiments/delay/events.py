@@ -8,6 +8,8 @@
     used_mean / used_max   每个 token 真正有输入的读窗数(脉冲最多的那一行有几个)
     last_share     最后一个读窗(第 max_win 个)里还有输入的行占有输入的行的比例
     peak_mA        64 行小块里每条位线、每个读窗的 |电流| 的分位数(50、90、99、99.9、100%)
+记忆表(blocks.i.mem):k(检索和写入;输入带固定缩放 1/√d_k,先除掉)、q(读出)真正有输入的读窗数;leak = −ln α 是泄漏窗的长度(以 RC 为单位),每个 token 取各头里最长的(各头同时漏),
+给平均、分位数,另给全部头的 α 的分位数。
 """
 import argparse
 import json
@@ -22,8 +24,11 @@ sys.path.insert(0, str(STEP2))
 from experiments.diag.wire_check import sample                       # noqa: E402  (导入时会切到 step2-toy-demo 目录)
 from experiments.stress4_readout_tables import NAMES                 # noqa: E402
 from experiments.spice.crossbar import V_READ                        # noqa: E402
-from snn_spec.circuit import G_OFF_RATIO, G_WINDOW                   # noqa: E402
+from snn_spec.circuit import G_OFF_RATIO, G_WINDOW, GainCellArray    # noqa: E402
+from experiments.convert_lab import load_env                         # noqa: E402
+from toy_demo.data import split_inputs_targets                       # noqa: E402
 
+LINES = NAMES | {"TC4W_abs4r5x4": "推荐的:三值加宽,4% + 读噪声 5%", "TC4W_abs6r5x4": "三值加宽,6% + 读噪声 5%"}
 Q = (0.5, 0.9, 0.99, 0.999, 1.0)
 
 
@@ -47,8 +52,26 @@ def currents(count, sign, codes, top, rows=64, bins=4000, hi=1.4):
 
 @torch.no_grad()
 def one(run):
-    T, mats, _, _ = sample(run, 10 ** 6, more=True)
+    seen, cycle = {}, GainCellArray.cycle
+
+    def spy(self, k, v, q, alpha, beta):
+        seen.setdefault(id(self), []).append((k.abs().amax((1, 2)) * k.shape[-1] ** 0.5, q.abs().amax((1, 2)), alpha.reshape(len(alpha), -1)))
+        return cycle(self, k, v, q, alpha, beta)
+
+    GainCellArray.cycle = spy
+    try:
+        T, mats, _, _ = sample(run, 10 ** 6, more=True)
+    finally:
+        GainCellArray.cycle = cycle
+    _, sl, _, tokens = load_env()
+    mask = split_inputs_targets(tokens[:256])[2]
     out = {}
+    for i, rows in enumerate(seen.values()):
+        k, q, a = (torch.stack(x, 1)[mask.to(rows[0][0].device)] for x in zip(*rows))
+        pct = lambda x: [round(torch.quantile(x.double()[:10 ** 6], p).item(), 4) for p in (0.01, 0.1, 0.5, 0.9, 0.99)]
+        leak = -a.amin(1).log()
+        out[f"blocks.{i}.mem"] = dict(max_win=T, k_used_mean=torch.round(k * T).mean().item(), q_used_mean=(q * T).mean().item(),
+                                      leak_mean=leak.mean().item(), leak_max=leak.max().item(), leak_q=pct(leak), alpha_q=pct(a.flatten()))
     for name, (x, codes) in mats.items():
         top = T * T if name.endswith("W2") else T
         cnt = torch.round(x.abs() * top)
@@ -65,7 +88,7 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out = dict(quantiles=Q, lines={})
-    for line, name in NAMES.items():
+    for line, name in LINES.items():
         model, train = line.split("_", 1)
         runs = []
         for s in range(3):
@@ -76,7 +99,7 @@ def main():
             T, m = one(r)
             rows.append(m)
         out["lines"][line] = dict(name=name, T=T, runs=runs, seeds=rows)
-        print(line, T, {k: (round(sum(q[k]["used_mean"] for q in rows) / 3, 2), max(q[k]["peak_mA"][-1] for q in rows)) for k in rows[0]}, flush=True)
+        print(line, T, {k: (round(sum(q[k]["used_mean"] for q in rows) / 3, 2), max(q[k]["peak_mA"][-1] for q in rows)) for k in rows[0] if "mem" not in k}, {k: v for k, v in rows[0].items() if "mem" in k}, flush=True)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
