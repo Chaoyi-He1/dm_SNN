@@ -53,7 +53,7 @@ def total(T, tw, g, rc, seeds=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--windows", default="1000,100,50,30,20,10,5", help="读窗(ns)")
+    ap.add_argument("--windows", default="1000,700,500,300,200,150,100,70,50,30,20,15,10,7,5,3,2,1", help="读窗(ns)")
     args = ap.parse_args()
     ev = json.loads((STEP2 / "results/delay/events.json").read_text(encoding="utf-8"))["lines"]
     rows = []

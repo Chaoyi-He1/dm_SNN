@@ -7,7 +7,7 @@
              真实的放大器不是一个时间常数:读完马上比较时按上面折合,停一个读窗再比较时剩下的比公式多,所以 lateg 轴的上限对它们偏乐观。
              快 = 文献里 274 MHz 的运放(180 nm,arXiv 1505.07814)按 1/(2πf) 折合,没有在阵列上仿真过。
   slot_ns    比一次、减一次最短要多久(results/delay/comparator.json,T = 4、典型、误差 ≤ 2%;T = 8 是 1.6)。时间越短,晚到的电荷越来不及,所以算准确率时用它,偏严。
-  slot_time_ns  算一个词的时间用的:1.8 要时钟和偏置都很准,时钟差 ±0.05 ns 还过得去要约 4 ns。
+  slot_time_ns  算一个词的时间用的:1.8 要时钟和偏置都很准,时钟差 ±0.05 ns 还过得去要 4–4.5 ns(ss、125 °C 是 6)。只用来算时间,不影响 tw_*、twf_*。
   stop_ns    读完停多久再比较:0。停一个读窗的好处另见 lateg 轴。
   width_ns   所有脉冲都短这么多(results/delay/row_driver.json 加核对时补的角:所有角和真实的行里 −0.027 到 +0.045)。
   row_ns     每行一个固定随机量的标准差:驱动器失配只有约 0.001,主要是产生脉冲的那一级。slow 0.22 = 65 nm 电压转时间的电路(蒙特卡洛),mid、fast 0.05 = 数字转时间的一级。
@@ -22,7 +22,7 @@
 V_THETA, COPY, REF_NS = 0.15, 0.1, 100.0
 OWN_NS = 0.07                                   # 阵列自己的(array_tran.json,每只忆阻器 1 fF)
 RC_NEURON, RC_MEM = 1.0, 1.4427                 # 泄漏窗的 RC,以读窗为 1(跟着读窗缩)
-_SAME = dict(slot_ns=1.8, slot_time_ns=4.0, stop_ns=0.0, width_ns=0.03, noise_mV=0.5, short=0.005)
+_SAME = dict(slot_ns=1.8, slot_time_ns=4.5, stop_ns=0.0, width_ns=0.03, noise_mV=0.5, short=0.005)
 GROUPS = {
     "slow": dict(tau_ns=55.4, row_ns=0.22, leak_ns=0.22, **_SAME),
     "mid": dict(tau_ns=5.7, row_ns=0.05, leak_ns=0.05, **_SAME),
