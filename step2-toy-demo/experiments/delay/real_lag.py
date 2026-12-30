@@ -3,12 +3,13 @@
 延迟的来源:amp.json 里两只放大器在 5 种总电导、5 种大小的阶跃下的延迟(典型,忆阻器 1 fF),拟合成随位线总电导 G 和当时电流 y 变的时间常数
     τ = ti + (t0 − ti) / (1 + |y| / (f0·G·0.2 V)),
 再对每条位线(64 行的小块、正负各一条)按真实的脉冲逐段积分。--check 和晶体管级的 14 个阵列仿真比:读完马上比较时没到的电荷差 −6% 到 +16%,大多偏多(偏严)。
-其余误差、比较的时间都同 tw_*(speeds.py);记忆表仍用一个时间常数。lag_x:所有延迟乘这么多(最慢的工艺角 ss、125 °C 是 2)。
+其余误差、比较的时间都同 tw_* 或 twf_*(speeds.py);记忆表仍用一个时间常数。lag_x:所有放大器的延迟乘这么多,包括记忆表的(最慢的工艺角 ss、125 °C 是 2)。
 emb_ref:嵌入表比较器的参考按什么调。"replica" = 按这只放大器真实到得了的比例(要用一条参考行产生);"fixed" = 按 speeds.py 的时间常数算好写死。
 """
 import json
 import math
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -22,14 +23,15 @@ from experiments.delay import speeds         # noqa: E402
 from experiments.delay.small import STEP2, cli      # noqa: E402
 
 REC, BIN = "推荐的", "二值 T=8"
-AMP = {"tw_slow": "slow", "tw_mid": "fast"}          # amp.json 里的名字
+AMP = {"tw_slow": "slow", "tw_mid": "fast", "twf_slow": "slow", "twf_mid": "fast"}          # amp.json 里的名字
 CASES = [dict(model=m, axis=a, t_read_ns=t, lag_x=x, emb_ref=r) for m, a, t, x, r in (
     [(REC, "tw_slow", t, x, "replica") for t in (100, 70, 50) for x in (1, 2)] + [(REC, "tw_slow", t, 1, "replica") for t in (30, 20)]
     + [(REC, "tw_mid", t, 1, "replica") for t in (5, 3, 2, 1)]
     + [(BIN, "tw_slow", t, x, "replica") for t in (150, 100, 70) for x in (1, 2)] + [(BIN, "tw_slow", t, 1, "replica") for t in (50, 30)]
     + [(BIN, "tw_mid", t, 1, "replica") for t in (10, 7, 5, 3)]
     + [(REC, "tw_slow", 100, 1, "fixed"), (REC, "tw_slow", 70, 1, "fixed"), (REC, "tw_mid", 5, 1, "fixed"), (REC, "tw_mid", 3, 1, "fixed"),
-       (BIN, "tw_slow", 150, 1, "fixed"), (BIN, "tw_slow", 100, 1, "fixed"), (BIN, "tw_mid", 10, 1, "fixed")])]
+       (BIN, "tw_slow", 150, 1, "fixed"), (BIN, "tw_slow", 100, 1, "fixed"), (BIN, "tw_mid", 10, 1, "fixed")]
+    + [(REC, "twf_slow", t, 1, "replica") for t in (70, 50, 30)] + [(REC, "twf_slow", 70, 2, "replica"), (REC, "tw_slow", 100, 2, "fixed"), (BIN, "tw_slow", 200, 2, "replica"), (BIN, "tw_slow", 300, 2, "replica")])]
 
 
 def fit(size):
@@ -169,6 +171,7 @@ def make(case, m, pk, seed):
     from experiments import stress4 as st
     tw, lag = case["t_read_ns"], Lag(AMP[case["axis"]], case["lag_x"])
     e = st.AXES[case["axis"]][1](tw)
+    e = replace(e, late_tau=e.late_tau * case["lag_x"])                      # 只有记忆表用它
     old = SC.CrossbarModel, SC.MismatchLIFModel
     SC.CrossbarModel = CI.CrossbarModel = KeepPair                          # 建电路时留下两只器件各自的电导,神经元换成会收 Arrivals 的
     CI.MismatchLIFModel = Neuron
@@ -191,7 +194,7 @@ def make(case, m, pk, seed):
         for n, (w, _) in sim.gates.xb.items():
             w.timing = real(w, f"blocks.{i}.attn.gates.{n}.weight", 1, w.timing)
     ck.head_xb.timing = real(ck.head_xb, "head.weight", 1, ck.head_xb.timing)
-    fixed = ck.emb_timing.tau
+    fixed = ck.emb_timing.tau / case["lag_x"]                               # 写死的参考按典型的时间常数算
     ck.emb_timing = real(ck.emb_xb, "emb.weight", 1, ck.emb_timing, tw * e.emb_long, True)
     if case["emb_ref"] == "replica":                                        # _embed 按 tail(1, tau) 调参考:换成等于真实比例的 tau
         w = ck.emb_xb.W_eff
