@@ -46907,6 +46907,139 @@
     "ref_meets": false
    },
    "seconds": 98.9
+  },
+  "twf_mid=10": {
+   "axis": "twf_mid",
+   "value": 10,
+   "errors": {
+    "sigma_g": 0.02,
+    "prog": "abs",
+    "mapping": "full",
+    "read_noise": 0.1,
+    "write_err": 0.2,
+    "read_err": 0.2,
+    "eps_hold": 0.999,
+    "offset": 0.1,
+    "thr_sigma": 0.2,
+    "side": true,
+    "emb_read_noise": 0.05,
+    "stuck": 0.0,
+    "gain": 1.0,
+    "adc_bits": null,
+    "adc_fs": "abs",
+    "adc_margin": 0.0,
+    "wta": null,
+    "tree": null,
+    "tree_noise": null,
+    "tree_pass": null,
+    "head_gain": 0.0,
+    "pairs": 1,
+    "stuck_comp": false,
+    "emb_exact": false,
+    "r_wire": 0.0,
+    "tile": 0,
+    "tile_cal": false,
+    "emb_open": false,
+    "wire_row": 1.0,
+    "wire_drive": 0.0,
+    "wire_clamp": 0.0,
+    "age": null,
+    "age_x": 0.0,
+    "age_comp": null,
+    "age_cal": null,
+    "late_tau": 0.5770000000000001,
+    "late_gap": 0.0,
+    "late_keep": true,
+    "pulse": -0.003,
+    "pulse_row": 0.005,
+    "i_max": 0.0,
+    "cmp_noise": 0.03333333333333333,
+    "reset_short": 0.005,
+    "leak_shift": -0.005,
+    "leak_shift_mem": -0.0034657239897414567,
+    "cmp_slot": 0.18,
+    "emb_long": 4.0,
+    "emb_ref": true,
+    "emb_cmp_noise": 0.016666666666666666
+   },
+   "chips": [
+    {
+     "token_acc": 0.7896992822443731,
+     "ppl": 2.2025655415889065,
+     "recall": 0.5489777235276168,
+     "demo": 2
+    },
+    {
+     "token_acc": 0.7886571077978182,
+     "ppl": 2.205390937070021,
+     "recall": 0.5318889227952396,
+     "demo": 4
+    },
+    {
+     "token_acc": 0.7901195138760485,
+     "ppl": 2.164909869099747,
+     "recall": 0.5584375953616112,
+     "demo": 5
+    },
+    {
+     "token_acc": 0.7787900690860803,
+     "ppl": 2.2678419688229194,
+     "recall": 0.5025938358254501,
+     "demo": 1
+    },
+    {
+     "token_acc": 0.7837992301356508,
+     "ppl": 2.2298011881304847,
+     "recall": 0.5181568507781508,
+     "demo": 1
+    },
+    {
+     "token_acc": 0.7856650585802895,
+     "ppl": 2.2136723389146766,
+     "recall": 0.5178516936222154,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.784068178379923,
+     "ppl": 2.2483782151918983,
+     "recall": 0.4934391211473909,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.7899178026928443,
+     "ppl": 2.1863685975056435,
+     "recall": 0.549282880683552,
+     "demo": 3
+    },
+    {
+     "token_acc": 0.7924391924828966,
+     "ppl": 2.1559392952209055,
+     "recall": 0.5633201098565761,
+     "demo": 2
+    },
+    {
+     "token_acc": 0.7686372728648031,
+     "ppl": 2.3633822746146076,
+     "recall": 0.44858101922490085,
+     "demo": 1
+    }
+   ],
+   "summary": {
+    "acc_mean": 0.7851792708140728,
+    "acc_min": 0.7686372728648031,
+    "acc_sd": 0.007070491301727977,
+    "recall_mean": 0.5232529752822703,
+    "recall_min": 0.44858101922490085,
+    "demo_all": 1,
+    "n_chips": 10,
+    "acc_drop_pt": 5.951992738397394,
+    "recall_drop_pt": 47.67470247177297,
+    "meets": false,
+    "ref_acc_drop_pt": 5.951992738397394,
+    "ref_recall_drop_pt": 47.67470247177297,
+    "ref_meets": false
+   },
+   "seconds": 135.2
   }
  },
  "run": "results/stress/train/BR8W_s0_abs2_x4_b64",

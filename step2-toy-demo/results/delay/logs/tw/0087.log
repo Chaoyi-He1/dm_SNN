@@ -1,0 +1,9 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --stop-after 2 --axes twf_slow --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/eval/twf_slow
+# gpu 1 start 2026-12-29 22:06:27
+TC4W_s2_abs2_x4_b64 twf_slow=200: acc 0.8445 整句 1.000 | 以基准计掉 -0.07 / -0.0 过
+TC4W_s2_abs2_x4_b64 twf_slow=150: acc 0.8443 整句 1.000 | 以基准计掉 -0.05 / -0.0 过
+TC4W_s2_abs2_x4_b64 twf_slow=100: acc 0.8441 整句 0.999 | 以基准计掉 -0.03 / 0.0 过
+TC4W_s2_abs2_x4_b64 twf_slow=70: acc 0.8423 整句 0.990 | 以基准计掉 0.15 / 0.9 过
+TC4W_s2_abs2_x4_b64 twf_slow=50: acc 0.8260 整句 0.877 | 以基准计掉 1.78 / 12.3 不过
+TC4W_s2_abs2_x4_b64 twf_slow=30: acc 0.6589 整句 0.162 | 以基准计掉 18.49 / 83.8 不过
+# rc 0 end 2026-12-29 22:22:30

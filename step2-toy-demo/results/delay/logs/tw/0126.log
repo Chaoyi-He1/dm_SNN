@@ -1,0 +1,11 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --stop-after 2 --axes tw_slow --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/tw_slow
+# gpu 3 start 2026-12-29 22:07:35
+BR8_s0_abs2_8k tw_slow=1000: acc 0.8400 整句 0.978 | 以基准计掉 0.24 / 1.3 过
+BR8_s0_abs2_8k tw_slow=700: acc 0.8399 整句 0.978 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k tw_slow=500: acc 0.8401 整句 0.979 | 以基准计掉 0.24 / 1.3 过
+BR8_s0_abs2_8k tw_slow=300: acc 0.8400 整句 0.978 | 以基准计掉 0.25 / 1.3 过
+BR8_s0_abs2_8k tw_slow=200: acc 0.8398 整句 0.977 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k tw_slow=150: acc 0.8396 整句 0.975 | 以基准计掉 0.29 / 1.7 过
+BR8_s0_abs2_8k tw_slow=100: acc 0.8390 整句 0.968 | 以基准计掉 0.35 / 2.4 不过
+BR8_s0_abs2_8k tw_slow=70: acc 0.8369 整句 0.945 | 以基准计掉 0.56 / 4.7 不过
+# rc 0 end 2026-12-29 23:28:46
