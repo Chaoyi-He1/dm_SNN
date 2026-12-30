@@ -20,7 +20,8 @@ CASES = [dict(model=m, axis=a, t_read_ns=t, drop=d, tau_x=x) for m, a, t, d, x i
     + [(REC, "tw_slow", 100, NONE, x) for x in (1.6, 2)] + [(REC, "tw_slow", 150, NONE, 2)]                                    # 最慢的工艺角(ss、125 °C)是 2 倍
     + [(m, a, t, NONE, x) for m, a, t in ((REC, "tw_slow", 70), (REC, "tw_mid", 5), (REC, "twf_mid", 20), (BIN, "tw_slow", 150), (BIN, "tw_mid", 10), (BIN, "twf_mid", 70))
        for x in (1.2, 1.5)]
-    + [(REC, "twf_slow", 50, d, 1) for d in (NONE, TAU, THR, READ)] + [(REC, "twf_slow", 70, NONE, x) for x in (1.2, 1.5)])]      # 二值的 twf_slow 150 和 tw_slow 150 是同一个设置
+    + [(REC, "twf_slow", 50, d, 1) for d in (NONE, TAU, THR, READ)] + [(REC, "twf_slow", 70, NONE, x) for x in (1.2, 1.5)]
+    + [(BIN, "tw_slow", t, NONE, 2) for t in (200, 300)])]      # 二值的 twf_slow 150 和 tw_slow 150 是同一个设置
 
 
 def make(case, m, pk, seed):

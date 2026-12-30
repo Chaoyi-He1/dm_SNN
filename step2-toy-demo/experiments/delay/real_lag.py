@@ -2,8 +2,8 @@
 
 延迟的来源:amp.json 里两只放大器在 5 种总电导、5 种大小的阶跃下的延迟(典型,忆阻器 1 fF),拟合成随位线总电导 G 和当时电流 y 变的时间常数
     τ = ti + (t0 − ti) / (1 + |y| / (f0·G·0.2 V)),
-再对每条位线(64 行的小块、正负各一条)按真实的脉冲逐段积分。--check 和晶体管级的 14 个阵列仿真比:读完马上比较时没到的电荷差 −6% 到 +16%,大多偏多(偏严)。
-其余误差、比较的时间都同 tw_* 或 twf_*(speeds.py);记忆表仍用一个时间常数。lag_x:所有放大器的延迟乘这么多,包括记忆表的(最慢的工艺角 ss、125 °C 是 2)。
+再对每条位线(64 行的小块、正负各一条)按真实的脉冲逐段积分。--check 和晶体管级的 14 个阵列仿真比:读完马上比较时没到的电荷差 −6% 到 +16%,大多偏多(偏严)。要在 GPU 上跑:输入是从模型抽的,CPU 上抽到的位线和仿真时的不一样(会报错)。
+其余误差、比较的时间都同 tw_* 或 twf_*(speeds.py);记忆表和门的偏置仍用一个时间常数。lag_x:所有放大器的延迟乘这么多,包括这两样(最慢的工艺角 ss、125 °C 是 2)。
 emb_ref:嵌入表比较器的参考按什么调。"replica" = 按这只放大器真实到得了的比例(要用一条参考行产生);"fixed" = 按 speeds.py 的时间常数算好写死。
 """
 import json
@@ -171,7 +171,7 @@ def make(case, m, pk, seed):
     from experiments import stress4 as st
     tw, lag = case["t_read_ns"], Lag(AMP[case["axis"]], case["lag_x"])
     e = st.AXES[case["axis"]][1](tw)
-    e = replace(e, late_tau=e.late_tau * case["lag_x"])                      # 只有记忆表用它
+    e = replace(e, late_tau=e.late_tau * case["lag_x"])                      # 记忆表和门的偏置用它
     old = SC.CrossbarModel, SC.MismatchLIFModel
     SC.CrossbarModel = CI.CrossbarModel = KeepPair                          # 建电路时留下两只器件各自的电导,神经元换成会收 Arrivals 的
     CI.MismatchLIFModel = Neuron
@@ -219,6 +219,8 @@ def check():
             continue
         G, cnt, sgn, top = data[row["line"]][row["matrix"]]
         G = torch.tensor(G * 1e3).double()
+        if not np.allclose(G.sum(0), row["G_mS"], rtol=1e-3):
+            raise RuntimeError(f"{row['line']} {row['matrix']}:抽到的位线和 amp.json 里仿真的不是同一批")
         cur = (torch.stack([torch.tensor((cnt > k) * sgn) for k in range(top)]).double() @ G * SD.V_READ)[None, :, None]
         first = run_lines(cur, G.sum(0)[None, None], row["t_read_ns"], Lag(row["size"]))[0]
         pair = lambda a: a.reshape(-1)[::2] - a.reshape(-1)[1::2]
