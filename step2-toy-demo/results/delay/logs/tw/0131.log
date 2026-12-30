@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --stop-after 2 --axes twf_fast --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/twf_fast
+# gpu 0 start 2026-12-29 22:07:46
+BR8_s0_abs2_8k twf_fast=1000: acc 0.8400 整句 0.976 | 以基准计掉 0.25 / 1.5 过
+BR8_s0_abs2_8k twf_fast=700: acc 0.8399 整句 0.977 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k twf_fast=500: acc 0.8400 整句 0.977 | 以基准计掉 0.25 / 1.5 过
+BR8_s0_abs2_8k twf_fast=300: acc 0.8399 整句 0.978 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k twf_fast=200: acc 0.8398 整句 0.977 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k twf_fast=150: acc 0.8399 整句 0.977 | 以基准计掉 0.26 / 1.4 过
+BR8_s0_abs2_8k twf_fast=100: acc 0.8399 整句 0.978 | 以基准计掉 0.26 / 1.3 过
+BR8_s0_abs2_8k twf_fast=70: acc 0.8395 整句 0.974 | 以基准计掉 0.30 / 1.8 过
+BR8_s0_abs2_8k twf_fast=50: acc 0.8387 整句 0.965 | 以基准计掉 0.38 / 2.7 不过
+BR8_s0_abs2_8k twf_fast=30: acc 0.8328 整句 0.899 | 以基准计掉 0.97 / 9.2 不过
+# rc 0 end 2026-12-29 23:50:04

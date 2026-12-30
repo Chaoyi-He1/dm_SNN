@@ -28,6 +28,11 @@ w<S> 轴(2026-12-21):导线电阻(Ω / 单元),每个矩阵切成 S × S 个单�
 l<S>o / l<S>co 轴(2026-12-22 14:40 PT 补充):同 w<S>o / w<S>co,但大小是位线每个单元的电阻,行线固定是它的 0.21 倍(版图量出来的比例);
  drv64(c)o / clp64(c)o / end64(c)o:线电阻固定在版图的值(位线 0.542 Ω),大小 = 每块每条行线驱动器、每条位线钳位、两者各有的电阻(Ω);
  end32(c)o(2026-12-23 04:10 PT 补充)= 同 end64(c)o,小块 32 见方。
+延迟(2026-12-29,见 DELAY 和 snn_spec/delay.py,时间以读窗为 1):late / latx / lateg = 位线到膜电容的时间常数(读完马上比较;神经元里晚到的也丢掉;停 1 个读窗再比较);
+ wid_lo / wid_hi / wid_r = 每个脉冲都短 / 长 / 每行一个固定随机量;这几条里嵌入表用 4 倍长的读窗,后面的比较器阈值按到得了的比例调低;late4 是阈值不调的,late1 / wid1_lo / wid1_r 是嵌入表也只用 1 个普通读窗的;
+ imax = 64 行小块每条位线的电流上限(mA);cmpn = 每次比较各抽一次的随机噪声;rst = 每次减阈值少减的比例;
+ leakn_hi / leakn_lo = 神经元的泄漏窗长 / 短多少个 RC,leakm_hi / leakm_lo = 记忆表的(leakm_hi 和 hold 是同一件事,只用来核对);
+tw_* / twf_* = 读窗(ns)缩短,上面各项按 experiments/delay/speeds.py 的一组速度一起加(没有电流上限);tw 的膜电容跟着读窗缩,twf 的固定在 100 ns 那么大。
 """
 import argparse
 import json
@@ -44,6 +49,7 @@ os.chdir(STEP2)
 sys.path.insert(0, str(STEP2))
 
 from experiments.beam_eval import eval_sets, load_model                       # noqa: E402
+from experiments.delay import speeds                                           # noqa: E402
 from experiments.circuit_int4 import evaluate_chip, summarise                 # noqa: E402
 from experiments.convert_lab import get_device, load_env                      # noqa: E402
 from toy_demo.circuit_int4 import CONFIGS, IDEAL, Int4CircuitLM               # noqa: E402
@@ -152,6 +158,29 @@ LAYOUT = {**{f"l{n}{'c' if cal else ''}o": (LAY_R[:6] if n == 256 else LAY_R, la
           **{f"{a}64{'c' if cal else ''}o": (LAY_END, layout_wires(64, cal, k)) for a, k in (("drv", ("wire_drive",)), ("clp", ("wire_clamp",)), ("end", ("wire_drive", "wire_clamp")))
              for cal in (False, True)},
           **{f"end32{'c' if cal else ''}o": (LAY_END, layout_wires(32, cal, ("wire_drive", "wire_clamp"))) for cal in (False, True)}}
+# 2026-12-29 补充:电路延迟(设计 docs/superpowers/specs/2026-12-29-delay-design.md),时间以读窗为 1
+WID = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+TW = [1000, 700, 500, 300, 200, 150, 100, 70, 50, 30, 20, 15, 10, 7, 5, 3, 2, 1]      # 读窗(ns)
+LEAKN = [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.2]
+LEAKM = [0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1]
+LATE = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0]
+E4 = dict(emb_long=4.0, emb_ref=True)       # 嵌入表只读一个窗,后面没有窗等电荷到齐:单独用 4 倍长的读窗(每个词多 3 个读窗),后面的比较器阈值按到得了的比例调低
+DELAY = {
+    "late": (LATE, lambda base, v: replace(base, late_tau=v, **E4)),                    # 读完马上比较,神经元里晚到的留到下一个词,记忆表里晚到的写入在读出之后补上,别处丢掉
+    "latx": (LATE, lambda base, v: replace(base, late_tau=v, late_keep=False, **E4)),    # 神经元里晚到的也丢掉(记忆表的写入仍会补上)
+    "lateg": ([0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0], lambda base, v: replace(base, late_tau=v, late_gap=1.0, **E4)),       # 停 1 个读窗再比较
+    "late1": (LATE, lambda base, v: replace(base, late_tau=v)),                         # 嵌入表也只用 1 个普通读窗,比较器阈值不调
+    "late4": (LATE, lambda base, v: replace(base, late_tau=v, emb_long=4.0)),           # 嵌入表用 4 倍长的读窗,比较器阈值不调
+    "wid_lo": (WID, lambda base, v: replace(base, pulse=-v, **E4)), "wid_hi": (WID, lambda base, v: replace(base, pulse=v, **E4)),
+    "wid_r": (WID, lambda base, v: replace(base, pulse_row=v, **E4)),
+    "wid1_lo": (WID, lambda base, v: replace(base, pulse=-v)), "wid1_r": (WID, lambda base, v: replace(base, pulse_row=v)),
+    "imax": ([1.0, 0.8, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1, 0.07, 0.05], lambda base, v: replace(base, i_max=v)),
+    "cmpn": ([0.0025, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2], lambda base, v: replace(base, cmp_noise=v)),
+    "rst": ([0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], lambda base, v: replace(base, reset_short=v)),
+    "leakn_hi": (LEAKN, lambda base, v: replace(base, leak_shift=v, leak_shift_mem=0.0)), "leakn_lo": (LEAKN, lambda base, v: replace(base, leak_shift=-v, leak_shift_mem=0.0)),
+    "leakm_hi": (LEAKM, lambda base, v: replace(base, leak_shift_mem=v)), "leakm_lo": (LEAKM, lambda base, v: replace(base, leak_shift_mem=-v)),
+    **{f"{a}_{g}": (TW, lambda base, v, g=g, fix=fix: replace(base, **speeds.fields(g, v, base, fix))) for a, fix in (("tw", False), ("twf", True)) for g in speeds.GROUPS},
+}
 AGE_ALONE = ("pcmt", "pcmtg", "hermr", "cmo", "rtmp", "rtmpg", "ptmp", "ptmpg", "hold")
 
 FIXM = dict(adc_fs="fixed", adc_margin=0.2)
@@ -203,6 +232,7 @@ AXES = {
        for op in (False, True) for cal in (False, True) for n in (32, 64, 128, 256)},
     **{a: (vals, lambda v, f=f: f(N1, v), (lambda v, f=f: f(replace(IDEAL, side=True), v)) if a in AGE_ALONE else None) for a, (vals, f) in AGING.items()},
     **{a: (vals, lambda v, f=f: f(N1, v), None if a == "l256co" else lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in LAYOUT.items()},
+    **{a: (vals, lambda v, f=f: f(N1, v), lambda v, f=f: f(replace(IDEAL, side=True), v)) for a, (vals, f) in DELAY.items()},
     "rram1d": ([0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0], lambda v: replace(N1, prog="rram_1d", sigma_g=v), None),
 }
 
@@ -235,7 +265,7 @@ def variant_fields(spec):
 def no_randomness(e):
     """这组误差里没有随机数:每块芯片都一样,算一次就够。"""
     return not (e.sigma_g or e.read_noise or e.emb_read_noise or e.stuck or e.thr_sigma or e.write_err or e.read_err or e.wta
-                or e.tree or e.tree_noise or e.tree_pass or e.head_gain
+                or e.tree or e.tree_noise or e.tree_pass or e.head_gain or e.pulse_row or e.cmp_noise
                 or (e.age and (e.age.endswith("_full") or (e.age_x and e.age not in STATIC))))
 
 
@@ -284,9 +314,12 @@ def main(argv=None):
     ap.add_argument("--name", default=None, help="输出文件名(默认用运行目录名)")
     ap.add_argument("--variant", default=None, help=f"不重训的硬件改法,{'/'.join(VARIANTS)},可用 + 连接;输出名加 .<variant>")
     ap.add_argument("--upto", type=float, default=None, help="每条轴只跑到这个大小(误差越大值越大的轴才能用;复核时省掉早就不过的档)")
+    ap.add_argument("--stop-after", type=int, default=0, help="一条轴连着这么多档不过(以基准计)就不再跑后面的档(0 = 全跑);上限只看第一次不过之前的档,不受影响")
     ap.add_argument("--no-alone", action="store_true", help="不跑只开这一项的点(复核用)")
     ap.add_argument("--range-sentences", type=int, default=512, help="固定参考的 ADC 的量程用前几句定(0 = 全部)")
     args = ap.parse_args(argv)
+    if bad := set(args.axes.split(",") if args.axes else ()) - set(AXES):
+        ap.error(f"没有这些轴:{sorted(bad)}")
     torch.set_num_threads(1)
     dev = get_device()
     _, sl, demo, tokens = load_env()
@@ -345,7 +378,12 @@ def main(argv=None):
         if old and abs(old["fs_mean"] - wta_ref["fs_mean"]) > 1e-6 * wta_ref["fs_mean"]:
             raise RuntimeError(f"{out} 里的 wta_ref {old} 和现在算的 {wta_ref} 不一样,不能续跑")
         res["wta_ref"] = dict(wta_ref)
+    fails = {}                                              # 每条轴已经连着几档不过
     for name, (axis, v, e) in jobs.items():
+        if name in res["rows"]:                             # 续跑时算过的也数
+            fails[axis] = 0 if res["rows"][name]["summary"]["ref_meets"] else fails.get(axis, 0) + 1
+        elif args.stop_after and fails.get(axis, 0) >= args.stop_after:
+            continue
         e = replace(e, **extra)
         if name in res["rows"] and res["rows"][name]["summary"]["n_chips"] == args.chips:
             have = res["rows"][name]["errors"]
@@ -353,9 +391,10 @@ def main(argv=None):
                 raise RuntimeError(f"{out} 里 {name} 的误差设置和现在的不一样,不能续跑")
             continue                                        # 断点续跑
         t0 = time.time()
-        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT) and no_randomness(e) \
+        chips = [go(m, packed, e, args.chip_seed)] * args.chips if (axis.startswith("w") and axis != "wta" or axis.removesuffix("_alone") in AGING | LAYOUT | DELAY) and no_randomness(e) \
             else [go(m, packed, e, args.chip_seed + s) for s in range(args.chips)]
         s = with_ref(summarise(chips, ideal), ref)
+        fails[axis] = 0 if s["ref_meets"] else fails.get(axis, 0) + 1
         res["rows"][name] = dict(axis=axis, value=v, errors=asdict(e), chips=chips, summary=s, seconds=round(time.time() - t0, 1))
         print(f"{Path(args.run).name} {name}: acc {s['acc_mean']:.4f} 整句 {s['recall_mean']:.3f} | 以基准计掉 "
               f"{s['ref_acc_drop_pt']:.2f} / {s['ref_recall_drop_pt']:.1f} {'过' if s['ref_meets'] else '不过'}", flush=True)

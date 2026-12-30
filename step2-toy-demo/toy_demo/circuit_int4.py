@@ -8,12 +8,14 @@
   - 张量都在模型所在的设备上,可在 GPU 上成批跑。
 误差全为 0 时与软件模型逐预测相同。一个 (errors, seed) 就是一块芯片:编程误差与阈值失配固定,读噪声与 gain cell 噪声每次重抽。
 """
+import math
 from dataclasses import dataclass, replace
 
 import torch
 
 from snn_spec.binary_residual import BinaryQuantizer
-from snn_spec.circuit import BehavioralBlock, ComparatorModel, CrossbarModel, IdealLIFModel, MismatchLIFModel
+from snn_spec.circuit import G_WINDOW, BehavioralBlock, ComparatorModel, CrossbarModel, IdealLIFModel, MismatchLIFModel
+from snn_spec.delay import V_READ, Timing, tail
 
 from .model import greedy_generate
 from .weight_quant import count_levels
@@ -47,6 +49,12 @@ class Errors:
     不输入的行默认接 0 V;emb_open:嵌入表一次只选一行,其余行断开(只影响线电阻)。
     age、age_x:编程之后电导的变化,age 是种类(随时间漂移或温度,见 snn_spec.aging),age_x 是秒数或温差(K);所有有误差的 crossbar 都加。
     age_comp:每个矩阵用一个增益补偿("mean" 或 "fit",每块每个输出一个增益用 tile_cal);age_cal:增益在哪个大小测的(None = 就在用的那一刻)。
+    延迟(见 snn_spec.delay,时间以读窗为 1;所有有误差的 crossbar 和记忆表都加):late_tau 位线到膜电容的时间常数,late_gap 停多久再比较,
+    late_keep 晚到的电荷留在神经元里(False = 丢掉);pulse 每个脉冲都长(负 = 短)多少,pulse_row 每行一个固定随机量的标准差;
+    i_max 64 行小块每条位线的电流上限(mA,加在突触、输出头和门的权重上,嵌入表和门的偏置一次只有一行;一个权重用几对器件时,几对的电流在同一条位线上相加);cmp_noise 每次比较的随机噪声(以阈值为 1);
+    reset_short 每次减阈值少减的比例;leak_shift 神经元和记忆表的泄漏窗长了多少个 RC(负 = 短;leak_shift_mem 给了就只管记忆表,leak_shift 只管神经元);
+    cmp_slot 比一次、减一次占多少个读窗(晚到的电荷边比边到;0 = 比较不花时间);emb_long 嵌入表那一次读用几倍长的读窗(只有一个窗,没有后面的窗等电荷到齐);
+    emb_ref 嵌入表后面的比较器阈值按到得了的比例(1 − 晚到的,所有码都一样,事先知道)调低,比较器自己的失调和噪声不跟着变小;emb_cmp_noise 嵌入表比较器的噪声(None = 同 cmp_noise)。
     stuck_comp:坏点由差分对的另一只器件补偿(编程时已知坏点)。emb_exact:嵌入表改成数字查表,没有编程误差、读噪声和比较器失调。"""
     sigma_g: float = 0.0
     prog: str = "rel"
@@ -83,6 +91,20 @@ class Errors:
     age_x: float = 0.0
     age_comp: str | None = None
     age_cal: float | None = None
+    late_tau: float = 0.0
+    late_gap: float = 0.0
+    late_keep: bool = True
+    pulse: float = 0.0
+    pulse_row: float = 0.0
+    i_max: float = 0.0
+    cmp_noise: float = 0.0
+    reset_short: float = 0.0
+    leak_shift: float = 0.0
+    leak_shift_mem: float | None = None
+    cmp_slot: float = 0.0
+    emb_long: float = 1.0
+    emb_ref: bool = False
+    emb_cmp_noise: float | None = None
 
 
 IDEAL = Errors()
@@ -171,6 +193,10 @@ class Int4CircuitLM:
             if not on:
                 return kw
             kw = dict(kw, sigma_g=e.sigma_g, read_noise=noise, stuck=e.stuck)
+            if e.i_max:
+                if e.r_wire or e.tile_cal or e.age or e.gain != 1.0:
+                    raise ValueError("电流上限目前不能和导线电阻、漂移、整体增益一起用")
+                kw["keep_pair"] = True
             if e.pairs != 1:
                 kw["pairs"] = e.pairs
             if e.stuck_comp:
@@ -181,10 +207,13 @@ class Int4CircuitLM:
                 kw.update(age=(e.age, e.age_x), age_comp=e.age_comp, age_cal=e.age_cal, by_input=emb)
             return kw
 
+        slow = dict(short=e.reset_short, noise=e.cmp_noise, shift=e.leak_shift)
+        rest = math.exp(-e.cmp_slot / e.late_tau) if e.cmp_slot and e.late_tau else 1.0
+
         def neuron(thr, leak, ternary, levels=1):
-            if e.thr_sigma == 0:
+            if e.thr_sigma == 0 and not any(slow.values()) and rest == 1.0:
                 return IdealLIFModel(thr, leak, ternary, levels)
-            return MismatchLIFModel(thr, leak, ternary, levels, sigma=e.thr_sigma, seed=next_seed())
+            return MismatchLIFModel(thr, leak, ternary, levels, sigma=e.thr_sigma, seed=next_seed() if e.thr_sigma else 0, rest=rest, **slow)
 
         self.q_emb = getattr(model, "q_emb", None)
         with torch.no_grad():
@@ -235,12 +264,61 @@ class Int4CircuitLM:
                 if e.tree_pass is not None:                     # 最后取种子:比较器的失调和不加这一项时一样
                     g = torch.Generator(device=self.device).manual_seed(next_seed())
                     self.tree_pass = [torch.randn(len(t), generator=g, device=self.device) * (e.tree_pass * float(wta_ref)) for t in self.tree]
+            self.emb_timing, self.cmp_gen = None, None
+            if any((e.late_tau, e.pulse, e.pulse_row, e.i_max, e.cmp_noise, e.leak_shift, e.leak_shift_mem)):       # 最后取种子:别的误差和没有延迟时一样
+                self._add_delay(e, steps, next_seed)
+
+    def _add_delay(self, e, steps, next_seed):
+        """给每个 crossbar 和记忆表加上时间误差。"""
+        def rows(n):
+            if not e.pulse_row:
+                return None
+            g = torch.Generator(device=self.device).manual_seed(next_seed())
+            return e.pulse_row * torch.randn(n, generator=g, device=self.device)
+
+        def timing(top, n, keep=True):
+            return Timing(top=int(top), tau=e.late_tau, gap=e.late_gap, keep=keep and e.late_keep, width=e.pulse, w_row=rows(n))
+
+        def attach(xb, name, top, keep=True):
+            t = timing(top, xb.W_eff.shape[1], keep)
+            if e.i_max:                                         # 两只器件各自的电导:没有编程误差时是名义值,有的话按 split 重抽
+                t = replace(t, i_max=e.i_max, unit_mA=V_READ * G_WINDOW / xb.n_full * 1e3 * e.pairs, g=xb.pair_g, step=steps[name][0])
+            xb.timing = t
+
+        for i, sim in enumerate(self.sims):
+            L = sim.levels
+            src = L["m1"] if sim.digital_residual else L["q_in1"]
+            src2 = L["m2"] if sim.digital_residual else L["q_in2"]
+            tops = dict(Wq=src, Wk=src, Wv=src, Wo=L["pre"], W1=src2, W3=src2, W2=L["g"] * L["u"])
+            for n, xb in sim.xb.items():
+                attach(xb, f"blocks.{i}.{'attn' if n in ('Wq', 'Wk', 'Wv', 'Wo') else 'ffn'}.{n}.weight", tops[n])
+            if e.side:
+                for n, (w, b) in sim.gates.xb.items():
+                    attach(w, f"blocks.{i}.attn.gates.{n}.weight", src, keep=False)
+                    b.timing = timing(src, 1, keep=False)
+            a = sim.block.attn
+            w_row = rows(a.Hv * a.dk)                           # 记忆表每行一个驱动器,k 和 q 的脉冲共用
+            cell = lambda top, keep: replace(timing(top, 1, keep), w_row=None if w_row is None else w_row.view(a.Hv, a.dk))
+            sim.gain_cell_kw = dict(sim.gain_cell_kw, shift=e.leak_shift if e.leak_shift_mem is None else e.leak_shift_mem, timing=(cell(L["k"], False), cell(L["q"], True), float(a.c_k)))
+        attach(self.head_xb, "head.weight", self.sims[-1].levels["m2"] if self.sims[-1].digital_residual else self.head_cmp.levels, keep=False)
+        if e.side and not e.emb_exact:
+            t, n = timing(1, self.vocab, keep=False), e.emb_long
+            self.emb_timing = replace(t, tau=t.tau / n, gap=t.gap / n, width=t.width / n, w_row=None if t.w_row is None else t.w_row / n)
+        if e.cmp_noise:
+            for sim in self.sims:
+                for nn in sim.neu.values():
+                    nn.noise_seed = next_seed()
+            self.cmp_gen = torch.Generator(device=self.device).manual_seed(next_seed())
 
     def _embed(self, tok):
-        e = self.emb_xb.noisy(self.emb_xb.W_eff[tok])
+        e = self.emb_xb.noisy(self.emb_xb.W_eff[tok]) if self.emb_timing is None else self.emb_timing.one_row(self.emb_xb, tok)
         if self.q_emb is None:
             return e                                            # 累加器初值
         z = e - (0.0 if self.errors.emb_exact else self.errors.offset) * self.T   # 失调按满幅阈值 θ(= T 个计数)的比例
+        if self.cmp_gen is not None and self.emb_timing is not None:          # 每个通道一排比较器,一次比完,共用一次噪声
+            z = z + (self.errors.cmp_noise if self.errors.emb_cmp_noise is None else self.errors.emb_cmp_noise) * self.T * torch.randn(z.shape, generator=self.cmp_gen, device=z.device)
+        if self.emb_timing is not None and self.errors.emb_ref and self.emb_timing.tau:
+            z = z / (1.0 - tail(1, self.emb_timing.tau, self.emb_timing.gap)[1].item())
         return count_levels(z, self.T) if isinstance(self.q_emb, BinaryQuantizer) else count_levels(z, self.T) - count_levels(-z, self.T)
 
     def _adc(self, y):

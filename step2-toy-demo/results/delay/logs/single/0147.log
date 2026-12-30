@@ -1,0 +1,11 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --stop-after 2 --axes wid1_lo --out /data/chaoyihe/dm_snn/run-parts/delay/eval/wid1_lo
+# gpu 2 start 2026-12-29 19:36:20
+BR8_s0_abs2_8k wid1_lo=0.01: acc 0.8399 整句 0.975 | 以基准计掉 0.26 / 1.6 过
+BR8_s0_abs2_8k wid1_lo_alone=0.01: acc 0.8424 整句 0.995 | 以基准计掉 0.01 / -0.3 过
+BR8_s0_abs2_8k wid1_lo=0.02: acc 0.8397 整句 0.969 | 以基准计掉 0.28 / 2.3 不过
+BR8_s0_abs2_8k wid1_lo_alone=0.02: acc 0.8427 整句 0.998 | 以基准计掉 -0.03 / -0.6 过
+BR8_s0_abs2_8k wid1_lo=0.05: acc 0.8328 整句 0.901 | 以基准计掉 0.97 / 9.1 不过
+BR8_s0_abs2_8k wid1_lo_alone=0.05: acc 0.8424 整句 0.994 | 以基准计掉 0.01 / -0.3 过
+BR8_s0_abs2_8k wid1_lo_alone=0.1: acc 0.8311 整句 0.884 | 以基准计掉 1.14 / 10.8 不过
+BR8_s0_abs2_8k wid1_lo_alone=0.15: acc 0.8087 整句 0.679 | 以基准计掉 3.38 / 31.2 不过
+# rc 0 end 2026-12-29 19:42:54

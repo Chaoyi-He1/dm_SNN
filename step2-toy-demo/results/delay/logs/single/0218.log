@@ -1,0 +1,29 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s2_abs2x4 --run results/stress/train/TC4W_s2_abs2_x4_b64 --ref results/stress/train/TC4W_s2_int4 --stop-after 2 --axes late,late1,late4 --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/late-late1-late4
+# gpu 6 start 2026-12-29 20:02:53
+TC4W_s2_abs2_x4_b64 late=0.02: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 late=0.05: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 late=0.1: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 late=0.15: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 late=0.2: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 late=0.3: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s2_abs2_x4_b64 late=0.4: acc 0.8438 整句 1.000 | 以基准计掉 -0.00 / -0.0 过
+TC4W_s2_abs2_x4_b64 late=0.5: acc 0.8438 整句 0.999 | 以基准计掉 -0.00 / 0.0 过
+TC4W_s2_abs2_x4_b64 late=0.7: acc 0.8425 整句 0.992 | 以基准计掉 0.13 / 0.8 过
+TC4W_s2_abs2_x4_b64 late=1.0: acc 0.8270 整句 0.884 | 以基准计掉 1.68 / 11.5 不过
+TC4W_s2_abs2_x4_b64 late1=0.02: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 late1=0.05: acc 0.8442 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 late1=0.1: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s2_abs2_x4_b64 late1=0.15: acc 0.8422 整句 0.988 | 以基准计掉 0.16 / 1.2 过
+TC4W_s2_abs2_x4_b64 late1=0.2: acc 0.8364 整句 0.930 | 以基准计掉 0.74 / 7.0 不过
+TC4W_s2_abs2_x4_b64 late1=0.3: acc 0.8107 整句 0.718 | 以基准计掉 3.31 / 28.2 不过
+TC4W_s2_abs2_x4_b64 late4=0.02: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.05: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.1: acc 0.8444 整句 1.000 | 以基准计掉 -0.06 / -0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.15: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.2: acc 0.8441 整句 1.000 | 以基准计掉 -0.03 / -0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.3: acc 0.8442 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s2_abs2_x4_b64 late4=0.4: acc 0.8437 整句 0.999 | 以基准计掉 0.02 / 0.1 过
+TC4W_s2_abs2_x4_b64 late4=0.5: acc 0.8425 整句 0.989 | 以基准计掉 0.13 / 1.1 过
+TC4W_s2_abs2_x4_b64 late4=0.7: acc 0.8242 整句 0.840 | 以基准计掉 1.96 / 15.9 不过
+TC4W_s2_abs2_x4_b64 late4=1.0: acc 0.7085 整句 0.275 | 以基准计掉 13.53 / 72.5 不过
+# rc 0 end 2026-12-29 21:43:14

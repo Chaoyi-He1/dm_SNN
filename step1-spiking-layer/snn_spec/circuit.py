@@ -7,6 +7,7 @@ import math
 import torch
 
 from .aging import aged
+from .delay import shifted
 from .gdn import ExternalGates
 from .neurons import BinaryLIF
 
@@ -54,11 +55,16 @@ class IdealLIFModel:
 
 class MismatchLIFModel:
     """IdealLIFModel 加静态的阈值失配:每个神经元(三值时正、负支路各自)的阈值是 thr·(1 + sigma·ε),发放与复位用同一个值。
-    第一次 init_state 时按神经元个数抽样,之后固定(同一块芯片)。sigma = 0 时与 IdealLIFModel 相同。"""
+    第一次 init_state 时按神经元个数抽样,之后固定(同一块芯片)。sigma = 0 时与 IdealLIFModel 相同。
+    和延迟有关的三项(默认 0,见 snn_spec.delay):short 每次减阈值少减的比例(没减完就进了下一次比较);
+    noise 每次比较的随机噪声(标准差,以 thr 为 1;每个子时隙各抽一次);shift 泄漏窗长了多少个 RC;
+    rest 晚到的电荷过一个子时隙(比一次、减一次)还剩多少没到(1 = 比较不花时间,全在比完之后才到)。"""
 
-    def __init__(self, thr, leak, ternary=False, levels=1, sigma=0.0, seed=0):
-        self.thr, self.leak, self.ternary, self.levels = float(thr), float(leak), bool(ternary), int(levels)
+    def __init__(self, thr, leak, ternary=False, levels=1, sigma=0.0, seed=0, short=0.0, noise=0.0, noise_seed=0, shift=0.0, rest=1.0):
+        self.thr, self.leak, self.ternary, self.levels = float(thr), shifted(float(leak), shift), bool(ternary), int(levels)
         self.sigma, self.seed, self.th = float(sigma), int(seed), None
+        self.short, self.noise, self.noise_seed, self.gen = float(short), float(noise), int(noise_seed), None
+        self.rest = float(rest)
 
     def init_state(self, shape, device="cpu"):
         if self.th is None:
@@ -68,15 +74,43 @@ class MismatchLIFModel:
         return dict(U=torch.zeros(shape, device=device))
 
     def _count(self, U, th):
-        j = torch.arange(1, self.levels + 1, device=U.device, dtype=U.dtype) / self.levels
+        j = torch.arange(1, self.levels + 1, device=U.device, dtype=U.dtype)
+        j = (1.0 + (j - 1.0) * (1.0 - self.short)) / self.levels if self.short else j / self.levels      # 前 j − 1 次每次只减了 1 − short
         return (U.unsqueeze(-1) - th.unsqueeze(-1) * j >= 0).to(U.dtype).mean(-1)
 
-    def step(self, I, st):
+    def _slots(self, U, late=None):
+        """逐个子时隙算:每次比较各抽一次噪声,过了就发一个脉冲、减一次阈值;late 是第一次比较时还没到的电荷,边比边到。"""
+        if self.gen is None:
+            self.gen = torch.Generator(device=U.device).manual_seed(self.noise_seed)
+        S, T = torch.zeros_like(U), self.levels
+        for j in range(T):
+            if j and late is not None:
+                U, late = U + late * (1.0 - self.rest), late * self.rest
+            z = U + self.noise * self.thr * torch.randn(U.shape, generator=self.gen, device=U.device) if self.noise else U
+            up = (z - self.th[0] / T >= 0).to(U.dtype)
+            dn = (-z - self.th[1] / T >= 0).to(U.dtype) if self.ternary else torch.zeros_like(up)
+            U = U - (1.0 - self.short) * (self.th[0] * up - self.th[1] * dn) / T
+            S = S + (up - dn)
+        return S / T, dict(U=U if late is None else U + late)
+
+    def step(self, I, st, late=None):
+        """late:比较开始时还没到、之后留在膜电容上的电荷(None = 没有)。"""
         U = self.leak * st["U"] + I
+        if self.noise or (late is not None and self.rest < 1.0):
+            return self._slots(U, late)
+        S, st = self._at_once(U)
+        if late is not None:
+            st["U"] = st["U"] + late
+        return S, st
+
+    def _at_once(self, U):
         pos = self._count(U, self.th[0])
+        cut = 1.0 - self.short
         if not self.ternary:
-            return pos, dict(U=U - self.th[0] * pos)
+            return pos, dict(U=U - self.th[0] * pos * cut if self.short else U - self.th[0] * pos)
         neg = self._count(-U, self.th[1])
+        if self.short:
+            return pos - neg, dict(U=U - cut * (self.th[0] * pos - self.th[1] * neg))
         return pos - neg, dict(U=U - self.th[0] * pos + self.th[1] * neg)
 
 
@@ -179,10 +213,13 @@ class GainCellArray:
         phi3_retrieve:r = S^T k;phi4_write:S <- S + k Δv^T;phi5_readout:o = S^T q
         end_of_cycle:S <- S·alpha^(1-f_pre)·eps_hold(写入后仍在泄漏的部分,规范为 0)
     retrieve_before_decay=True 表示检索发生在泄漏窗之前(形式 B 的时序错误)。
-    write_err、read_err 为相对误差的标准差;eps_hold 为 φ2–φ8 期间的本征保持因子。"""
+    write_err、read_err 为相对误差的标准差;eps_hold 为 φ2–φ8 期间的本征保持因子。
+    timing = (k 的 Timing, q 的 Timing, k 的单位):延迟(见 snn_spec.delay),检索晚到的丢掉(采样保持),读出晚到的放在 deferred,
+    写入晚到的在读出时还没到、之后补上;shift:泄漏窗长了多少个 RC。"""
 
     def __init__(self, B, H, dk, dv, leak_before_retrieve=1.0, retrieve_before_decay=False,
-                 write_err=0.0, read_err=0.0, eps_hold=1.0, seed=0, device="cpu"):
+                 write_err=0.0, read_err=0.0, eps_hold=1.0, seed=0, device="cpu", timing=None, shift=0.0):
+        self.timing, self.shift, self.deferred = timing, float(shift), None
         self.shape = (B, H, dk, dv)
         self.f_pre = float(leak_before_retrieve)
         self.retrieve_before_decay = bool(retrieve_before_decay)
@@ -221,6 +258,9 @@ class GainCellArray:
 
     def cycle(self, k, v, q, alpha, beta):
         """一个 token 周期里与状态阵列有关的全部相位。返回 (o, S)。"""
+        alpha = shifted(alpha, self.shift)
+        if self.timing is not None:
+            return self._timed_cycle(k, v, q, alpha, beta)
         if self.retrieve_before_decay:
             r = self.phi3_retrieve(k)
             self.phi1_decay(alpha)
@@ -229,6 +269,30 @@ class GainCellArray:
             r = self.phi3_retrieve(k)
         self.phi4_write(k, beta[..., None] * (v - r))
         o = self.phi5_readout(q)
+        self.end_of_cycle(alpha)
+        return o, self.S.clone()
+
+    def _timed_cycle(self, k, v, q, alpha, beta):
+        """同 cycle(先衰减再检索),k、q 的脉冲有宽度误差,电荷晚到。"""
+        if self.retrieve_before_decay:
+            raise ValueError("延迟只支持先衰减再检索")
+        tk, tq, unit = self.timing
+        (k, k_late), (q, q_late) = tk.shape(k, unit), tq.shape(q)
+        self.phi1_decay(alpha)
+        r = self.phi3_retrieve(k)
+        if k_late is not None:
+            r = r - torch.einsum("bhij,bhi->bhj", self.S, k_late)
+        dv = beta[..., None] * (v - r)
+        self.phi4_write(k, dv)
+        done = self.S
+        if k_late is not None:
+            self.S = done - torch.einsum("bhi,bhj->bhij", k_late, dv)
+        o = self.phi5_readout(q)
+        self.deferred = None
+        if q_late is not None:
+            late = torch.einsum("bhij,bhi->bhj", self.S, q_late)
+            o, self.deferred = o - late, late if tq.keep else None
+        self.S = done
         self.end_of_cycle(alpha)
         return o, self.S.clone()
 
@@ -382,6 +446,7 @@ class CrossbarModel:
     和 age 一起用时每个器件各自漂移,增益按平均之后的有效权重定(一个矩阵仍只有一个);不能和线电阻、每个输出的增益校准一起用。
     stuck_comp:坏点由差分对的另一只器件补偿,见 program_pair。
     r_wire(Ω / 单元)、tile、tile_cal、ends:导线电阻、切块、增益校准、行线位线不同和驱动器钳位的电阻,见 wired_codes(只用于按器件建模、pairs = 1;随机数与不加线电阻时相同)。
+    keep_pair:另外留下两只器件各自的电导 pair_g(以一级 ΔG 为单位;位线的电流上限用),随机数不变;不能和线电阻、漂移一起用。
     by_input = True:W 的第 0 维是输入(嵌入表,按行查),只影响线电阻里哪一维是行线。
     one_row = True:一次只有一行有输入、其余行断开(只影响线电阻)。
     age = (种类, 大小):编程之后电导随时间或温度的变化,见 snn_spec.aging(只用于按器件建模;随机数用单独的发生器,别的误差不变);
@@ -389,8 +454,9 @@ class CrossbarModel:
     age_cal:增益在哪个大小(时间、温差)测的,None = 就在用的那一刻。每块每个输出一个增益用 tile_cal。"""
 
     def __init__(self, W, n_levels=None, sigma_g=0.0, read_noise=0.0, seed=0, step=None, n_full=None, prog="rel", stuck=0.0,
-                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False, age=None, age_comp=None, age_cal=None, ends=(1.0, 0.0, 0.0)):
+                 pairs=1, stuck_comp=False, r_wire=0.0, tile=0, tile_cal=False, by_input=False, one_row=False, age=None, age_comp=None, age_cal=None, ends=(1.0, 0.0, 0.0), keep_pair=False):
         W = W.detach().clone().float()
+        self.n_full, self.pair_g = n_full, None
         self.gen = torch.Generator(device=W.device).manual_seed(seed)
         if step is not None:
             if n_levels or not n_full:
@@ -436,8 +502,15 @@ class CrossbarModel:
                 W = t(wired_codes(t(g_p), t(g_n), r_wire, n_full, int(tile), t(n) if tile_cal else None, one_row, ends)) * scale * step
             elif sigma_g or stuck:                           # pairs 对器件各自编程成同一个码,电流相加后按 1/pairs 读
                 n, k = W / step, int(pairs)
+                if keep_pair:                                # 同一组随机数再抽一次,留下两只器件各自的电导(pairs 对取平均)
+                    gen = torch.Generator(device=W.device).manual_seed(seed)
+                    made = [program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), gen, stuck_comp, split=True) for _ in range(k)]
+                    self.pair_g = tuple(sum(m[i] for m in made) / k for i in range(2))
                 W = sum(program_pair(n, float(n_full), float(sigma_g), prog, float(stuck), self.gen, stuck_comp)
                         for _ in range(k)) / k * step
+            elif keep_pair:
+                g0 = n_full * G_OFF_RATIO
+                self.pair_g = ((W / step).clamp(min=0) + g0, (-W / step).clamp(min=0) + g0)
             self.W_eff, self.read_noise = W, float(read_noise)
             return
         if n_levels:
@@ -447,12 +520,17 @@ class CrossbarModel:
             W = W * (1.0 + sigma_g * torch.randn(W.shape, generator=self.gen, device=W.device))
         self.W_eff, self.read_noise = W, float(read_noise)
 
+    timing = None                       # snn_spec.delay.Timing;None = 没有延迟
+    deferred = None                     # 有延迟时:上一次读出里比较之后才到、留给神经元的电荷
+
     def noisy(self, y):
         if self.read_noise:
             y = y * (1.0 + self.read_noise * torch.randn(y.shape, generator=self.gen, device=y.device))
         return y
 
     def __call__(self, x):
+        if self.timing is not None:
+            return self.timing.read(self, x)
         return self.noisy(x @ self.W_eff.T)
 
 
@@ -560,6 +638,16 @@ class BehavioralBlock:
             st["attn"]["fir_v"] = a.fir_v.init_state(B, device)
         return st
 
+    def _fire(self, name, I, st, src):
+        """神经元走一步;src(crossbar 或状态阵列)里晚到的电荷留在膜电容上。"""
+        if src.deferred is None:
+            return self.neu[name].step(I, st)
+        late = src.deferred.reshape(I.shape)
+        if isinstance(self.neu[name], MismatchLIFModel):
+            return self.neu[name].step(I, st, late)
+        S, st = self.neu[name].step(I, st)
+        return S, dict(st, U=st["U"] + late)
+
     @torch.no_grad()
     def step(self, h, st, ext_gates=None, record=False):
         a = self.block.attn
@@ -579,9 +667,9 @@ class BehavioralBlock:
             zq, sa["fir_q"] = a.fir_q(zq, sa["fir_q"])
             zk, sa["fir_k"] = a.fir_k(zk, sa["fir_k"])
             zv, sa["fir_v"] = a.fir_v(zv, sa["fir_v"])
-        q, sa["nq"] = self.neu["q"].step(zq, sa["nq"])
-        k, sa["nk"] = self.neu["k"].step(zk, sa["nk"])
-        v, sa["nv"] = self.neu["v"].step(zv, sa["nv"])
+        q, sa["nq"] = self._fire("q", zq, sa["nq"], self.xb["Wq"])
+        k, sa["nk"] = self._fire("k", zk, sa["nk"], self.xb["Wk"])
+        v, sa["nv"] = self._fire("v", zv, sa["nv"], self.xb["Wv"])
         rep = a.Hv // a.Hk
         q = q.view(B, a.Hk, a.dk).repeat_interleave(rep, dim=1)
         k = (k.view(B, a.Hk, a.dk) * a.c_k).repeat_interleave(rep, dim=1)
@@ -589,17 +677,17 @@ class BehavioralBlock:
         # φ1/φ3/φ4/φ5:状态阵列的衰减、检索、写入、读出(时序由 GainCellArray 的配置决定)
         o, S = sa["_arr"].cycle(k, v, q, alpha, beta)
         sa["S"] = S
-        o_spk, sa["npre"] = self.neu["pre"].step(o.reshape(B, a.Hv * a.dv), sa["npre"])
+        o_spk, sa["npre"] = self._fire("pre", o.reshape(B, a.Hv * a.dv), sa["npre"], sa["_arr"])
         # φ6:W_O、输出神经元、累加器、第二个比较器
-        y, sa["nout"] = self.neu["out"].step(self.xb["Wo"](o_spk), sa["nout"])
+        y, sa["nout"] = self._fire("out", self.xb["Wo"](o_spk), sa["nout"], self.xb["Wo"])
         h_mid = self.block.m1(h, y) if self.digital_residual else h + y
         x2 = h_mid if self.digital_residual else self.cmp2(h_mid)
         # φ7:W_1、W_3、两路神经元、锁存 AND
-        g, sf["ng"] = self.neu["g"].step(self.xb["W1"](x2), sf["ng"])
-        u, sf["nu"] = self.neu["u"].step(self.xb["W3"](x2), sf["nu"])
+        g, sf["ng"] = self._fire("g", self.xb["W1"](x2), sf["ng"], self.xb["W1"])
+        u, sf["nu"] = self._fire("u", self.xb["W3"](x2), sf["nu"], self.xb["W3"])
         p = latch_and(g, u)
         # φ8:W_2、输出神经元、累加器
-        y2, sf["ny2"] = self.neu["y2"].step(self.xb["W2"](p), sf["ny2"])
+        y2, sf["ny2"] = self._fire("y2", self.xb["W2"](p), sf["ny2"], self.xb["W2"])
         h_out = self.block.m2(h_mid, y2) if self.digital_residual else h_mid + y2
         rec = None
         if record:

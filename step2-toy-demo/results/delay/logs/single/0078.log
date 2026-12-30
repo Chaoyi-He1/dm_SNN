@@ -1,0 +1,33 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s1_abs4r5x4 --run results/stress/train/TC4W_s1_abs4r5_x4_b64 --ref results/stress/train/TC4W_s1_int4 --stop-after 2 --axes cmpn,rst --out /data/chaoyihe/dm_snn/run-parts/delay/eval/cmpn-rst
+# gpu 5 start 2026-12-29 18:54:31
+TC4W_s1_abs4r5_x4_b64 cmpn=0.0025: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.0025: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.005: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.005: acc 0.8445 整句 1.000 | 以基准计掉 -0.05 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.01: acc 0.8438 整句 1.000 | 以基准计掉 0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.01: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.02: acc 0.8439 整句 1.000 | 以基准计掉 0.01 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.02: acc 0.8437 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.03: acc 0.8434 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.03: acc 0.8434 整句 1.000 | 以基准计掉 0.06 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.05: acc 0.8424 整句 0.999 | 以基准计掉 0.16 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.05: acc 0.8422 整句 1.000 | 以基准计掉 0.18 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.07: acc 0.8403 整句 0.994 | 以基准计掉 0.37 / 0.6 过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.07: acc 0.8405 整句 0.995 | 以基准计掉 0.35 / 0.5 过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.1: acc 0.8317 整句 0.947 | 以基准计掉 1.23 / 5.3 不过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.1: acc 0.8333 整句 0.955 | 以基准计掉 1.07 / 4.5 不过
+TC4W_s1_abs4r5_x4_b64 cmpn=0.15: acc 0.8005 整句 0.721 | 以基准计掉 4.35 / 27.9 不过
+TC4W_s1_abs4r5_x4_b64 cmpn_alone=0.15: acc 0.8029 整句 0.743 | 以基准计掉 4.11 / 25.7 不过
+TC4W_s1_abs4r5_x4_b64 rst=0.01: acc 0.8443 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.01: acc 0.8446 整句 1.000 | 以基准计掉 -0.06 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 rst=0.02: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.02: acc 0.8444 整句 1.000 | 以基准计掉 -0.04 / -0.0 过
+TC4W_s1_abs4r5_x4_b64 rst=0.03: acc 0.8442 整句 0.999 | 以基准计掉 -0.02 / 0.0 过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.03: acc 0.8443 整句 0.998 | 以基准计掉 -0.03 / 0.1 过
+TC4W_s1_abs4r5_x4_b64 rst=0.05: acc 0.8434 整句 0.994 | 以基准计掉 0.06 / 0.6 过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.05: acc 0.8438 整句 0.992 | 以基准计掉 0.02 / 0.8 过
+TC4W_s1_abs4r5_x4_b64 rst=0.07: acc 0.8415 整句 0.967 | 以基准计掉 0.25 / 3.2 不过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.07: acc 0.8415 整句 0.961 | 以基准计掉 0.25 / 3.8 不过
+TC4W_s1_abs4r5_x4_b64 rst=0.1: acc 0.8291 整句 0.816 | 以基准计掉 1.49 / 18.4 不过
+TC4W_s1_abs4r5_x4_b64 rst_alone=0.1: acc 0.8262 整句 0.782 | 以基准计掉 1.79 / 21.8 不过
+# rc 0 end 2026-12-29 19:59:44

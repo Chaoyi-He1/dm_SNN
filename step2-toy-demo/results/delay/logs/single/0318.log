@@ -1,0 +1,9 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s0_abs2x4 --run results/stress/train/TC4W_s0_abs2_x4_b64 --ref results/stress/train/TC4W_s0_int4 --stop-after 2 --axes wid1_lo --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/wid1_lo
+# gpu 5 start 2026-12-29 21:29:04
+TC4W_s0_abs2_x4_b64 wid1_lo=0.01: acc 0.8439 整句 1.000 | 以基准计掉 0.04 / -0.0 过
+TC4W_s0_abs2_x4_b64 wid1_lo=0.02: acc 0.8439 整句 1.000 | 以基准计掉 0.03 / -0.0 过
+TC4W_s0_abs2_x4_b64 wid1_lo=0.05: acc 0.8441 整句 1.000 | 以基准计掉 0.02 / -0.0 过
+TC4W_s0_abs2_x4_b64 wid1_lo=0.1: acc 0.8436 整句 0.995 | 以基准计掉 0.06 / 0.4 过
+TC4W_s0_abs2_x4_b64 wid1_lo=0.15: acc 0.8141 整句 0.701 | 以基准计掉 3.02 / 29.8 不过
+TC4W_s0_abs2_x4_b64 wid1_lo=0.2: acc 0.6574 整句 0.135 | 以基准计掉 18.68 / 86.4 不过
+# rc 0 end 2026-12-29 21:47:09

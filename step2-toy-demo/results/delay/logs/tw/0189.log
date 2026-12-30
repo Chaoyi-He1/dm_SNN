@@ -1,0 +1,13 @@
+# .venv/bin/python experiments/stress4.py --name TC4W_s1_abs2x4 --run results/stress/train/TC4W_s1_abs2_x4_b64 --ref results/stress/train/TC4W_s1_int4 --stop-after 2 --axes twf_slow --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/twf_slow
+# gpu 1 start 2026-12-29 22:28:17
+TC4W_s1_abs2_x4_b64 twf_slow=1000: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=700: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=500: acc 0.8442 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=300: acc 0.8441 整句 1.000 | 以基准计掉 -0.01 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=200: acc 0.8442 整句 1.000 | 以基准计掉 -0.02 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=150: acc 0.8440 整句 1.000 | 以基准计掉 -0.00 / -0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=100: acc 0.8439 整句 0.999 | 以基准计掉 0.01 / 0.0 过
+TC4W_s1_abs2_x4_b64 twf_slow=70: acc 0.8424 整句 0.993 | 以基准计掉 0.16 / 0.7 过
+TC4W_s1_abs2_x4_b64 twf_slow=50: acc 0.8300 整句 0.904 | 以基准计掉 1.40 / 9.6 不过
+TC4W_s1_abs2_x4_b64 twf_slow=30: acc 0.6765 整句 0.190 | 以基准计掉 16.75 / 81.0 不过
+# rc 0 end 2026-12-29 23:37:18

@@ -1,0 +1,27 @@
+# .venv/bin/python experiments/stress4.py --name TC4_s1_abs2x4 --run results/stress/train/TC4_s1_abs2_x4_b64 --ref results/stress/train/TC4_s1_int4 --stop-after 2 --axes late,late1,late4 --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/late-late1-late4
+# gpu 0 start 2026-12-29 20:04:17
+TC4_s1_abs2_x4_b64 late=0.02: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 late=0.05: acc 0.8420 整句 0.997 | 以基准计掉 -0.10 / -1.5 过
+TC4_s1_abs2_x4_b64 late=0.1: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 late=0.15: acc 0.8422 整句 0.997 | 以基准计掉 -0.12 / -1.5 过
+TC4_s1_abs2_x4_b64 late=0.2: acc 0.8421 整句 0.997 | 以基准计掉 -0.11 / -1.5 过
+TC4_s1_abs2_x4_b64 late=0.3: acc 0.8419 整句 0.996 | 以基准计掉 -0.08 / -1.4 过
+TC4_s1_abs2_x4_b64 late=0.4: acc 0.8413 整句 0.992 | 以基准计掉 -0.02 / -1.0 过
+TC4_s1_abs2_x4_b64 late=0.5: acc 0.8405 整句 0.984 | 以基准计掉 0.05 / -0.3 过
+TC4_s1_abs2_x4_b64 late=0.7: acc 0.8354 整句 0.938 | 以基准计掉 0.56 / 4.3 不过
+TC4_s1_abs2_x4_b64 late=1.0: acc 0.8053 整句 0.691 | 以基准计掉 3.58 / 29.1 不过
+TC4_s1_abs2_x4_b64 late1=0.02: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.5 过
+TC4_s1_abs2_x4_b64 late1=0.05: acc 0.8419 整句 0.997 | 以基准计掉 -0.09 / -1.5 过
+TC4_s1_abs2_x4_b64 late1=0.1: acc 0.8408 整句 0.984 | 以基准计掉 0.02 / -0.2 过
+TC4_s1_abs2_x4_b64 late1=0.15: acc 0.8314 整句 0.876 | 以基准计掉 0.96 / 10.6 不过
+TC4_s1_abs2_x4_b64 late1=0.2: acc 0.8205 整句 0.768 | 以基准计掉 2.05 / 21.4 不过
+TC4_s1_abs2_x4_b64 late4=0.02: acc 0.8423 整句 0.997 | 以基准计掉 -0.12 / -1.6 过
+TC4_s1_abs2_x4_b64 late4=0.05: acc 0.8420 整句 0.997 | 以基准计掉 -0.10 / -1.5 过
+TC4_s1_abs2_x4_b64 late4=0.1: acc 0.8423 整句 0.997 | 以基准计掉 -0.13 / -1.6 过
+TC4_s1_abs2_x4_b64 late4=0.15: acc 0.8422 整句 0.997 | 以基准计掉 -0.12 / -1.6 过
+TC4_s1_abs2_x4_b64 late4=0.2: acc 0.8421 整句 0.997 | 以基准计掉 -0.11 / -1.5 过
+TC4_s1_abs2_x4_b64 late4=0.3: acc 0.8415 整句 0.992 | 以基准计掉 -0.05 / -1.0 过
+TC4_s1_abs2_x4_b64 late4=0.4: acc 0.8397 整句 0.970 | 以基准计掉 0.13 / 1.2 过
+TC4_s1_abs2_x4_b64 late4=0.5: acc 0.8325 整句 0.895 | 以基准计掉 0.85 / 8.6 不过
+TC4_s1_abs2_x4_b64 late4=0.7: acc 0.7990 整句 0.621 | 以基准计掉 4.21 / 36.0 不过
+# rc 0 end 2026-12-29 21:26:09

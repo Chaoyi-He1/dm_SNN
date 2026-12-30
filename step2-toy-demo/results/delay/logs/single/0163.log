@@ -1,0 +1,24 @@
+# .venv/bin/python experiments/stress4.py --name BR8W_s1_abs2x4 --run results/stress/train/BR8W_s1_abs2_x4_b64 --ref results/stress/train/BR8W_s1_int4 --stop-after 2 --axes late,late1,late4 --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/late-late1-late4
+# gpu 0 start 2026-12-29 19:44:07
+BR8W_s1_abs2_x4_b64 late=0.2: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 late=0.3: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 late=0.4: acc 0.8442 整句 1.000 | 以基准计掉 -0.00 / 0.0 过
+BR8W_s1_abs2_x4_b64 late=0.5: acc 0.8443 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 late=0.7: acc 0.8444 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 late=1.0: acc 0.8439 整句 0.997 | 以基准计掉 0.02 / 0.3 过
+BR8W_s1_abs2_x4_b64 late1=0.02: acc 0.8444 整句 1.000 | 以基准计掉 -0.03 / 0.0 过
+BR8W_s1_abs2_x4_b64 late1=0.05: acc 0.8441 整句 1.000 | 以基准计掉 0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 late1=0.1: acc 0.8436 整句 0.997 | 以基准计掉 0.06 / 0.3 过
+BR8W_s1_abs2_x4_b64 late1=0.15: acc 0.8414 整句 0.977 | 以基准计掉 0.27 / 2.3 不过
+BR8W_s1_abs2_x4_b64 late1=0.2: acc 0.8127 整句 0.693 | 以基准计掉 3.15 / 30.7 不过
+BR8W_s1_abs2_x4_b64 late4=0.02: acc 0.8443 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 late4=0.05: acc 0.8444 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 late4=0.1: acc 0.8443 整句 1.000 | 以基准计掉 -0.02 / 0.0 过
+BR8W_s1_abs2_x4_b64 late4=0.15: acc 0.8443 整句 1.000 | 以基准计掉 -0.01 / 0.0 过
+BR8W_s1_abs2_x4_b64 late4=0.2: acc 0.8442 整句 1.000 | 以基准计掉 -0.00 / 0.0 过
+BR8W_s1_abs2_x4_b64 late4=0.3: acc 0.8439 整句 0.999 | 以基准计掉 0.03 / 0.1 过
+BR8W_s1_abs2_x4_b64 late4=0.4: acc 0.8435 整句 0.997 | 以基准计掉 0.06 / 0.3 过
+BR8W_s1_abs2_x4_b64 late4=0.5: acc 0.8429 整句 0.992 | 以基准计掉 0.12 / 0.8 过
+BR8W_s1_abs2_x4_b64 late4=0.7: acc 0.8284 整句 0.844 | 以基准计掉 1.57 / 15.6 不过
+BR8W_s1_abs2_x4_b64 late4=1.0: acc 0.7575 整句 0.380 | 以基准计掉 8.66 / 62.0 不过
+# rc 0 end 2026-12-29 20:58:20

@@ -1,0 +1,10 @@
+# .venv/bin/python experiments/stress4.py --name BR8_s0_8k_abs2 --run results/noise4/BR8_s0_abs2_8k --ref results/quant4/BR8_s0_int4 --stop-after 2 --axes leakm_hi,leakm_lo --chips 20 --chip-seed 1300 --no-alone --out /data/chaoyihe/dm_snn/run-parts/delay/recheck/leakm_hi-leakm_lo
+# gpu 7 start 2026-12-29 19:53:49
+BR8_s0_abs2_8k leakm_lo=0.001: acc 0.8404 整句 0.980 | 以基准计掉 0.21 / 1.2 过
+BR8_s0_abs2_8k leakm_lo=0.002: acc 0.8405 整句 0.981 | 以基准计掉 0.20 / 1.1 过
+BR8_s0_abs2_8k leakm_lo=0.005: acc 0.8402 整句 0.978 | 以基准计掉 0.23 / 1.3 过
+BR8_s0_abs2_8k leakm_lo=0.01: acc 0.8401 整句 0.978 | 以基准计掉 0.23 / 1.4 过
+BR8_s0_abs2_8k leakm_lo=0.02: acc 0.8397 整句 0.972 | 以基准计掉 0.28 / 2.0 过
+BR8_s0_abs2_8k leakm_lo=0.03: acc 0.8392 整句 0.963 | 以基准计掉 0.33 / 2.8 不过
+BR8_s0_abs2_8k leakm_lo=0.05: acc 0.8372 整句 0.938 | 以基准计掉 0.53 / 5.4 不过
+# rc 0 end 2026-12-29 20:17:40
